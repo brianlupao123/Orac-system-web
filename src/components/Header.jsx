@@ -1,0 +1,219 @@
+import { useState, useEffect } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { nav, company } from "../data/content";
+import { useQuote } from "../context/QuoteContext";
+import { SOCIAL_LINKS } from "../data/social";
+
+export default function Header() {
+  const { pathname } = useLocation();
+  const { items } = useQuote();
+  const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [theme, setTheme] = useState(() => localStorage.getItem("theme") || "light");
+
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", theme);
+    localStorage.setItem("theme", theme);
+  }, [theme]);
+  const toggleTheme = () => setTheme(prev => prev === "light" ? "dark" : "light");
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 20);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => { setMenuOpen(false); }, [pathname]);
+
+  return (
+    <>
+      <a href="#main-content" className="skip-link" style={{ position: "absolute", left: "-9999px", top: "auto", width: "1px", height: "1px", overflow: "hidden", zIndex: 10000, background: "var(--color-primary)", color: "white", padding: "10px 20px", fontSize: 14, fontWeight: 600 }}
+        onFocus={(e) => { e.target.style.left = "16px"; e.target.style.width = "auto"; e.target.style.height = "auto"; }}
+        onBlur={(e) => { e.target.style.left = "-9999px"; e.target.style.width = "1px"; e.target.style.height = "1px"; }}
+      >Skip to content</a>
+
+      {/* ── TOP UTILITY BAR (Always Visible) ─── */}
+      <div style={{
+        background: "var(--color-primary-dark)", color: "rgba(255,255,255,0.9)",
+        fontSize: 12, padding: "8px 32px",
+        display: "flex", justifyContent: "space-between", alignItems: "center",
+        borderBottom: "1px solid rgba(255,255,255,0.1)"
+      }}>
+        <div style={{ display: "flex", gap: 24, alignItems: "center", fontWeight: 500, letterSpacing: "0.5px" }}>
+          <a href={`tel:${company.headOffice.tel.replace(/\s/g, "")}`} style={{ color: "inherit", textDecoration: "none", display: "flex", alignItems: "center", gap: 6 }}>
+            <span style={{ color: "var(--color-secondary)" }}>📞</span> {company.headOffice.tel}
+          </a>
+          <a href={`mailto:${company.headOffice.email}`} className="hide-mobile" style={{ color: "inherit", textDecoration: "none", display: "flex", alignItems: "center", gap: 6 }}>
+            <span style={{ color: "var(--color-secondary)" }}>✉️</span> {company.headOffice.email}
+          </a>
+        </div>
+        <div style={{ display: "flex", gap: 16, alignItems: "center" }}>
+          <span style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: "1px", fontWeight: 700, color: "var(--color-secondary)" }}>Harare • Bulawayo • Zvishavane</span>
+        </div>
+      </div>
+
+      {/* ── MAIN HEADER (Sticky & Premium) ─── */}
+      <header style={{
+        position: "sticky", top: 0, zIndex: 1000,
+        background: scrolled ? "rgba(255,255,255,0.98)" : "var(--color-bg)",
+        backdropFilter: scrolled ? "blur(10px)" : "none",
+        boxShadow: scrolled ? "0 4px 25px rgba(0,0,0,0.08)" : "none",
+        borderBottom: "1px solid var(--color-border)",
+        transition: "all 0.3s ease",
+      }}>
+        <div style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          padding: "10px 20px",
+          gap: 16,
+          width: "100%",
+          maxWidth: 1600,
+          margin: "0 auto",
+          boxSizing: "border-box"
+        }}>
+          {/* LOGO */}
+          <Link to="/" style={{ display: "flex", alignItems: "center", textDecoration: "none", flexShrink: 0 }}>
+            <img src="https://oracsystems.co.zw/wp-content/uploads/2025/03/Orac-Systems.png" alt="Orac Systems"
+              style={{ height: 50, objectFit: "contain" }}
+              onError={(e) => { e.target.style.display = "none"; }}
+            />
+          </Link>
+
+          {/* NAV */}
+          <nav className="desktop-nav" style={{ display: "flex", flex: 1, padding: "0 10px", justifyContent: "center", gap: "clamp(12px, 2vw, 32px)", alignItems: "center" }}>
+            {nav.map((item) => {
+              const isServices = item.path === "/services";
+              const isAbout = item.path === "/about";
+              const hasDropdown = isServices || isAbout;
+              return (
+                <div key={item.path} style={{ position: "relative" }} className="nav-item-group" onMouseEnter={(e) => {
+                  const m = e.currentTarget.querySelector('.dropdown-menu');
+                  if (m) { m.style.opacity = 1; m.style.visibility = 'visible'; m.style.transform = 'translateY(0)'; }
+                }} onMouseLeave={(e) => {
+                  const m = e.currentTarget.querySelector('.dropdown-menu');
+                  if (m) { m.style.opacity = 0; m.style.visibility = 'hidden'; m.style.transform = 'translateY(10px)'; }
+                }}>
+                  <Link to={item.path}
+                    className={`nav-link ${pathname === item.path ? "active" : ""}`}
+                    aria-current={pathname === item.path ? "page" : undefined}
+                    style={{ textTransform: "uppercase", fontSize: 13, letterSpacing: "1px", fontWeight: 700, whiteSpace: "nowrap", display: "flex", alignItems: "center", gap: 4, padding: "20px 0" }}
+                  >
+                    {item.label}
+                    {hasDropdown && <span style={{ fontSize: 9, opacity: 0.6 }}>▼</span>}
+                  </Link>
+                  {hasDropdown && (
+                    <div className="dropdown-menu" style={{
+                      position: "absolute", top: "100%", left: 0, background: "var(--color-bg)",
+                      minWidth: 240, borderTop: "3px solid var(--color-primary)",
+                      boxShadow: "0 10px 30px rgba(0,0,0,0.1)", opacity: 0, visibility: "hidden",
+                      transform: "translateY(10px)", transition: "all 0.2s ease", padding: "10px 0", zIndex: 100
+                    }}>
+                      {isServices && ["Engineering Division", "Construction Division", "Transport & Logistics"].map(sub => (
+                        <Link key={sub} to={`/services?div=${encodeURIComponent(sub)}`} style={{ display: "block", padding: "10px 20px", color: "var(--color-text)", fontSize: 14, fontWeight: 500, textDecoration: "none" }}
+                          onMouseEnter={(e) => { e.currentTarget.style.color = "var(--color-primary)"; e.currentTarget.style.background = "var(--color-bg-alt)"; }}
+                          onMouseLeave={(e) => { e.currentTarget.style.color = "var(--color-text)"; e.currentTarget.style.background = "transparent"; }}
+                        >{sub}</Link>
+                      ))}
+                      {isAbout && ["Company Profile", "Our History", "Leadership Team"].map(sub => (
+                        <Link key={sub} to="/about" style={{ display: "block", padding: "10px 20px", color: "var(--color-text)", fontSize: 14, fontWeight: 500, textDecoration: "none" }}
+                          onMouseEnter={(e) => { e.currentTarget.style.color = "var(--color-primary)"; e.currentTarget.style.background = "var(--color-bg-alt)"; }}
+                          onMouseLeave={(e) => { e.currentTarget.style.color = "var(--color-text)"; e.currentTarget.style.background = "transparent"; }}
+                        >{sub}</Link>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </nav>
+
+          {/* SOCIAL + CTA + THEME */}
+          <div style={{ display: "flex", alignItems: "center", gap: 12, flexShrink: 0 }}>
+            <div className="desktop-nav" style={{ display: "flex", alignItems: "center", gap: 8, paddingRight: 12, borderRight: "1px solid var(--color-border)" }}>
+              {SOCIAL_LINKS.map((s) => (
+                <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label}
+                  style={{ color: "var(--color-primary)", textDecoration: "none", width: 28, height: 28, display: "inline-flex", alignItems: "center", justifyContent: "center", background: "var(--color-bg-alt)", borderRadius: "50%", transition: "transform 0.2s, background 0.2s" }}
+                  onMouseEnter={(e) => { e.currentTarget.style.background = s.bg; e.currentTarget.style.color = "white"; e.currentTarget.style.transform = "scale(1.1)"; }}
+                  onMouseLeave={(e) => { e.currentTarget.style.background = "var(--color-bg-alt)"; e.currentTarget.style.color = "var(--color-primary)"; e.currentTarget.style.transform = "scale(1)"; }}
+                >{s.icon}</a>
+              ))}
+              <button 
+                onClick={toggleTheme} 
+                title={`Switch to ${theme === "light" ? "dark" : "light"} mode`}
+                aria-label="Toggle dark mode"
+                style={{ 
+                  background: theme === "light" ? "#cbd5e1" : "#0f172a", 
+                  border: "none", 
+                  borderRadius: "20px",
+                  width: 52,
+                  height: 26,
+                  cursor: "pointer", 
+                  display: "flex", 
+                  alignItems: "center",
+                  padding: 3,
+                  position: "relative",
+                  transition: "background 0.3s ease",
+                  marginLeft: 8,
+                  boxShadow: "inset 0 1px 3px rgba(0,0,0,0.1)"
+                }}
+              >
+                <div style={{
+                  background: theme === "light" ? "white" : "#1e293b",
+                  borderRadius: "50%",
+                  width: 20,
+                  height: 20,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  fontSize: 12,
+                  boxShadow: "0 1px 3px rgba(0,0,0,0.2)",
+                  transform: theme === "light" ? "translateX(0)" : "translateX(26px)",
+                  transition: "transform 0.3s cubic-bezier(0.4, 0.0, 0.2, 1)"
+                }}>
+                  {theme === "light" ? "☀️" : "🌙"}
+                </div>
+              </button>
+            </div>
+
+            <Link to="/quote" className="btn btn-glow header-cta"
+              style={{ padding: "10px 20px", fontSize: 13, borderRadius: "4px", textTransform: "uppercase", letterSpacing: "1px", fontWeight: 700, whiteSpace: "nowrap", background: "var(--color-primary)" }}
+            >
+              Request Quote
+              {items.length > 0 && (
+                <span style={{ background: "var(--color-secondary)", color: "white", borderRadius: "50%", padding: "2px 7px", marginLeft: 8, fontSize: 11, fontWeight: 800 }}>{items.length}</span>
+              )}
+            </Link>
+
+            <button className="burger-btn" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? "Close menu" : "Open menu"} aria-expanded={menuOpen}
+              style={{ display: "none", background: "none", border: "none", cursor: "pointer", padding: 4, flexDirection: "column", gap: 5 }}
+            >
+              <span style={{ display: "block", width: 24, height: 2, background: "var(--color-text)", transition: "all 0.3s", transform: menuOpen ? "rotate(45deg) translate(5px, 5px)" : "none" }} />
+              <span style={{ display: "block", width: 24, height: 2, background: "var(--color-text)", transition: "all 0.3s", opacity: menuOpen ? 0 : 1 }} />
+              <span style={{ display: "block", width: 24, height: 2, background: "var(--color-text)", transition: "all 0.3s", transform: menuOpen ? "rotate(-45deg) translate(5px, -5px)" : "none" }} />
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* MOBILE NAV */}
+      {menuOpen && (
+        <nav className="mobile-nav" style={{ background: "var(--color-bg)", borderTop: "1px solid var(--color-border)", padding: "20px 24px", display: "flex", flexDirection: "column", gap: 14 }}>
+          {nav.map((item) => (
+            <Link key={item.path} to={item.path} className={`nav-link ${pathname === item.path ? "active" : ""}`} style={{ fontSize: 16, fontWeight: 600, padding: "6px 0" }}>{item.label}</Link>
+          ))}
+          <div style={{ display: "flex", gap: 14, paddingTop: 12, borderTop: "1px solid var(--color-border)", alignItems: "center" }}>
+            <button onClick={toggleTheme} style={{ background: "var(--color-bg-alt)", border: "1px solid var(--color-border)", borderRadius: "50%", width: 36, height: 36, cursor: "pointer", fontSize: 16, display: "flex", alignItems: "center", justifyContent: "center" }}>
+              {theme === "light" ? "🌙" : "☀️"}
+            </button>
+            {SOCIAL_LINKS.map((s) => (
+              <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label}
+                style={{ width: 36, height: 36, borderRadius: "50%", background: s.bg, color: "white", display: "flex", alignItems: "center", justifyContent: "center", textDecoration: "none" }}
+              >{s.icon}</a>
+            ))}
+          </div>
+        </nav>
+      )}
+    </>
+  );
+}

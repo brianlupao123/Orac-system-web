@@ -1,0 +1,286 @@
+import { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { company } from "../data/content";
+import { askChat, submitEnquiry } from "../api";
+import { whatsappLink } from "../utils/whatsapp";
+
+// Two things in one widget:
+//  1. Ask a question: free text goes to /api/chat, which answers ONLY from Orac's own content and FAQ file,
+//     or says it doesn't know and offers a human route. No AI service is called.
+//  2. Leave your details: a fixed four-question intake that saves one enquiry (same backend as the forms).
+const NEEDS = [
+  { label: "Request a quote", type: "quote" },
+  { label: "Emergency breakdown", type: "emergency" },
+  { label: "Site survey / audit", type: "survey" },
+  { label: "Something else", type: "chat" },
+];
+
+const STEPS = [
+  { key: "details", ask: "Briefly, what do you need? (equipment, service, size of job)" },
+  { key: "siteLocation", ask: "Where is the site? (mine, plant or town)" },
+  { key: "name", ask: "Your name?" },
+  { key: "phone", ask: "Best phone number to reach you? (WhatsApp if possible)" },
+];
+
+const GREETING = "Hello. Ask me about Orac's services, quotes or site surveys, or choose an option below to leave your details.";
+
+const smallBtn = { padding: "8px 14px", fontSize: 12 };
+
+export default function ChatWidget() {
+  const navigate = useNavigate();
+  const [open, setOpen] = useState(false);
+  const [msgs, setMsgs] = useState([{ from: "bot", text: GREETING }]);
+  const [need, setNeed] = useState(null);
+  const [step, setStep] = useState(0);
+  const [answers, setAnswers] = useState({});
+  const [input, setInput] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [phase, setPhase] = useState("idle"); // idle | asking | sending | done | error
+  const endRef = useRef(null);
+
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [msgs, open]);
+
+  const say = (from, text, extra = {}) => setMsgs((m) => [...m, { from, text, ...extra }]);
+
+  function reset() {
+    setMsgs([{ from: "bot", text: GREETING }]);
+    setNeed(null);
+    setStep(0);
+    setAnswers({});
+    setInput("");
+    setBusy(false);
+    setPhase("idle");
+  }
+
+  function startIntake(n) {
+    setNeed(n);
+    setStep(0);
+    setAnswers({});
+    say("user", n.label);
+    if (n.type === "emergency") {
+      say("bot", `For an active breakdown, calling is fastest: ${company.emergencyPhone}. I can also log the details now.`);
+    }
+    say("bot", STEPS[0].ask);
+    setPhase("asking");
+  }
+
+  function cancelIntake() {
+    say("bot", "No problem. Ask me anything else, or choose an option.");
+    setNeed(null);
+    setPhase("idle");
+  }
+
+  async function ask(question) {
+    const text = question.trim();
+    if (!text || busy) return;
+    say("user", text);
+    setInput("");
+    setBusy(true);
+    try {
+      const r = await askChat(text);
+      say("bot", r.reply, { actions: r.actions, suggestions: r.suggestions });
+    } catch {
+      say("bot", `I couldn't reach the server. Please call ${company.phones[0]}.`);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function runAction(a) {
+    if (a.href === "chat:intake") return startIntake(NEEDS[3]);
+    if (a.href.startsWith("/")) {
+      navigate(a.href);
+      setOpen(false);
+    } else if (a.href.startsWith("tel:")) {
+      window.location.href = a.href;
+    } else {
+      window.open(a.href, "_blank", "noopener,noreferrer");
+    }
+  }
+
+  async function onSubmit(e) {
+    e.preventDefault();
+    if (phase === "idle") return ask(input);
+
+    const value = input.trim();
+    if (!value) return;
+    say("user", value);
+    setInput("");
+
+    const next = { ...answers, [STEPS[step].key]: value };
+    setAnswers(next);
+
+    if (step < STEPS.length - 1) {
+      setStep(step + 1);
+      say("bot", STEPS[step + 1].ask);
+      return;
+    }
+
+    setPhase("sending");
+    try {
+      const res = await submitEnquiry({
+        type: need.type,
+        name: next.name,
+        phone: next.phone,
+        siteLocation: next.siteLocation,
+        message: `[Chat] ${next.details}`,
+        surveyType: need.type === "survey" ? "Site survey / audit (via chat)" : "",
+      });
+      say("bot", `Thank you, ${next.name}. Your reference is ${res.id}. The team will contact you on ${next.phone}.`);
+      setPhase("done");
+    } catch (err) {
+      say("bot", err.message);
+      setPhase("error");
+    }
+  }
+
+  const summary = `Hello Orac Systems, ${need ? need.label.toLowerCase() : "enquiry"}: ${answers.details || ""}. Site: ${answers.siteLocation || ""}. Name: ${answers.name || ""}.`;
+  const lastBotIndex = msgs.map((m) => m.from).lastIndexOf("bot");
+  const showInput = phase === "idle" || phase === "asking" || phase === "sending";
+
+  return (
+    <>
+      {!open && (
+        <button
+          onClick={() => setOpen(true)}
+          aria-label="Open chat"
+          style={{
+            position: "fixed", left: 20, bottom: 20, zIndex: 50, border: "none", cursor: "pointer",
+            background: "var(--color-primary)", color: "white", fontWeight: 600, fontSize: 14,
+            padding: "12px 20px", borderRadius: 100, boxShadow: "0 4px 14px rgba(0,0,0,0.25)",
+          }}
+        >
+          Chat with us
+        </button>
+      )}
+
+      {open && (
+        <div
+          role="dialog"
+          aria-label="Chat"
+          style={{
+            position: "fixed", left: 20, bottom: 20, zIndex: 60, width: "min(380px, calc(100vw - 40px))",
+            height: "min(540px, calc(100vh - 40px))", background: "white", borderRadius: 12,
+            boxShadow: "0 8px 30px rgba(0,0,0,0.3)", display: "flex", flexDirection: "column", overflow: "hidden",
+          }}
+        >
+          <div style={{ background: "var(--color-primary)", color: "white", padding: "12px 16px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <strong>{company.name}</strong>
+            <button onClick={() => setOpen(false)} aria-label="Close chat" style={{ background: "none", border: "none", color: "white", fontSize: 20, cursor: "pointer" }}>
+              ×
+            </button>
+          </div>
+
+          <div style={{ flex: 1, overflowY: "auto", padding: 12, display: "flex", flexDirection: "column", gap: 8 }}>
+            {msgs.map((m, i) => (
+              <div key={i} style={{ display: "flex", flexDirection: "column", gap: 6, alignItems: m.from === "user" ? "flex-end" : "flex-start" }}>
+                <div
+                  style={{
+                    maxWidth: "88%", fontSize: 14, padding: "8px 12px", borderRadius: 12, whiteSpace: "pre-wrap",
+                    background: m.from === "user" ? "var(--color-primary)" : "var(--color-bg-alt)",
+                    color: m.from === "user" ? "white" : "var(--color-text)",
+                  }}
+                >
+                  {m.text}
+                </div>
+                {i === lastBotIndex && m.actions?.length > 0 && (
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                    {m.actions.map((a) => (
+                      <button key={a.label} className="btn-outline" style={smallBtn} onClick={() => runAction(a)}>
+                        {a.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                {i === lastBotIndex && phase === "idle" && m.suggestions?.length > 0 && (
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                    {m.suggestions.map((q) => (
+                      <button key={q} className="link-btn" style={{ fontSize: 12, textAlign: "left", textDecoration: "underline" }} onClick={() => ask(q)}>
+                        {q}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ))}
+
+            {busy && <div style={{ fontSize: 13, color: "var(--color-text-muted)" }}>Looking that up...</div>}
+
+            {phase === "idle" && msgs.length === 1 && (
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                {NEEDS.map((n) => (
+                  <button key={n.type} className="btn-outline" style={smallBtn} onClick={() => startIntake(n)}>
+                    {n.label}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {phase === "asking" && (
+              <button className="link-btn" style={{ fontSize: 12, alignSelf: "flex-start" }} onClick={cancelIntake}>
+                Cancel and ask a question instead
+              </button>
+            )}
+
+            {(phase === "done" || phase === "error") && (
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                <a className="btn-outline" style={smallBtn} href={whatsappLink(summary)} target="_blank" rel="noopener noreferrer">
+                  Continue on WhatsApp
+                </a>
+                <button className="btn-outline" style={smallBtn} onClick={reset}>
+                  Start again
+                </button>
+              </div>
+            )}
+            <div ref={endRef} />
+          </div>
+
+          {showInput && (
+            <form onSubmit={onSubmit} style={{ display: "flex", gap: 8, padding: 10, borderTop: "1px solid var(--color-border)", alignItems: "center" }}>
+              <button
+                type="button"
+                onClick={() => {
+                  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                  if (!SpeechRecognition) return alert("Microphone not supported in this browser.");
+                  const recognition = new SpeechRecognition();
+                  recognition.continuous = false;
+                  recognition.interimResults = false;
+                  recognition.onstart = () => setInput("Listening...");
+                  recognition.onresult = (e) => setInput(e.results[0][0].transcript);
+                  recognition.onerror = () => setInput("");
+                  recognition.start();
+                }}
+                disabled={phase === "sending" || busy}
+                title="Speak your message"
+                aria-label="Use microphone"
+                style={{
+                  background: "none", border: "none", fontSize: 20, cursor: "pointer",
+                  color: "var(--color-primary)", padding: "0 4px", transition: "transform 0.2s"
+                }}
+                onMouseOver={(e) => e.currentTarget.style.transform = "scale(1.1)"}
+                onMouseOut={(e) => e.currentTarget.style.transform = "scale(1)"}
+              >
+                🎤
+              </button>
+              <input
+                className="field"
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                placeholder={phase === "idle" ? "Ask a question..." : "Type your answer"}
+                maxLength={500}
+                disabled={phase === "sending" || busy}
+                autoFocus
+                style={{ flex: 1 }}
+              />
+              <button type="submit" className="btn" style={{ padding: "10px 16px" }} disabled={phase === "sending" || busy}>
+                Send
+              </button>
+            </form>
+          )}
+        </div>
+      )}
+    </>
+  );
+}

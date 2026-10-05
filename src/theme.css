@@ -1,0 +1,407 @@
+/* ============================================
+   ORAC SYSTEMS — THEME
+   Change colors/fonts here; every page updates.
+   ============================================ */
+:root {
+  --color-primary: #01468b;
+  --color-primary-dark: #012f5c;
+  --color-secondary: #70a309;
+  --color-accent: #c99738;
+  --color-text: #1e293b;
+  --color-text-muted: #475569;
+  --color-bg: #ffffff;
+  --color-bg-alt: #e9f1fa;       /* Orac light blue tint instead of grey */
+  --color-border: #c8ddf0;       /* Blue-tinted border */
+  --color-white: #ffffff;
+
+  /* Hero — very light tint so background images show through */
+  --hero-overlay: rgba(1, 70, 139, 0.25);
+  --hero-text: #ffffff;
+  --hero-text-shadow: 0 2px 12px rgba(0,0,0,0.5), 0 0 40px rgba(0,0,0,0.2);
+
+  /* Footer — Orac primary blue in light mode */
+  --footer-bg: #01468b;
+  --footer-text: #e2e8f0;
+  --footer-muted: #a0c4e8;
+  --footer-heading: #ffffff;
+  --footer-border: rgba(255,255,255,0.15);
+
+  /* Section accents */
+  --section-accent-bg: #01468b;
+  --section-accent-text: #ffffff;
+
+  --font-heading: 'Marcellus', Georgia, serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+
+  --container-width: 1140px;
+  --radius: 8px;
+}
+
+[data-theme='dark'] {
+  --color-text: #e2e8f0;
+  --color-text-muted: #a0aec0;
+  --color-bg: #0f172a;
+  --color-bg-alt: #1e293b;
+  --color-border: #334155;
+  --color-white: #0f172a;
+
+  /* Hero — darker overlay for dark mode */
+  --hero-overlay: rgba(0, 0, 0, 0.45);
+  --hero-text: #ffffff;
+  --hero-text-shadow: 0 2px 16px rgba(0,0,0,0.7);
+
+  /* Footer — dark navy in dark mode */
+  --footer-bg: #0a0f1e;
+  --footer-text: #e2e8f0;
+  --footer-muted: #94a3b8;
+  --footer-heading: #ffffff;
+  --footer-border: #1e293b;
+
+  /* Section accents */
+  --section-accent-bg: #1e293b;
+  --section-accent-text: #e2e8f0;
+}
+
+body, header, .card, .mobile-nav, [role="dialog"], .card-hover, section {
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  color: var(--color-text);
+  background: var(--color-bg);
+  line-height: 1.6;
+}
+
+.container {
+  max-width: var(--container-width);
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+a { color: inherit; text-decoration: none; }
+
+h1, h2, h3 { color: var(--color-primary); margin: 0 0 12px; font-family: var(--font-heading); font-weight: 600; }
+
+.btn {
+  display: inline-block;
+  background: var(--color-primary);
+  color: var(--color-white);
+  padding: 14px 30px;
+  border-radius: 100px;
+  text-transform: uppercase;
+  letter-spacing: 0.36px;
+  font-size: 14px;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+}
+.btn:hover { background: var(--color-secondary); transform: translateY(-1px); }
+
+.section { padding: 60px 0; }
+.section-alt { background: var(--color-bg-alt); }
+
+.placeholder-img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
+  border-radius: var(--radius);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255,255,255,0.8);
+  font-size: 13px;
+}
+
+/* ---- Shared form / card styles ---- */
+.field {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  font: inherit;
+  background: var(--color-bg);
+}
+.card {
+  background: var(--color-bg-alt);
+  padding: 20px;
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+}
+.tag {
+  align-self: flex-start;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-primary);
+  border: 1px solid var(--color-primary);
+  border-radius: 100px;
+  padding: 2px 10px;
+}
+.btn-outline {
+  display: inline-block;
+  padding: 10px 20px;
+  border: 2px solid var(--color-primary);
+  color: var(--color-primary);
+  background: transparent;
+  border-radius: 100px;
+  text-transform: uppercase;
+  letter-spacing: 0.36px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-outline:hover { border-color: var(--color-secondary); color: var(--color-secondary); }
+.btn:disabled { opacity: 0.6; cursor: wait; }
+.list-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--color-border);
+}
+.link-btn { background: none; border: none; color: var(--color-primary); cursor: pointer; font: inherit; }
+.alert { color: #b00020; margin: 0; font-size: 14px; }
+
+
+/* ============================================
+   ADVANCED HEADER & NAV ANIMATIONS
+   ============================================ */
+
+/* --- Nav Link Hover (Expanding underline from center) --- */
+.nav-link {
+  position: relative;
+  font-weight: 500;
+  font-size: 14px;
+  color: var(--color-text);
+  text-decoration: none;
+  padding-bottom: 6px;
+  transition: color 0.3s ease;
+}
+.nav-link::after {
+  content: "";
+  position: absolute;
+  width: 0;
+  height: 2px;
+  bottom: 0;
+  left: 50%;
+  background: linear-gradient(90deg, var(--color-primary), var(--color-secondary));
+  transition: all 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  transform: translateX(-50%);
+}
+.nav-link:hover { color: var(--color-primary); }
+.nav-link:hover::after, .nav-link.active::after { width: 100%; }
+.nav-link.active { color: var(--color-primary); font-weight: 600; }
+
+/* --- Glowing CTA Button --- */
+.btn-glow {
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 4px 15px rgba(1, 70, 139, 0.3);
+  transition: all 0.3s ease;
+}
+.btn-glow:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(1, 70, 139, 0.4);
+}
+.btn-glow::before {
+  content: '';
+  position: absolute;
+  top: 0; left: -100%; width: 100%; height: 100%;
+  background: linear-gradient(120deg, transparent, rgba(255,255,255,0.3), transparent);
+  transition: all 0.6s ease;
+}
+.btn-glow:hover::before { left: 100%; }
+
+
+/* ============================================
+   HERO SLIDER — TIER-1 CORPORATE LAYOUT
+   ============================================ */
+
+.hero-showcase {
+  position: relative;
+  display: block;
+  height: 85vh;
+  min-height: 560px;
+  max-height: 850px;
+  background: #0a1628;
+  overflow: hidden;
+}
+
+.hero-display {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+}
+
+.hero-slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 1.2s cubic-bezier(0.4, 0, 0.2, 1), visibility 1.2s;
+  pointer-events: none;
+  z-index: 0;
+}
+.hero-slide.active {
+  opacity: 1;
+  visibility: visible;
+  z-index: 2;
+  pointer-events: auto;
+}
+
+.hero-slide-bg {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  transform: scale(1.05);
+  transition: transform 8s ease-out;
+}
+.hero-slide.active .hero-slide-bg { transform: scale(1); }
+
+/* ── Corporate Hero Content Box ── */
+.hero-slide-content-box {
+  background: transparent;
+  padding: 56px 0;
+  max-width: 900px;
+  margin: 0 auto;
+  text-align: center;
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.7s ease 0.4s, transform 0.7s ease 0.4s;
+}
+.hero-slide.active .hero-slide-content-box {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.hero-slide-badge {
+  display: inline-block;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--color-secondary);
+  margin-bottom: 16px;
+}
+.hero-slide-title {
+  font-size: clamp(36px, 5.5vw, 64px);
+  line-height: 1.1;
+  margin: 0 0 16px;
+  color: var(--hero-text);
+  font-weight: 800;
+  font-family: var(--font-heading);
+  text-shadow: var(--hero-text-shadow);
+}
+.hero-slide-desc {
+  font-size: clamp(16px, 1.4vw, 18px);
+  color: var(--hero-text);
+  line-height: 1.6;
+  margin: 0 auto 32px;
+  max-width: 700px;
+  opacity: 0.95;
+  text-shadow: 0 1px 8px rgba(0,0,0,0.4);
+}
+.hero-slide-actions { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+.hero-slide-actions .btn {
+  font-size: 14px; padding: 14px 32px; border-radius: 2px;
+  text-transform: uppercase; letter-spacing: 1px; font-weight: 700;
+  background: var(--color-secondary);
+}
+.hero-slide-actions .btn:hover { background: #5a8207; }
+.hero-slide-actions .btn-outline {
+  color: white; border-color: rgba(255,255,255,0.6);
+  font-size: 14px; padding: 14px 32px; border-radius: 2px;
+  text-transform: uppercase; letter-spacing: 1px; font-weight: 700;
+}
+.hero-slide-actions .btn-outline:hover { border-color: white; background: rgba(255,255,255,0.1); color: white; }
+
+/* ── Centered Far-Left/Right Controls ── */
+.hero-controls {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  transform: translateY(-50%);
+  display: flex;
+  justify-content: space-between;
+  padding: 0 24px;
+  z-index: 20;
+  pointer-events: none; /* Let clicks pass through empty space */
+}
+.hero-arrow {
+  background: rgba(0, 0, 0, 0.4);
+  color: white;
+  border: none;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  font-size: 20px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+  pointer-events: auto; /* Re-enable clicks for the buttons */
+  backdrop-filter: blur(4px);
+}
+.hero-arrow:hover { background: var(--color-primary); }
+
+
+/* ============================================
+   UTILITY ANIMATIONS
+   ============================================ */
+
+.fade-up {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.fade-up.visible { opacity: 1; transform: translateY(0); }
+
+.card-hover {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.card-hover:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 12px 32px rgba(0,0,0,0.1);
+}
+
+/* ============================================
+   TOP UTILITY BAR
+   ============================================ */
+.hide-mobile {}
+@media (max-width: 600px) {
+  .hide-mobile { display: none !important; }
+}
+
+
+/* ============================================
+   RESPONSIVE BREAKPOINTS
+   ============================================ */
+
+@media (max-width: 1050px) {
+  .desktop-nav { display: none !important; }
+  .header-cta { display: none !important; }
+  .burger-btn { display: flex !important; }
+  .top-utility-bar { display: none !important; }
+
+  .hero-showcase { height: 75vh; min-height: 480px; }
+  .hero-slide-content-box { padding: 32px 28px; max-width: 85%; }
+  .hero-slide-title { font-size: clamp(26px, 6vw, 40px) !important; }
+  .hero-controls { display: none; }
+}
+
+@media (max-width: 767px) {
+  .hero-showcase { height: 70vh; min-height: 400px; }
+  .hero-slide-content-box { max-width: 100%; margin: 0 16px; padding: 24px 20px; }
+  .hero-slide-desc { font-size: 14px !important; }
+  .hero-slide-actions .btn,
+  .hero-slide-actions .btn-outline { padding: 12px 20px; font-size: 12px; }
+}

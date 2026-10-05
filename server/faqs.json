@@ -1,0 +1,114 @@
+[
+  {
+    "category": "quote",
+    "question": "How do I request a quote?",
+    "answer": "Add the services you need to your quote list on the Services page, or describe the job on the quote form. Include your site location and a phone number so the team can respond. Nothing is paid online: the team follows up with you directly.",
+    "keywords": ["quote", "quotation", "estimate", "request a quote", "get a quote"],
+    "actions": [{ "label": "Request a quote", "href": "/quote" }, { "label": "Browse services", "href": "/services" }]
+  },
+  {
+    "category": "pricing",
+    "question": "How much do your services cost?",
+    "answer": "Prices depend on the job (site, size, materials and timing), so the team quotes each request. I don't have a fixed price list and won't guess a figure. Send a quote request and they will come back to you.",
+    "keywords": ["price", "prices", "cost", "how much", "rates", "charge", "pricing", "expensive", "cheap"],
+    "actions": [{ "label": "Request a quote", "href": "/quote" }]
+  },
+  {
+    "category": "survey",
+    "question": "How do I request a site survey or belt audit?",
+    "answer": "Use the site survey form: choose the type of survey, give the site location and pick a time (or suggest one). The team confirms every survey with you.",
+    "keywords": ["survey", "audit", "inspection", "site visit", "visit", "assessment", "book", "booking", "appointment", "schedule"],
+    "actions": [{ "label": "Request a site survey", "href": "/survey" }]
+  },
+  {
+    "category": "ordering",
+    "question": "Can I order or pay online?",
+    "answer": "Not directly. Build a quote list for the products and services you want, and the team confirms details and pricing with you.",
+    "keywords": ["order", "buy", "purchase", "checkout", "cart", "pay", "payment", "shop"],
+    "actions": [{ "label": "Request a quote", "href": "/quote" }]
+  },
+  {
+    "category": "hours",
+    "question": "What are your working hours?",
+    "answer": "I don't have confirmed opening hours on file. Please call +263 242 310 086 or send a message to sales@oracsystems.co.zw and the team will confirm.",
+    "keywords": ["working hours", "opening hours", "open on", "what time do you open", "closing time", "weekend", "saturday", "sunday", "open today"],
+    "actions": [{ "label": "Contact us", "href": "/contact" }]
+  },
+  {
+    "category": "contact",
+    "question": "Can I contact you on WhatsApp?",
+    "answer": "Yes. Use the WhatsApp option on this site and it opens a chat with Orac Systems.",
+    "keywords": ["whatsapp", "message you", "chat with you", "text you"],
+    "actions": [{ "label": "Open WhatsApp", "href": "{whatsapp}" }]
+  },
+  {
+    "category": "contact",
+    "question": "How quickly will you reply?",
+    "answer": "I can't promise a response time. The team follows up using the contact details you give. If equipment is down, please call +263 777 851 134 so you can be helped faster.",
+    "keywords": ["reply", "respond", "response", "how long", "how soon", "turnaround", "get back to me"],
+    "actions": [{ "label": "Emergency call-out", "href": "/quote?urgent=1" }]
+  },
+  {
+    "category": "about",
+    "question": "Who is Orac Systems?",
+    "answer": "Handon Enterprises (Pvt) Ltd, trading as Orac Systems, is a 100% Zimbabwean-owned engineering, construction, and logistics company founded in May 2003. We have three operating divisions: Engineering (SMPP, conveyors, wear protection, machining), Construction (Orac Pavers, concrete batching, steel fixing, civil works, Hwesa Homes), and Transport & Logistics (heavy haulage, crane hire, earthmoving). Head office is in Bluffhill Industrial Park, Harare.",
+    "keywords": ["who are you", "about orac", "orac systems", "company", "what do you do", "handon", "background", "history"],
+    "actions": [{ "label": "Read more about us", "href": "/about" }]
+  },
+  {
+    "category": "divisions",
+    "question": "What are your main divisions?",
+    "answer": "We have three: (1) Engineering Division – SMPP projects, precision machining with our 1200mm lathe, conveyors, wear lining, shaft alignment and TRU-TRAC products. (2) Construction Division – Orac Pavers (25+ styles including 3D geometric pavers), Ready-Mix Concrete batching, steel reinforcement, civil earthworks, and Hwesa modular precast homes. (3) Transport & Logistics Division – heavy haulage lowbeds, yellow equipment hire, mobile cranes and rigging.",
+    "keywords": ["division", "divisions", "departments", "what sections", "pillars", "structure"],
+    "actions": [{ "label": "View all divisions", "href": "/services" }]
+  },
+  {
+    "category": "engineering",
+    "question": "What engineering services do you offer?",
+    "answer": "Our Engineering Division provides: Structural, Mechanical, Platework & Piping (SMPP) projects and CIL tank fabrication; precision machining on our heavy 1200mm swing x 4m bed lathe; CNC plasma cutting up to 30mm; plate rolling up to 20mm; conveyor belt manufacture, splicing and hot/cold vulcanizing up to 1500mm; alumina ceramic and rubber wear lining; Fixturlaser shaft alignment; dynamic fan balancing; conveyor belt audits; sandblasting and corrosion protection; and we are the official Zimbabwe distributor for TRU-TRAC conveyor products.",
+    "keywords": ["engineering", "smpp", "fabrication", "machining", "conveyor", "conveyers", "vulcanizing", "splicing", "lathe", "laser alignment", "fan balancing", "sandblasting", "wear lining", "ceramic", "rubber lining", "idler", "pulley"],
+    "actions": [{ "label": "View engineering services", "href": "/services?div=Engineering+Division" }]
+  },
+  {
+    "category": "trutrac",
+    "question": "Do you sell TRU-TRAC products?",
+    "answer": "Yes. Orac Systems is the official distributor and technical support partner in Zimbabwe for Tru-Trac Rollers (Pty) Ltd of South Africa. We supply and install conveyor belt trackers (Flat Return, Dual Return, Trough, Reversible), primary and secondary belt scrapers, V-plow cleaners, impact beds, and side-skirt sealing systems.",
+    "keywords": ["tru-trac", "trutrac", "tru trac", "belt tracker", "tracker", "scraper", "belt cleaner", "impact bed", "skirt"],
+    "actions": [{ "label": "TRU-TRAC products", "href": "/services?div=Engineering+Division" }]
+  },
+  {
+    "category": "construction",
+    "question": "What construction services do you offer?",
+    "answer": "Our Construction Division includes: Orac Pavers & Precast Products (over 25 paving styles including our signature 3D geometric pavers, curbs, retaining blocks, boundary walling); Concrete Batching (Ready-Mix from 15 MPa to 50+ MPa); Steel Fixing & Reinforcement (high-yield rebar Y10–Y32, Ref mesh); Civil Works (bulk earthworks, roads, drainage, deep piling); and Hwesa Homes (turnkey precast modular housing erected in days).",
+    "keywords": ["construction", "paver", "pavers", "3d paver", "concrete", "batching", "ready mix", "rebar", "steel fixing", "reinforcement", "civil works", "earthworks", "road", "hwesa", "homes", "housing", "modular", "precast"],
+    "actions": [{ "label": "View construction services", "href": "/services?div=Construction+Division" }]
+  },
+  {
+    "category": "transport",
+    "question": "Do you offer transport or crane hire?",
+    "answer": "Yes. Our Transport & Logistics Division has company-owned flatbed and lowbed trailers for heavy freight and abnormal loads, yellow earthmoving equipment (JCBs, excavators, tippers) for hire, and high-capacity mobile cranes with certified rigging crews for plant installations and heavy lifts. All equipment is maintained to mining safety standards.",
+    "keywords": ["transport", "logistics", "haulage", "truck", "crane", "mobile crane", "lowbed", "flatbed", "abnormal load", "equipment hire", "jcb", "excavator", "forklift", "rigging", "lifting"],
+    "actions": [{ "label": "View transport services", "href": "/services?div=Transport+%26+Logistics+Division" }]
+  },
+  {
+    "category": "branches",
+    "question": "Where are your offices or branches?",
+    "answer": "Head Office & Main Workshop: 32E Kenmark Crescent, Bluffhill Industrial Park, Harare (Tel: +263 242 310 086). Pavers & Precast Plant: 86 Lorraine Drive, Bluffhill, Harare. Regional branches: Bulawayo (8 Stoke Road), Zvishavane (Old Civil Yard, Katondo Township), Selous, and Ngezi. Engineering sales: sales@oracsystems.co.zw. Pavers: pavers@oracsystems.co.zw.",
+    "keywords": ["where are you", "location", "address", "office", "branch", "branches", "harare", "bulawayo", "zvishavane", "selous", "ngezi", "find you"],
+    "actions": [{ "label": "All branch contacts", "href": "/contact" }]
+  },
+  {
+    "category": "projects",
+    "question": "What major projects have you completed?",
+    "answer": "Orac Systems has delivered major contracts for: Zimplats (Tailings Pipeline, Manyame Pump Station, Bimha Mine Silo, Mupani 3.6 MtPa Upgrade, Smelter Expansion & SO2 Abatement); Metallon Gold (Shamva Mine Crushing Plant Renewal); AFMINE (Underground 17-Level Ore Loading Station); Arcturus Mine (Full Plant Commissioning); ZPC (Coal Conveyor Overhaul); Freda Rebecca Mine (Tailings Pipework & Rubber Lining); and ongoing services for Mimosa Mining Company.",
+    "keywords": ["projects", "clients", "track record", "portfolio", "zimplats", "metallon", "freda rebecca", "zpc", "mimosa", "arcturus", "afmine", "shamva"],
+    "actions": [{ "label": "View project portfolio", "href": "/projects" }]
+  },
+  {
+    "category": "emergency",
+    "question": "Can you help with an emergency breakdown?",
+    "answer": "Yes. We provide 24/7 rapid-response field teams for emergency breakdowns including conveyor belt failures, shaft misalignment, and critical plant repair. Call +263 777 851 134 immediately for urgent assistance.",
+    "keywords": ["emergency", "breakdown", "urgent", "down", "broken", "failed", "24/7", "after hours", "call out", "callout"],
+    "actions": [{ "label": "Emergency call-out form", "href": "/quote?urgent=1" }]
+  }
+]

@@ -1,0 +1,138 @@
+[
+  {
+    "id": "company-overview",
+    "question": "Who is Orac Systems and what do you do?",
+    "keywords": ["orac systems", "who are you", "about", "handon", "company", "what do you do", "background", "history"],
+    "category": "general",
+    "answer": "Orac Systems (Handon Enterprises Pvt Ltd) is a wholly owned Zimbabwean engineering and construction firm founded in May 2003. We provide industrial fabrication, conveyor systems, wear-resistant lining, plant maintenance, laser alignment, dynamic fan balancing, sandblasting, and modern construction products across Zimbabwe and the region.",
+    "cta": { "label": "Learn More About Us", "action": "navigate", "url": "/about" }
+  },
+  {
+    "id": "location-address",
+    "question": "Where is Orac Systems located?",
+    "keywords": ["location", "address", "where", "harare", "bluffhill", "workshop", "premises", "directions"],
+    "category": "general",
+    "answer": "Our workshop and offices are located at Unit No 32E Kenmark Crescent, Bluffhill Industrial Park, Harare, Zimbabwe. We also deploy mobile field service crews nationwide to mining, manufacturing, and agricultural sites.",
+    "cta": { "label": "View Contact & Map", "action": "navigate", "url": "/contact" }
+  },
+  {
+    "id": "contact-details",
+    "question": "How can I contact Orac Systems?",
+    "keywords": ["contact", "phone", "email", "call", "whatsapp", "telephone", "number", "reach"],
+    "category": "general",
+    "answer": "You can call us on +263 777 851 134, +263 773 474 208, or landlines +263 242 310 086/88. You can also chat with us directly on WhatsApp at +263 777 851 134 or submit an online quote request.",
+    "cta": { "label": "Chat on WhatsApp", "action": "whatsapp", "message": "Hello Orac Systems, I have an enquiry." }
+  },
+  {
+    "id": "emergency-breakdown",
+    "question": "Do you provide emergency breakdown support for plant and conveyor failures?",
+    "keywords": ["emergency", "breakdown", "urgent", "conveyor snapped", "stopped", "immediate", "night", "standby"],
+    "category": "emergency",
+    "answer": "Yes! We operate emergency breakdown response teams for critical conveyor belt tears, drive failures, and plant downtime. For immediate dispatch, call our 24/7 emergency line directly at +263 777 851 134 or submit an urgent request on our site.",
+    "cta": { "label": "Emergency Call-Out", "action": "navigate", "url": "/quote?urgent=1" }
+  },
+  {
+    "id": "vulcanizing-services",
+    "question": "Do you offer hot and cold conveyor belt vulcanizing?",
+    "keywords": ["vulcanizing", "vulcanising", "splicing", "hot vulcanizing", "cold vulcanizing", "belt joint", "splice", "conveyor repair"],
+    "category": "services",
+    "answer": "Yes, we specialize in both Hot Vulcanizing (using heavy-duty portable vulcanizing presses for high-tension textile and steel-cord belts) and Cold Chemical Vulcanizing for fast on-site splices and longitudinal rip repairs. All splices conform to DIN / SABS industrial tensile standards.",
+    "cta": { "label": "Request Vulcanizing Quote", "action": "quote", "serviceId": "vulcanizing" }
+  },
+  {
+    "id": "conveyor-systems",
+    "question": "Can you design, manufacture, and install turnkey conveyor systems?",
+    "keywords": ["conveyor", "conveyors", "materials handling", "belting", "troughing", "installation", "manufacture", "turnkey"],
+    "category": "services",
+    "answer": "Yes. We offer end-to-end conveyor system services: CAD structural design, overland and in-plant conveyor fabrication, idler roller frames, head and tail pulleys, gravity take-up systems, on-site commissioning, and ongoing preventive maintenance.",
+    "cta": { "label": "Request Conveyor Systems Quote", "action": "quote", "serviceId": "conveyor-systems" }
+  },
+  {
+    "id": "wear-lining-rubber-ceramic",
+    "question": "What wear resistant lining solutions do you supply?",
+    "keywords": ["wear lining", "rubber lining", "ceramic lining", "chute", "hopper", "abrasion", "wear resistance", "alumina"],
+    "category": "services",
+    "answer": "We install premium Rubber Wear Lining (buffed/skived rubber sheets for impact and slurry resistance) and 92-95% Alumina Ceramic Tile Lining (hex mats and weldable tiles) for extreme sliding abrasion in mining chutes, transfer points, cyclones, hoppers, and launders.",
+    "cta": { "label": "Get Wear Lining Quote", "action": "quote", "serviceId": "lining-rubber" }
+  },
+  {
+    "id": "pulley-drum-lagging",
+    "question": "Do you do pulley and drum lagging?",
+    "keywords": ["lagging", "pulley lagging", "drum lagging", "diamond lagging", "ceramic lagging", "drive pulley"],
+    "category": "services",
+    "answer": "Yes. We provide diamond-grooved rubber lagging, plain rubber lagging, and ceramic embedded tile lagging for conveyor drive and non-drive drums to prevent belt slippage, shed water/slurry, and extend pulley shell life.",
+    "cta": { "label": "Quote Pulley Lagging", "action": "quote", "serviceId": "pulley-drum-lagging" }
+  },
+  {
+    "id": "idler-rollers",
+    "question": "Do you manufacture idler rollers and conveyor frames?",
+    "keywords": ["idler", "rollers", "troughing idlers", "return rollers", "impact rollers", "frames", "conveyor components"],
+    "category": "services",
+    "answer": "Yes, we manufacture heavy-duty conveyor idlers locally in Harare: troughing rollers, flat return rollers, impact rubber disc rollers, training idlers, and structural idler frames built to standard SANS/CEMA dimensions.",
+    "cta": { "label": "Inquire About Idler Rollers", "action": "quote", "serviceId": "idler-rollers" }
+  },
+  {
+    "id": "laser-alignment",
+    "question": "Do you offer shaft laser alignment services?",
+    "keywords": ["laser alignment", "shaft alignment", "coupling", "motor alignment", "gearbox", "dial gauge", "misalignment"],
+    "category": "services",
+    "answer": "Yes. We provide precision optical laser shaft alignment for electric motors, gearboxes, pumps, and compressors. Proper laser alignment eliminates vibration, prevents bearing seizure, and extends mechanical seal life.",
+    "cta": { "label": "Request Laser Alignment", "action": "quote", "serviceId": "laser-alignment" }
+  },
+  {
+    "id": "dynamic-fan-balancing",
+    "question": "Can you perform dynamic fan and rotor balancing on site?",
+    "keywords": ["fan balancing", "dynamic balancing", "vibration", "impeller", "blower", "rotor", "in-situ balancing"],
+    "category": "services",
+    "answer": "Yes. We provide both in-situ (on-site) and workshop dynamic balancing for industrial fans, blowers, crushers, and rotating shafts using advanced FFT spectrum vibration analyzers to achieve ISO 1940 balance quality grades.",
+    "cta": { "label": "Book Balancing Service", "action": "quote", "serviceId": "dynamic-fan-balancing" }
+  },
+  {
+    "id": "sandblasting-corrosion",
+    "question": "What sandblasting and corrosion protection services do you provide?",
+    "keywords": ["sandblasting", "grit blasting", "corrosion", "surface preparation", "painting", "epoxy", "coating"],
+    "category": "services",
+    "answer": "We provide abrasive grit/sandblasting to SA 2.5 cleanliness standards, followed by high-build industrial epoxy, polyurethane, or zinc coatings for plant structural steel, tanks, pipework, and mobile plant components, both at our Harare yard and on-site.",
+    "cta": { "label": "Get Sandblasting Quote", "action": "quote", "serviceId": "sandblasting" }
+  },
+  {
+    "id": "smpp-fabrication",
+    "question": "What are your SMPP and structural fabrication capabilities?",
+    "keywords": ["smpp", "fabrication", "structural", "platework", "piping", "machining", "steelwork", "tanks"],
+    "category": "services",
+    "answer": "Our SMPP division handles Structural steel fabrication, Mechanical equipment installation, Platework (hoppers, chutes, bins, tanks), and industrial Piping systems, backed by in-house coded welders, boilermakers, and machinists.",
+    "cta": { "label": "Inquire About SMPP Projects", "action": "quote", "serviceId": "smpp" }
+  },
+  {
+    "id": "site-survey-audit",
+    "question": "How do I schedule a site survey or conveyor audit?",
+    "keywords": ["survey", "audit", "site visit", "inspection", "plant audit", "book survey", "appointment", "schedule"],
+    "category": "survey",
+    "answer": "You can schedule a site survey directly through our online booking calendar! Select your preferred date and time slot (Morning or Afternoon), describe your plant or conveyor challenges, and our technical director will confirm the visit with you.",
+    "cta": { "label": "Open Booking Calendar", "action": "navigate", "url": "/survey" }
+  },
+  {
+    "id": "construction-division",
+    "question": "What does your Construction Division offer?",
+    "keywords": ["construction", "pavers", "paving", "concrete furniture", "housing", "bricks", "benches", "architecture"],
+    "category": "construction",
+    "answer": "Orac Systems' Construction Division manufactures heavy-duty commercial and residential interlocking paving blocks, designer architectural concrete furniture (benches, planters, tables), and contemporary modular building solutions.",
+    "cta": { "label": "View Construction Products", "action": "navigate", "url": "/services" }
+  },
+  {
+    "id": "quotation-process",
+    "question": "How do I get an official quotation?",
+    "keywords": ["quote", "quotation", "price", "cost", "pricing", "rfq", "estimate", "tender"],
+    "category": "quote",
+    "answer": "You can browse our services, click '+ Add to Quote' on the items you require, and go to the Quote page to submit your bill of quantities or project specs. You can also generate an instant printable RFQ summary.",
+    "cta": { "label": "Go to Quote Builder", "action": "navigate", "url": "/quote" }
+  },
+  {
+    "id": "industries-served",
+    "question": "Which industries does Orac Systems serve?",
+    "keywords": ["industries", "sectors", "mining", "cement", "power", "agriculture", "manufacturing", "clients"],
+    "category": "general",
+    "answer": "We serve heavy industry across Southern Africa, specifically: Mining & Mineral Processing (gold, platinum, lithium, coal), Power Generation, Cement & Lime (including Lafarge Zimbabwe), Agro-processing & Sugar Mills, and General Manufacturing.",
+    "cta": { "label": "Explore Industries", "action": "navigate", "url": "/industries" }
+  }
+]

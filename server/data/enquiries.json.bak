@@ -1,0 +1,20 @@
+[
+  {
+    "id": "f80daaa7-f83a-4d1f-bd08-ed7bf80e74d8",
+    "createdAt": "2026-10-01T09:36:42.230Z",
+    "status": "new",
+    "notes": "",
+    "type": "survey",
+    "name": "Brain Wabwile Lupao",
+    "company": "Africa University",
+    "email": "lupaobrian98@gmail.com",
+    "phone": "0722836529",
+    "siteLocation": "Mutare",
+    "message": "scs",
+    "items": [],
+    "page": "/survey",
+    "surveyType": "Plant / site survey",
+    "preferredDate": "2026-10-02",
+    "preferredTime": "Afternoon (14:00 – 16:00)"
+  }
+]
