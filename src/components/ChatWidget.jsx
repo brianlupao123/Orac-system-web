@@ -148,20 +148,31 @@ export default function ChatWidget() {
           aria-label="Open chat"
           style={{
             position: "fixed", right: 20, bottom: 20, zIndex: 50, border: "none", cursor: "pointer",
-            background: "linear-gradient(135deg, #01468b 0%, #0284c7 100%)", color: "white",
+            background: "linear-gradient(135deg, #3a86c0 0%, #01468b 100%)", color: "white",
             width: 56, height: 56, borderRadius: "50%",
-            boxShadow: "0 4px 20px rgba(1,70,139,0.4)",
+            boxShadow: "0 4px 20px rgba(58,134,192,0.45)",
             display: "flex", alignItems: "center", justifyContent: "center",
             transition: "transform 0.2s, box-shadow 0.2s",
           }}
-          onMouseEnter={(e) => { e.currentTarget.style.transform = "scale(1.08)"; e.currentTarget.style.boxShadow = "0 6px 28px rgba(1,70,139,0.5)"; }}
-          onMouseLeave={(e) => { e.currentTarget.style.transform = "scale(1)"; e.currentTarget.style.boxShadow = "0 4px 20px rgba(1,70,139,0.4)"; }}
+          onMouseEnter={(e) => { e.currentTarget.style.transform = "scale(1.1)"; e.currentTarget.style.boxShadow = "0 6px 28px rgba(58,134,192,0.55)"; }}
+          onMouseLeave={(e) => { e.currentTarget.style.transform = "scale(1)"; e.currentTarget.style.boxShadow = "0 4px 20px rgba(58,134,192,0.45)"; }}
         >
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="white">
-            <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H5.17L4 17.17V4h16v12z"/>
-            <path d="M4 4h16v12H5.17L4 17.17V4z" opacity="0.3"/>
+          {/* Gear-styled chat icon */}
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="white">
+            <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/>
+            <circle cx="8" cy="10" r="1.2" fill="#3a86c0"/>
+            <circle cx="12" cy="10" r="1.2" fill="#3a86c0"/>
+            <circle cx="16" cy="10" r="1.2" fill="#3a86c0"/>
           </svg>
         </button>
+      )}
+
+      {/* Backdrop — close chat by tapping outside */}
+      {open && (
+        <div
+          onClick={() => setOpen(false)}
+          style={{ position: "fixed", inset: 0, zIndex: 55, background: "rgba(0,0,0,0.15)" }}
+        />
       )}
 
       {open && (
@@ -170,15 +181,20 @@ export default function ChatWidget() {
           aria-label="Chat"
           style={{
             position: "fixed", right: 20, bottom: 20, zIndex: 60, width: "min(380px, calc(100vw - 40px))",
-            height: "min(540px, calc(100vh - 40px))", background: "white", borderRadius: 12,
+            height: "min(540px, calc(100vh - 40px))", background: "var(--color-bg)", borderRadius: 12,
             boxShadow: "0 8px 30px rgba(0,0,0,0.3)", display: "flex", flexDirection: "column", overflow: "hidden",
           }}
         >
-          <div style={{ background: "var(--color-primary)", color: "white", padding: "12px 16px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <strong>{company.name}</strong>
-            <button onClick={() => setOpen(false)} aria-label="Close chat" style={{ background: "none", border: "none", color: "white", fontSize: 20, cursor: "pointer" }}>
-              ×
-            </button>
+          <div style={{ background: "linear-gradient(135deg, #3a86c0, #01468b)", color: "white", padding: "10px 16px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <strong style={{ fontSize: 14 }}>{company.name}</strong>
+            <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+              <button onClick={reset} title="Clear messages" style={{ background: "none", border: "none", color: "rgba(255,255,255,0.7)", fontSize: 16, cursor: "pointer", padding: "0 4px" }}>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+              </button>
+              <button onClick={() => setOpen(false)} aria-label="Close chat" style={{ background: "none", border: "none", color: "white", fontSize: 20, cursor: "pointer", padding: "0 4px" }}>
+                ×
+              </button>
+            </div>
           </div>
 
           <div style={{ flex: 1, overflowY: "auto", padding: 12, display: "flex", flexDirection: "column", gap: 8 }}>
