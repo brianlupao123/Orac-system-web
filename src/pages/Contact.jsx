@@ -32,40 +32,40 @@ export default function Contact() {
         image={PAGE_IMAGES.contact}
       />
 
-      <section className="section" style={{ padding: "60px 0" }}>
+      <section className="section" style={{ padding: "80px 0", background: "var(--color-bg-alt)" }}>
         <div className="container">
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: 60 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: 60, alignItems: "start" }}>
             
             {/* ── LEFT COLUMN: INFO ───────────────────────────────── */}
-            <div>
+            <div className="glass" style={{ padding: "40px 32px", borderRadius: 16 }}>
               <h2 style={{ fontSize: 32, margin: "0 0 24px", color: "var(--color-primary)", fontFamily: "var(--font-heading)", fontWeight: 700 }}>
                 Get In Touch
               </h2>
               
-              <ul style={{ listStyle: "none", padding: 0, margin: "0 0 32px", display: "flex", flexDirection: "column", gap: 16 }}>
-                <li style={{ display: "flex", gap: 12, alignItems: "center", fontSize: 15, color: "var(--color-text)" }}>
-                  <span style={{ color: "var(--color-primary)", fontSize: 18 }}>📱</span>
+              <ul style={{ listStyle: "none", padding: 0, margin: "0 0 36px", display: "flex", flexDirection: "column", gap: 20 }}>
+                <li style={{ display: "flex", gap: 16, alignItems: "center", fontSize: 16, color: "var(--color-text)" }}>
+                  <span style={{ color: "var(--color-primary)", fontSize: 24 }}>📱</span>
                   <span>263777851 134 | +263789020622</span>
                 </li>
-                <li style={{ display: "flex", gap: 12, alignItems: "center", fontSize: 15, color: "var(--color-text)" }}>
-                  <span style={{ color: "var(--color-primary)", fontSize: 18 }}>📞</span>
+                <li style={{ display: "flex", gap: 16, alignItems: "center", fontSize: 16, color: "var(--color-text)" }}>
+                  <span style={{ color: "var(--color-primary)", fontSize: 24 }}>📞</span>
                   <span>+263242310086/88 | +2638644087595</span>
                 </li>
-                <li style={{ display: "flex", gap: 12, alignItems: "center", fontSize: 15, color: "var(--color-text)" }}>
-                  <span style={{ color: "var(--color-primary)", fontSize: 18 }}>✉️</span>
+                <li style={{ display: "flex", gap: 16, alignItems: "center", fontSize: 16, color: "var(--color-text)" }}>
+                  <span style={{ color: "var(--color-primary)", fontSize: 24 }}>✉️</span>
                   <span>sales@oracsystems.co.zw</span>
                 </li>
-                <li style={{ display: "flex", gap: 12, alignItems: "flex-start", fontSize: 15, color: "var(--color-text)" }}>
-                  <span style={{ color: "var(--color-primary)", fontSize: 18 }}>📍</span>
-                  <span>Unit No 32E Kenmark Cres Bluffhill Industrial Park , Harare</span>
+                <li style={{ display: "flex", gap: 16, alignItems: "flex-start", fontSize: 16, color: "var(--color-text)", lineHeight: 1.5 }}>
+                  <span style={{ color: "var(--color-primary)", fontSize: 24 }}>📍</span>
+                  <span>Unit No 32E Kenmark Cres Bluffhill Industrial Park, Harare</span>
                 </li>
               </ul>
 
               <div style={{ display: "flex", gap: 12 }}>
                 {SOCIAL_LINKS.map((s) => (
                   <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label}
-                    style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 44, height: 44, background: s.bg, color: "white", textDecoration: "none", fontSize: 18, borderRadius: 4, transition: "opacity 0.2s, transform 0.2s" }}
-                    onMouseEnter={(e) => { e.currentTarget.style.opacity = "0.9"; e.currentTarget.style.transform = "translateY(-2px)"; }}
+                    style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 48, height: 48, background: s.bg, color: "white", textDecoration: "none", fontSize: 20, borderRadius: "50%", transition: "opacity 0.3s, transform 0.3s", boxShadow: "0 4px 10px rgba(0,0,0,0.1)" }}
+                    onMouseEnter={(e) => { e.currentTarget.style.opacity = "0.9"; e.currentTarget.style.transform = "translateY(-4px)"; }}
                     onMouseLeave={(e) => { e.currentTarget.style.opacity = "1"; e.currentTarget.style.transform = "translateY(0)"; }}
                   >
                     {s.icon}
@@ -75,42 +75,42 @@ export default function Contact() {
             </div>
 
             {/* ── RIGHT COLUMN: FORM ───────────────────────────────── */}
-            <div>
+            <div className="glass" style={{ padding: "40px 32px", borderRadius: 16 }}>
+              <h3 style={{ fontSize: 24, margin: "0 0 24px", color: "var(--color-text)", fontWeight: 700 }}>Send a Message</h3>
               <form onSubmit={onSubmit} style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-                <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-                  <label style={{ fontSize: 14, color: "var(--color-primary)", fontWeight: 500 }}>Name</label>
-                  <input className="field" name="name" placeholder="Name" value={form.name} onChange={set} required style={{ borderRadius: 3, border: "1px solid #cbd5e0", padding: "12px 16px" }} />
+                <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                  <label style={{ fontSize: 14, color: "var(--color-text-muted)", fontWeight: 600 }}>Name</label>
+                  <input className="field" name="name" placeholder="Your Name" value={form.name} onChange={set} required style={{ borderRadius: 100, border: "1px solid var(--color-border)", padding: "14px 20px", background: "rgba(255,255,255,0.7)" }} />
                 </div>
                 
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20 }}>
-                  <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-                    <label style={{ fontSize: 14, color: "var(--color-primary)", fontWeight: 500 }}>Email</label>
-                    <input className="field" name="email" type="email" placeholder="Email" value={form.email} onChange={set} required style={{ borderRadius: 3, border: "1px solid #cbd5e0", padding: "12px 16px" }} />
+                  <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                    <label style={{ fontSize: 14, color: "var(--color-text-muted)", fontWeight: 600 }}>Email</label>
+                    <input className="field" name="email" type="email" placeholder="Your Email" value={form.email} onChange={set} required style={{ borderRadius: 100, border: "1px solid var(--color-border)", padding: "14px 20px", background: "rgba(255,255,255,0.7)" }} />
                   </div>
-                  <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-                    <label style={{ fontSize: 14, color: "var(--color-primary)", fontWeight: 500 }}>Phone</label>
-                    <input className="field" name="phone" placeholder="Phone" value={form.phone} onChange={set} style={{ borderRadius: 3, border: "1px solid #cbd5e0", padding: "12px 16px" }} />
+                  <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                    <label style={{ fontSize: 14, color: "var(--color-text-muted)", fontWeight: 600 }}>Phone</label>
+                    <input className="field" name="phone" placeholder="Your Phone" value={form.phone} onChange={set} style={{ borderRadius: 100, border: "1px solid var(--color-border)", padding: "14px 20px", background: "rgba(255,255,255,0.7)" }} />
                   </div>
                 </div>
 
-                <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-                  <label style={{ fontSize: 14, color: "var(--color-primary)", fontWeight: 500 }}>Message</label>
-                  <textarea className="field" name="message" placeholder="Message" rows={5} value={form.message} onChange={set} required style={{ borderRadius: 3, border: "1px solid #cbd5e0", padding: "12px 16px", resize: "vertical" }} />
+                <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                  <label style={{ fontSize: 14, color: "var(--color-text-muted)", fontWeight: 600 }}>Message</label>
+                  <textarea className="field" name="message" placeholder="How can we help?" rows={5} value={form.message} onChange={set} required style={{ borderRadius: 16, border: "1px solid var(--color-border)", padding: "16px 20px", resize: "vertical", background: "rgba(255,255,255,0.7)" }} />
                 </div>
 
                 <input name="website" value={form.website} onChange={set} tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: "-9999px" }} />
 
-                {status.state === "error" && <p className="alert">{status.message}</p>}
+                {status.state === "error" && <p className="alert" style={{ borderRadius: 8 }}>{status.message}</p>}
                 {status.state === "done" && (
-                  <p style={{ color: "var(--color-secondary)", fontWeight: 600, fontSize: 15 }}>
+                  <p style={{ color: "var(--color-secondary)", fontWeight: 600, fontSize: 15, background: "rgba(58,134,192,0.1)", padding: "16px", borderRadius: 8 }}>
                     ✅ Message sent successfully. Reference: <strong>{status.id}</strong>
                   </p>
                 )}
                 
-                {/* Form matches native WPForms default left-aligned button slightly, but uses global btn class */}
-                <div>
-                  <button type="submit" className="btn" disabled={status.state === "sending"} style={{ padding: "14px 32px", fontSize: 15, borderRadius: 3 }}>
-                    {status.state === "sending" ? "Sending..." : "Submit"}
+                <div style={{ marginTop: 8 }}>
+                  <button type="submit" className="btn btn-glow" disabled={status.state === "sending"} style={{ padding: "16px 36px", fontSize: 15, borderRadius: 100, width: "100%", fontWeight: 700 }}>
+                    {status.state === "sending" ? "Sending Message..." : "Submit Message"}
                   </button>
                 </div>
               </form>
