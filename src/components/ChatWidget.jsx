@@ -148,11 +148,19 @@ export default function ChatWidget() {
           aria-label="Open chat"
           style={{
             position: "fixed", right: 20, bottom: 20, zIndex: 50, border: "none", cursor: "pointer",
-            background: "var(--color-primary)", color: "white", fontWeight: 600, fontSize: 14,
-            padding: "12px 20px", borderRadius: 100, boxShadow: "0 4px 14px rgba(0,0,0,0.25)",
+            background: "linear-gradient(135deg, #01468b 0%, #0284c7 100%)", color: "white",
+            width: 56, height: 56, borderRadius: "50%",
+            boxShadow: "0 4px 20px rgba(1,70,139,0.4)",
+            display: "flex", alignItems: "center", justifyContent: "center",
+            transition: "transform 0.2s, box-shadow 0.2s",
           }}
+          onMouseEnter={(e) => { e.currentTarget.style.transform = "scale(1.08)"; e.currentTarget.style.boxShadow = "0 6px 28px rgba(1,70,139,0.5)"; }}
+          onMouseLeave={(e) => { e.currentTarget.style.transform = "scale(1)"; e.currentTarget.style.boxShadow = "0 4px 20px rgba(1,70,139,0.4)"; }}
         >
-          Chat with us
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="white">
+            <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H5.17L4 17.17V4h16v12z"/>
+            <path d="M4 4h16v12H5.17L4 17.17V4z" opacity="0.3"/>
+          </svg>
         </button>
       )}
 

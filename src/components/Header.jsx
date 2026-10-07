@@ -33,29 +33,47 @@ export default function Header() {
         onBlur={(e) => { e.target.style.left = "-9999px"; e.target.style.width = "1px"; e.target.style.height = "1px"; }}
       >Skip to content</a>
 
-      {/* ── TOP UTILITY BAR (Always Visible) ─── */}
+      {/* ── TOP UTILITY BAR ─── */}
       <div style={{
-        background: "var(--color-primary-dark)", color: "rgba(255,255,255,0.9)",
-        fontSize: 12, padding: "8px 32px",
+        background: "#223048", color: "rgba(255,255,255,0.92)",
+        fontSize: 12, padding: "7px 32px",
         display: "flex", justifyContent: "space-between", alignItems: "center",
         flexWrap: "wrap", gap: 8,
-        borderBottom: "1px solid rgba(255,255,255,0.1)"
+        borderBottom: "1px solid rgba(255,255,255,0.08)"
       }}>
-        <div style={{ display: "flex", gap: 24, alignItems: "center", fontWeight: 500, letterSpacing: "0.5px", flexWrap: "wrap" }}>
+        {/* Left: Phone + Email with SVG icons */}
+        <div style={{ display: "flex", gap: 20, alignItems: "center", fontWeight: 500, letterSpacing: "0.3px", flexWrap: "wrap" }}>
           <a href={`tel:${company.headOffice.tel.replace(/\s/g, "")}`} style={{ color: "inherit", textDecoration: "none", display: "flex", alignItems: "center", gap: 6 }}>
-            <span style={{ color: "var(--color-secondary)" }}>📞</span> {company.headOffice.tel}
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            {company.headOffice.tel}
           </a>
           <a href={`mailto:${company.headOffice.email}`} className="hide-mobile" style={{ color: "inherit", textDecoration: "none", display: "flex", alignItems: "center", gap: 6 }}>
-            <span style={{ color: "var(--color-secondary)" }}>✉️</span> {company.headOffice.email}
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+            {company.headOffice.email}
           </a>
+          {showEmergency && (
+            <>
+              <span style={{ color: "rgba(255,255,255,0.3)" }}>|</span>
+              <div style={{ display: "flex", alignItems: "center", gap: 8, fontWeight: 600 }}>
+                <span style={{ display: "inline-block", width: 8, height: 8, borderRadius: "50%", background: "#ef4444", animation: "pulse 2s infinite" }}></span>
+                <span>24/7 Emergency</span>
+                <a href={`tel:${company.emergencyPhone.replace(/\s/g, "")}`} style={{ color: "#f59e0b", textDecoration: "none", fontWeight: 700 }}>{company.emergencyPhone}</a>
+                <button onClick={() => setShowEmergency(false)} style={{ background: "none", border: "none", color: "rgba(255,255,255,0.5)", cursor: "pointer", fontSize: 14, padding: "0 2px", lineHeight: 1 }}>×</button>
+              </div>
+            </>
+          )}
         </div>
-        {showEmergency && (
-          <div style={{ display: "flex", alignItems: "center", gap: 8, fontWeight: 600 }}>
-            <span>🔴 24/7 Emergency Breakdown Response</span>
-            <a href={`tel:${company.emergencyPhone.replace(/\s/g, "")}`} style={{ color: "white", textDecoration: "underline" }}>Call {company.emergencyPhone}</a>
-            <button onClick={() => setShowEmergency(false)} style={{ background: "none", border: "none", color: "rgba(255,255,255,0.7)", cursor: "pointer", fontSize: 16, padding: "0 4px" }}>×</button>
-          </div>
-        )}
+
+        {/* Right: Social icons */}
+        <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+          {SOCIAL_LINKS.map((s) => (
+            <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label}
+              style={{ textDecoration: "none", width: 22, height: 22, display: "inline-flex", alignItems: "center", justifyContent: "center", transition: "transform 0.2s, opacity 0.2s", opacity: 0.85 }}
+              onMouseEnter={(e) => { e.currentTarget.style.transform = "scale(1.15)"; e.currentTarget.style.opacity = "1"; }}
+              onMouseLeave={(e) => { e.currentTarget.style.transform = "scale(1)"; e.currentTarget.style.opacity = "0.85"; }}
+            >{s.icon}</a>
+          ))}
+        </div>
       </div>
 
       {/* ── MAIN HEADER (Sticky & Premium) ─── */}
@@ -134,60 +152,51 @@ export default function Header() {
             })}
           </nav>
 
-          {/* SOCIAL + CTA + THEME */}
-          <div style={{ display: "flex", alignItems: "center", gap: 12, flexShrink: 0 }}>
-            <div className="desktop-nav" style={{ display: "flex", alignItems: "center", gap: 8, paddingRight: 12, borderRight: "1px solid var(--color-border)" }}>
-              {SOCIAL_LINKS.map((s) => (
-                <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label}
-                  style={{ textDecoration: "none", width: 28, height: 28, display: "inline-flex", alignItems: "center", justifyContent: "center", transition: "transform 0.2s" }}
-                  onMouseEnter={(e) => { e.currentTarget.style.transform = "scale(1.1)"; }}
-                  onMouseLeave={(e) => { e.currentTarget.style.transform = "scale(1)"; }}
-                >{s.icon}</a>
-              ))}
-              <button 
-                onClick={toggleTheme} 
-                title={`Switch to ${theme === "light" ? "dark" : "light"} mode`}
-                aria-label="Toggle dark mode"
-                style={{ 
-                  background: theme === "light" ? "#cbd5e1" : "#0f172a", 
-                  border: "none", 
-                  borderRadius: "20px",
-                  width: 52,
-                  height: 26,
-                  cursor: "pointer", 
-                  display: "flex", 
-                  alignItems: "center",
-                  padding: 3,
-                  position: "relative",
-                  transition: "background 0.3s ease",
-                  marginLeft: 8,
-                  boxShadow: "inset 0 1px 3px rgba(0,0,0,0.1)"
-                }}
-              >
-                <div style={{
-                  background: theme === "light" ? "white" : "#1e293b",
-                  borderRadius: "50%",
-                  width: 20,
-                  height: 20,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  fontSize: 12,
-                  boxShadow: "0 1px 3px rgba(0,0,0,0.2)",
-                  transform: theme === "light" ? "translateX(0)" : "translateX(26px)",
-                  transition: "transform 0.3s cubic-bezier(0.4, 0.0, 0.2, 1)"
-                }}>
-                  {theme === "light" ? "☀️" : "🌙"}
-                </div>
-              </button>
-            </div>
+          {/* THEME TOGGLE + CTA */}
+          <div style={{ display: "flex", alignItems: "center", gap: 10, flexShrink: 0 }}>
+            <button 
+              onClick={toggleTheme} 
+              title={`Switch to ${theme === "light" ? "dark" : "light"} mode`}
+              aria-label="Toggle dark mode"
+              className="desktop-nav"
+              style={{ 
+                background: theme === "light" ? "#cbd5e1" : "#0f172a", 
+                border: "none", 
+                borderRadius: "20px",
+                width: 48,
+                height: 24,
+                cursor: "pointer", 
+                display: "flex", 
+                alignItems: "center",
+                padding: 2,
+                transition: "background 0.3s ease",
+                boxShadow: "inset 0 1px 3px rgba(0,0,0,0.1)"
+              }}
+            >
+              <div style={{
+                background: theme === "light" ? "white" : "#1e293b",
+                borderRadius: "50%",
+                width: 20,
+                height: 20,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                fontSize: 11,
+                boxShadow: "0 1px 3px rgba(0,0,0,0.2)",
+                transform: theme === "light" ? "translateX(0)" : "translateX(24px)",
+                transition: "transform 0.3s cubic-bezier(0.4, 0.0, 0.2, 1)"
+              }}>
+                {theme === "light" ? "☀️" : "🌙"}
+              </div>
+            </button>
 
             <Link to="/quote" className="btn btn-glow header-cta"
-              style={{ padding: "10px 20px", fontSize: 11, borderRadius: "4px", textTransform: "uppercase", letterSpacing: "1px", fontWeight: 700, whiteSpace: "nowrap", background: "var(--color-primary)" }}
+              style={{ padding: "8px 14px", fontSize: 11, borderRadius: "4px", textTransform: "uppercase", letterSpacing: "0.5px", fontWeight: 700, whiteSpace: "nowrap", background: "var(--color-primary)", display: "flex", alignItems: "center", gap: 6 }}
             >
-              Request Quote
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><path d="m22 6-10 7L2 6"/></svg>
+              Quote
               {items.length > 0 && (
-                <span style={{ background: "var(--color-secondary)", color: "white", borderRadius: "50%", padding: "2px 7px", marginLeft: 8, fontSize: 11, fontWeight: 800 }}>{items.length}</span>
+                <span style={{ background: "var(--color-secondary)", color: "white", borderRadius: "50%", padding: "1px 6px", fontSize: 10, fontWeight: 800 }}>{items.length}</span>
               )}
             </Link>
 
