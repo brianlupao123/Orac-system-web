@@ -40,36 +40,53 @@ export default function Home() {
             {divisions.map((d, index) => (
               <div
                 key={d.id}
-                className="card card-hover"
+                className="glass"
                 style={{
                   display: "flex",
                   flexDirection: "column",
                   borderTop: `4px solid ${index === 0 ? "var(--color-primary)" : index === 1 ? "#c99738" : "#2d3748"}`,
-                  padding: 28,
+                  padding: "32px 28px",
+                  borderRadius: 16,
+                  transition: "all 0.4s cubic-bezier(0.2, 0.8, 0.2, 1)",
+                  position: "relative",
+                  overflow: "hidden"
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.transform = "translateY(-6px) scale(1.02)";
+                  e.currentTarget.style.boxShadow = "0 20px 40px rgba(0,0,0,0.08)";
+                  e.currentTarget.style.borderColor = "var(--color-primary)";
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.transform = "none";
+                  e.currentTarget.style.boxShadow = "0 8px 32px rgba(0, 0, 0, 0.04)";
+                  e.currentTarget.style.borderTopColor = index === 0 ? "var(--color-primary)" : index === 1 ? "#c99738" : "#2d3748";
+                  e.currentTarget.style.borderBottomColor = "rgba(255, 255, 255, 0.6)";
+                  e.currentTarget.style.borderLeftColor = "rgba(255, 255, 255, 0.6)";
+                  e.currentTarget.style.borderRightColor = "rgba(255, 255, 255, 0.6)";
                 }}
               >
-                <div style={{ fontSize: 12, fontWeight: 700, color: "var(--color-text-muted)", textTransform: "uppercase", letterSpacing: 0.8 }}>
+                <div style={{ fontSize: 12, fontWeight: 800, color: "var(--color-text-muted)", textTransform: "uppercase", letterSpacing: 1.2 }}>
                   Division 0{index + 1}
                 </div>
-                <h3 style={{ fontSize: 21, margin: "6px 0 8px" }}>{d.title}</h3>
-                <p style={{ fontSize: 13, fontWeight: 600, color: "var(--color-primary)", margin: "0 0 12px" }}>
+                <h3 style={{ fontSize: 22, margin: "10px 0 8px", fontWeight: 700 }}>{d.title}</h3>
+                <p style={{ fontSize: 14, fontWeight: 600, color: "var(--color-primary)", margin: "0 0 16px" }}>
                   {d.subtitle}
                 </p>
-                <p style={{ fontSize: 14, color: "var(--color-text-muted)", lineHeight: 1.5, marginBottom: 18 }}>
+                <p style={{ fontSize: 15, color: "var(--color-text-muted)", lineHeight: 1.6, marginBottom: 24 }}>
                   {d.text}
                 </p>
 
                 <div style={{ marginTop: "auto" }}>
-                  <strong style={{ fontSize: 12, textTransform: "uppercase", letterSpacing: 0.5, color: "#4a5568", display: "block", marginBottom: 8 }}>
+                  <strong style={{ fontSize: 12, textTransform: "uppercase", letterSpacing: 0.5, color: "var(--color-text)", display: "block", marginBottom: 12 }}>
                     Key Capabilities:
                   </strong>
-                  <ul style={{ margin: "0 0 20px", paddingLeft: 18, fontSize: 13, color: "var(--color-text-muted)", lineHeight: 1.6 }}>
+                  <ul style={{ margin: "0 0 24px", paddingLeft: 18, fontSize: 14, color: "var(--color-text-muted)", lineHeight: 1.6 }}>
                     {d.highlights.map((h) => (
                       <li key={h}>{h}</li>
                     ))}
                   </ul>
 
-                  <Link to={`/services?div=${encodeURIComponent(d.title)}`} className="btn-outline" style={{ display: "block", textAlign: "center", padding: "9px 16px", fontSize: 13 }}>
+                  <Link to={`/services?div=${encodeURIComponent(d.title)}`} className="btn-outline" style={{ display: "block", textAlign: "center", padding: "12px 16px", fontSize: 14, borderRadius: 100 }}>
                     View Division Services →
                   </Link>
                 </div>
@@ -80,29 +97,38 @@ export default function Home() {
       </section>
 
       {/* ── TRUSTED CLIENTS STRIP ───────────────────────────────── */}
-      <section style={{ background: "var(--color-bg-alt)", padding: "36px 0", borderTop: "1px solid var(--color-border)", borderBottom: "1px solid var(--color-border)" }}>
-        <div className="container">
-          <p style={{ textAlign: "center", fontSize: 12, fontWeight: 700, textTransform: "uppercase", letterSpacing: 1.2, color: "var(--color-text-muted)", margin: "0 0 16px" }}>
+      <section style={{ background: "var(--color-bg-alt)", padding: "48px 0", borderTop: "1px solid var(--color-border)", borderBottom: "1px solid var(--color-border)", overflow: "hidden" }}>
+        <div style={{ maxWidth: 1600, margin: "0 auto" }}>
+          <p style={{ textAlign: "center", fontSize: 13, fontWeight: 800, textTransform: "uppercase", letterSpacing: 1.5, color: "var(--color-text-muted)", margin: "0 0 32px" }}>
             Trusted by Zimbabwe's Leading Mining &amp; Industrial Operators
           </p>
-          <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", alignItems: "center", gap: "24px 36px" }}>
-            {keyClients.map((client) => (
-              <span
-                key={client}
-                className="card-hover"
-                style={{
-                  fontSize: 16,
-                  fontWeight: 700,
-                  color: "#4a5568",
-                  padding: "8px 16px",
-                  background: "white",
-                  borderRadius: 6,
-                  boxShadow: "0 1px 3px rgba(0,0,0,0.06)",
-                }}
-              >
-                {client}
-              </span>
-            ))}
+          <div className="partners-marquee">
+            <div className="partners-track">
+              {/* Duplicated 3 times to create a seamless infinite scrolling loop */}
+              {[...keyClients, ...keyClients, ...keyClients, ...keyClients].map((client, i) => (
+                <div key={`${client}-${i}`} className="marquee-item">
+                  <div className="glass" style={{
+                    padding: "20px 24px",
+                    borderRadius: 12,
+                    textAlign: "center",
+                    fontWeight: 800,
+                    fontSize: 15,
+                    color: "var(--color-text)",
+                    opacity: 0.85,
+                    transition: "all 0.3s ease",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    height: "100%"
+                  }}
+                  onMouseEnter={(e) => { e.currentTarget.style.opacity = 1; e.currentTarget.style.transform = "scale(1.05)"; e.currentTarget.style.borderColor = "var(--color-primary)"; e.currentTarget.style.boxShadow = "0 8px 24px rgba(58,134,192,0.15)"; }}
+                  onMouseLeave={(e) => { e.currentTarget.style.opacity = 0.85; e.currentTarget.style.transform = "none"; e.currentTarget.style.borderColor = "rgba(255,255,255,0.6)"; e.currentTarget.style.boxShadow = "0 8px 32px rgba(0, 0, 0, 0.04)"; }}
+                  >
+                    {client}
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </section>
