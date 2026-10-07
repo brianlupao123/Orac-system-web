@@ -114,7 +114,11 @@ export default function Header() {
               {nav.map((item) => {
                 const isServices = item.path === "/services";
                 const isAbout = item.path === "/about";
-                const hasDropdown = isServices || isAbout;
+                const isNews = item.path === "/news";
+                const isProjects = item.path === "/projects";
+                const isContact = item.path === "/contact";
+                const hasDropdown = item.path !== "/";
+
                 return (
                   <div key={item.path} style={{ position: "relative" }} className="nav-item-group" onMouseEnter={(e) => {
                     const m = e.currentTarget.querySelector('.dropdown-menu');
@@ -136,8 +140,10 @@ export default function Header() {
                         alignItems: "center", 
                         gap: 4, 
                         padding: scrolled ? "12px 0" : "18px 0",
-                        transition: "padding 0.3s ease"
+                        transition: "padding 0.3s ease, color 0.2s ease"
                       }}
+                      onMouseEnter={(e) => { if (pathname !== item.path) e.currentTarget.style.color = "var(--color-primary)"; }}
+                      onMouseLeave={(e) => { if (pathname !== item.path) e.currentTarget.style.color = ""; }}
                     >
                       {item.label}
                       {hasDropdown && <span style={{ fontSize: 9, opacity: 0.5 }}>▼</span>}
@@ -157,6 +163,24 @@ export default function Header() {
                         ))}
                         {isAbout && ["Company Profile", "Our History", "Leadership Team"].map(sub => (
                           <Link key={sub} to="/about" style={{ display: "block", padding: "10px 20px", color: "var(--color-text)", fontSize: 14, fontWeight: 500, textDecoration: "none" }}
+                            onMouseEnter={(e) => { e.currentTarget.style.color = "var(--color-primary)"; e.currentTarget.style.background = "var(--color-bg-alt)"; }}
+                            onMouseLeave={(e) => { e.currentTarget.style.color = "var(--color-text)"; e.currentTarget.style.background = "transparent"; }}
+                          >{sub}</Link>
+                        ))}
+                        {isNews && ["Company News", "Industry Insights", "Announcements"].map(sub => (
+                          <Link key={sub} to="/news" style={{ display: "block", padding: "10px 20px", color: "var(--color-text)", fontSize: 14, fontWeight: 500, textDecoration: "none" }}
+                            onMouseEnter={(e) => { e.currentTarget.style.color = "var(--color-primary)"; e.currentTarget.style.background = "var(--color-bg-alt)"; }}
+                            onMouseLeave={(e) => { e.currentTarget.style.color = "var(--color-text)"; e.currentTarget.style.background = "transparent"; }}
+                          >{sub}</Link>
+                        ))}
+                        {isProjects && ["Ongoing Projects", "Completed Work", "Case Studies"].map(sub => (
+                          <Link key={sub} to="/projects" style={{ display: "block", padding: "10px 20px", color: "var(--color-text)", fontSize: 14, fontWeight: 500, textDecoration: "none" }}
+                            onMouseEnter={(e) => { e.currentTarget.style.color = "var(--color-primary)"; e.currentTarget.style.background = "var(--color-bg-alt)"; }}
+                            onMouseLeave={(e) => { e.currentTarget.style.color = "var(--color-text)"; e.currentTarget.style.background = "transparent"; }}
+                          >{sub}</Link>
+                        ))}
+                        {isContact && ["Head Office", "Support & Emergency", "Request a Quote"].map(sub => (
+                          <Link key={sub} to="/contact" style={{ display: "block", padding: "10px 20px", color: "var(--color-text)", fontSize: 14, fontWeight: 500, textDecoration: "none" }}
                             onMouseEnter={(e) => { e.currentTarget.style.color = "var(--color-primary)"; e.currentTarget.style.background = "var(--color-bg-alt)"; }}
                             onMouseLeave={(e) => { e.currentTarget.style.color = "var(--color-text)"; e.currentTarget.style.background = "transparent"; }}
                           >{sub}</Link>
