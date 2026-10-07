@@ -160,9 +160,15 @@ export default function Home() {
 
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
               {valueProps.map((vp) => (
-                <div key={vp.title} className="card-hover" style={{ background: "white", padding: 20, borderRadius: "var(--radius)", border: "1px solid var(--color-border)" }}>
-                  <h4 style={{ margin: "0 0 6px", fontSize: 15, color: "var(--color-primary)" }}>{vp.title}</h4>
-                  <p style={{ margin: 0, fontSize: 13, color: "var(--color-text-muted)", lineHeight: 1.4 }}>{vp.desc}</p>
+                <div key={vp.title} className="glass" style={{ padding: "24px 20px", borderRadius: 12, transition: "transform 0.3s, box-shadow 0.3s" }}
+                  onMouseEnter={(e) => { e.currentTarget.style.transform = "translateY(-4px)"; e.currentTarget.style.boxShadow = "0 12px 30px rgba(0,0,0,0.06)"; }}
+                  onMouseLeave={(e) => { e.currentTarget.style.transform = "none"; e.currentTarget.style.boxShadow = "0 8px 32px rgba(0,0,0,0.04)"; }}
+                >
+                  <div style={{ marginBottom: 12, display: "inline-flex", padding: 8, borderRadius: 8, background: "rgba(58,134,192,0.1)", color: "var(--color-primary)" }}>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                  </div>
+                  <h4 style={{ margin: "0 0 8px", fontSize: 16, color: "var(--color-text)", fontWeight: 700 }}>{vp.title}</h4>
+                  <p style={{ margin: 0, fontSize: 14, color: "var(--color-text-muted)", lineHeight: 1.5 }}>{vp.desc}</p>
                 </div>
               ))}
             </div>
@@ -171,30 +177,36 @@ export default function Home() {
       </section>
 
       {/* ── LATEST NEWS & DEVELOPMENTS ──────────────────────────── */}
-      <section className="section section-alt">
+      <section className="section section-alt" style={{ background: "var(--color-bg-alt)" }}>
         <div className="container">
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", marginBottom: 28 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", marginBottom: 36 }}>
             <div>
-              <span style={{ color: "var(--color-primary)", fontWeight: 700, fontSize: 13, textTransform: "uppercase" }}>
+              <span style={{ color: "var(--color-primary)", fontWeight: 800, fontSize: 13, textTransform: "uppercase", letterSpacing: 1.2 }}>
                 News &amp; Updates
               </span>
-              <h2 style={{ fontSize: 26, margin: "6px 0 0" }}>Latest Operational Developments</h2>
+              <h2 style={{ fontSize: 28, margin: "8px 0 0", fontWeight: 700 }}>Latest Operational Developments</h2>
             </div>
-            <Link to="/projects" style={{ color: "var(--color-primary)", fontWeight: 600, fontSize: 14 }}>
-              View All Projects →
+            <Link to="/projects" className="btn-outline" style={{ borderRadius: 100, padding: "8px 20px", fontSize: 13 }}>
+              View All News →
             </Link>
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 24 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 28 }}>
             {newsPosts.map((post) => (
-              <div key={post.title} className="card-hover" style={{ background: "white", padding: 22, borderRadius: "var(--radius)", display: "flex", flexDirection: "column" }}>
-                <span style={{ fontSize: 12, color: "var(--color-text-muted)", marginBottom: 6 }}>{post.date}</span>
-                <h3 style={{ fontSize: 16, margin: "0 0 10px", lineHeight: 1.35 }}>{post.title}</h3>
-                <p style={{ fontSize: 13, color: "var(--color-text-muted)", lineHeight: 1.5, margin: "0 0 14px", flexGrow: 1 }}>
+              <div key={post.title} className="glass" style={{ padding: 28, borderRadius: 16, display: "flex", flexDirection: "column", transition: "all 0.3s ease" }}
+                onMouseEnter={(e) => { e.currentTarget.style.transform = "translateY(-6px)"; e.currentTarget.style.borderColor = "var(--color-primary)"; e.currentTarget.style.boxShadow = "0 20px 40px rgba(0,0,0,0.08)"; }}
+                onMouseLeave={(e) => { e.currentTarget.style.transform = "none"; e.currentTarget.style.borderColor = "rgba(255,255,255,0.6)"; e.currentTarget.style.boxShadow = "0 8px 32px rgba(0,0,0,0.04)"; }}
+              >
+                <span style={{ fontSize: 12, fontWeight: 700, color: "var(--color-primary)", textTransform: "uppercase", letterSpacing: 1, marginBottom: 12 }}>{post.date}</span>
+                <h3 style={{ fontSize: 18, margin: "0 0 12px", lineHeight: 1.4, fontWeight: 700 }}>{post.title}</h3>
+                <p style={{ fontSize: 14, color: "var(--color-text-muted)", lineHeight: 1.6, margin: "0 0 24px", flexGrow: 1 }}>
                   {post.excerpt}
                 </p>
-                <Link to="/projects" style={{ color: "var(--color-primary)", fontWeight: 600, fontSize: 13 }}>
-                  Read Details »
+                <Link to="/projects" style={{ color: "var(--color-text)", fontWeight: 700, fontSize: 14, display: "inline-flex", alignItems: "center", gap: 6, textDecoration: "none" }}
+                  onMouseEnter={(e) => e.currentTarget.style.color = "var(--color-primary)"}
+                  onMouseLeave={(e) => e.currentTarget.style.color = "var(--color-text)"}
+                >
+                  Read Details <span style={{ fontSize: 18 }}>→</span>
                 </Link>
               </div>
             ))}
@@ -203,19 +215,29 @@ export default function Home() {
       </section>
 
       {/* ── BOTTOM CTA ─────────────────────────────────────────── */}
-      <section style={{ background: "var(--section-accent-bg)", color: "var(--section-accent-text)", padding: "50px 24px", textAlign: "center", transition: "background-color 0.3s ease, color 0.3s ease" }}>
-        <div className="container" style={{ maxWidth: 750 }}>
-          <h2 style={{ color: "var(--section-accent-text)", fontSize: 28, margin: "0 0 12px" }}>
+      <section style={{ 
+        background: "linear-gradient(135deg, #0a1628 0%, #1c2b42 100%)", 
+        color: "white", 
+        padding: "80px 24px", 
+        textAlign: "center",
+        position: "relative",
+        overflow: "hidden"
+      }}>
+        {/* Subtle radial glow matching Orca-Tech */}
+        <div style={{ position: "absolute", top: "50%", left: "50%", width: "80%", height: "80%", transform: "translate(-50%, -50%)", background: "radial-gradient(circle, rgba(58,134,192,0.15) 0%, transparent 60%)", pointerEvents: "none" }}></div>
+        
+        <div className="container" style={{ maxWidth: 800, position: "relative", zIndex: 10 }}>
+          <h2 style={{ fontSize: "clamp(28px, 4vw, 36px)", margin: "0 0 16px", fontWeight: 700, letterSpacing: -0.5 }}>
             Ready to Plan Your Next Engineering, Paving, or Infrastructure Project?
           </h2>
-          <p style={{ color: "var(--section-accent-text)", opacity: 0.85, fontSize: 15, margin: "0 0 24px" }}>
+          <p style={{ opacity: 0.8, fontSize: 16, margin: "0 auto 32px", maxWidth: 600, lineHeight: 1.6 }}>
             Speak directly with our technical team in Harare, Bulawayo, Zvishavane, Selous, or Ngezi.
           </p>
-          <div style={{ display: "flex", gap: 14, justifyContent: "center", flexWrap: "wrap" }}>
-            <Link to="/quote" className="btn btn-glow" style={{ padding: "12px 28px", fontSize: 15, background: "var(--color-secondary)", color: "white" }}>
+          <div style={{ display: "flex", gap: 16, justifyContent: "center", flexWrap: "wrap" }}>
+            <Link to="/quote" className="btn btn-glow" style={{ padding: "14px 32px", fontSize: 15, borderRadius: 100, background: "var(--color-primary)", color: "white", border: "none", boxShadow: "0 4px 15px rgba(58,134,192,0.4)" }}>
               Request a Formal Quote
             </Link>
-            <Link to="/contact" className="btn-outline" style={{ borderColor: "var(--section-accent-text)", color: "var(--section-accent-text)", padding: "12px 24px", fontSize: 15 }}>
+            <Link to="/contact" className="btn-outline" style={{ padding: "14px 32px", fontSize: 15, borderRadius: 100, borderColor: "rgba(255,255,255,0.3)", color: "white" }}>
               Find a Regional Branch
             </Link>
           </div>
