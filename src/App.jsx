@@ -14,8 +14,6 @@ import Industries from "./pages/Industries";
 import Admin from "./pages/Admin";
 import NotFound from "./pages/NotFound";
 import ChatWidget from "./components/ChatWidget";
-import EmergencyBanner from "./components/EmergencyBanner";
-import { WhatsAppFloat } from "./components/WhatsApp";
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -50,7 +48,6 @@ export default function App() {
     <>
       <ScrollToTop />
       <Header />
-      <EmergencyBanner />
       <main id="main-content">
         <Routes>
           <Route path="/" element={<Home />} />
@@ -66,7 +63,6 @@ export default function App() {
         </Routes>
       </main>
       <Footer />
-      <WhatsAppFloat />
       <ChatWidget />
     </>
   );

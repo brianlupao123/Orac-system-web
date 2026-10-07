@@ -9,6 +9,7 @@ export default function Header() {
   const { items } = useQuote();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [showEmergency, setShowEmergency] = useState(true);
   const [theme, setTheme] = useState(() => localStorage.getItem("theme") || "light");
 
   useEffect(() => {
@@ -37,9 +38,10 @@ export default function Header() {
         background: "var(--color-primary-dark)", color: "rgba(255,255,255,0.9)",
         fontSize: 12, padding: "8px 32px",
         display: "flex", justifyContent: "space-between", alignItems: "center",
+        flexWrap: "wrap", gap: 8,
         borderBottom: "1px solid rgba(255,255,255,0.1)"
       }}>
-        <div style={{ display: "flex", gap: 24, alignItems: "center", fontWeight: 500, letterSpacing: "0.5px" }}>
+        <div style={{ display: "flex", gap: 24, alignItems: "center", fontWeight: 500, letterSpacing: "0.5px", flexWrap: "wrap" }}>
           <a href={`tel:${company.headOffice.tel.replace(/\s/g, "")}`} style={{ color: "inherit", textDecoration: "none", display: "flex", alignItems: "center", gap: 6 }}>
             <span style={{ color: "var(--color-secondary)" }}>📞</span> {company.headOffice.tel}
           </a>
@@ -47,9 +49,13 @@ export default function Header() {
             <span style={{ color: "var(--color-secondary)" }}>✉️</span> {company.headOffice.email}
           </a>
         </div>
-        <div style={{ display: "flex", gap: 16, alignItems: "center" }}>
-          <span style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: "1px", fontWeight: 700, color: "var(--color-secondary)" }}>Harare • Bulawayo • Zvishavane</span>
-        </div>
+        {showEmergency && (
+          <div style={{ display: "flex", alignItems: "center", gap: 8, fontWeight: 600 }}>
+            <span>🔴 24/7 Emergency Breakdown Response</span>
+            <a href={`tel:${company.emergencyPhone.replace(/\s/g, "")}`} style={{ color: "white", textDecoration: "underline" }}>Call {company.emergencyPhone}</a>
+            <button onClick={() => setShowEmergency(false)} style={{ background: "none", border: "none", color: "rgba(255,255,255,0.7)", cursor: "pointer", fontSize: 16, padding: "0 4px" }}>×</button>
+          </div>
+        )}
       </div>
 
       {/* ── MAIN HEADER (Sticky & Premium) ─── */}
@@ -133,9 +139,9 @@ export default function Header() {
             <div className="desktop-nav" style={{ display: "flex", alignItems: "center", gap: 8, paddingRight: 12, borderRight: "1px solid var(--color-border)" }}>
               {SOCIAL_LINKS.map((s) => (
                 <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label}
-                  style={{ color: "var(--color-primary)", textDecoration: "none", width: 28, height: 28, display: "inline-flex", alignItems: "center", justifyContent: "center", background: "var(--color-bg-alt)", borderRadius: "50%", transition: "transform 0.2s, background 0.2s" }}
-                  onMouseEnter={(e) => { e.currentTarget.style.background = s.bg; e.currentTarget.style.color = "white"; e.currentTarget.style.transform = "scale(1.1)"; }}
-                  onMouseLeave={(e) => { e.currentTarget.style.background = "var(--color-bg-alt)"; e.currentTarget.style.color = "var(--color-primary)"; e.currentTarget.style.transform = "scale(1)"; }}
+                  style={{ textDecoration: "none", width: 28, height: 28, display: "inline-flex", alignItems: "center", justifyContent: "center", transition: "transform 0.2s" }}
+                  onMouseEnter={(e) => { e.currentTarget.style.transform = "scale(1.1)"; }}
+                  onMouseLeave={(e) => { e.currentTarget.style.transform = "scale(1)"; }}
                 >{s.icon}</a>
               ))}
               <button 
@@ -208,7 +214,7 @@ export default function Header() {
             </button>
             {SOCIAL_LINKS.map((s) => (
               <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label}
-                style={{ width: 36, height: 36, borderRadius: "50%", background: s.bg, color: "white", display: "flex", alignItems: "center", justifyContent: "center", textDecoration: "none" }}
+                style={{ width: 36, height: 36, display: "flex", alignItems: "center", justifyContent: "center", textDecoration: "none" }}
               >{s.icon}</a>
             ))}
           </div>
