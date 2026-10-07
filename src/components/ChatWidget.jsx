@@ -147,7 +147,7 @@ export default function ChatWidget() {
           onClick={() => setOpen(true)}
           aria-label="Open chat"
           style={{
-            position: "fixed", right: 20, bottom: 20, zIndex: 50, border: "none", cursor: "pointer",
+            position: "fixed", right: 20, bottom: 20, zIndex: 1010, border: "none", cursor: "pointer",
             background: "linear-gradient(135deg, #3a86c0 0%, #01468b 100%)", color: "white",
             width: 56, height: 56, borderRadius: "50%",
             boxShadow: "0 4px 20px rgba(58,134,192,0.45)",
@@ -171,7 +171,7 @@ export default function ChatWidget() {
       {open && (
         <div
           onClick={() => setOpen(false)}
-          style={{ position: "fixed", inset: 0, zIndex: 55, background: "rgba(0,0,0,0.15)" }}
+          style={{ position: "fixed", inset: 0, zIndex: 1005, background: "rgba(0,0,0,0.15)" }}
         />
       )}
 
@@ -180,7 +180,7 @@ export default function ChatWidget() {
           role="dialog"
           aria-label="Chat"
           style={{
-            position: "fixed", right: 20, bottom: 20, zIndex: 60, width: "min(380px, calc(100vw - 40px))",
+            position: "fixed", right: 20, bottom: 20, zIndex: 1010, width: "min(380px, calc(100vw - 40px))",
             height: "min(540px, calc(100vh - 40px))", background: "var(--color-bg)", borderRadius: 12,
             boxShadow: "0 8px 30px rgba(0,0,0,0.3)", display: "flex", flexDirection: "column", overflow: "hidden",
           }}

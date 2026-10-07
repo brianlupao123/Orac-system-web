@@ -93,23 +93,24 @@ export default function Header() {
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
-            padding: "8px 20px",
-            gap: 12,
+            padding: scrolled ? "4px 30px" : "12px 40px",
+            gap: 16,
             width: "100%",
-            maxWidth: 1600,
+            maxWidth: 1800,
             margin: "0 auto",
-            boxSizing: "border-box"
+            boxSizing: "border-box",
+            transition: "padding 0.3s ease",
           }}>
             {/* LOGO */}
             <Link to="/" style={{ display: "flex", alignItems: "center", textDecoration: "none", flexShrink: 0 }}>
               <img src="https://oracsystems.co.zw/wp-content/uploads/2025/03/Orac-Systems.png" alt="Orac Systems"
-                style={{ height: 46, objectFit: "contain" }}
+                style={{ height: scrolled ? 36 : 48, objectFit: "contain", transition: "height 0.3s ease" }}
                 onError={(e) => { e.target.style.display = "none"; }}
               />
             </Link>
 
             {/* NAV LINKS */}
-            <nav className="desktop-nav" style={{ display: "flex", flex: 1, padding: "0 8px", justifyContent: "center", gap: "clamp(10px, 1.8vw, 28px)", alignItems: "center" }}>
+            <nav className="desktop-nav" style={{ display: "flex", flex: 1, padding: "0 20px", justifyContent: "center", gap: "clamp(14px, 2.5vw, 36px)", alignItems: "center" }}>
               {nav.map((item) => {
                 const isServices = item.path === "/services";
                 const isAbout = item.path === "/about";
@@ -125,10 +126,21 @@ export default function Header() {
                     <Link to={item.path}
                       className={`nav-link ${pathname === item.path ? "active" : ""}`}
                       aria-current={pathname === item.path ? "page" : undefined}
-                      style={{ textTransform: "uppercase", fontSize: 13, letterSpacing: "0.8px", fontWeight: 700, whiteSpace: "nowrap", display: "flex", alignItems: "center", gap: 4, padding: "18px 0" }}
+                      style={{ 
+                        textTransform: "uppercase", 
+                        fontSize: 15, 
+                        letterSpacing: "0.8px", 
+                        fontWeight: 700, 
+                        whiteSpace: "nowrap", 
+                        display: "flex", 
+                        alignItems: "center", 
+                        gap: 4, 
+                        padding: scrolled ? "12px 0" : "18px 0",
+                        transition: "padding 0.3s ease"
+                      }}
                     >
                       {item.label}
-                      {hasDropdown && <span style={{ fontSize: 8, opacity: 0.5 }}>▼</span>}
+                      {hasDropdown && <span style={{ fontSize: 9, opacity: 0.5 }}>▼</span>}
                     </Link>
                     {hasDropdown && (
                       <div className="dropdown-menu" style={{
