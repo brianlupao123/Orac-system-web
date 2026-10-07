@@ -26,8 +26,8 @@ export default function Header() {
 
   useEffect(() => { setMenuOpen(false); }, [pathname]);
 
-  // Gear-blue from the Orac Systems logo outer ring
-  const GEAR_BLUE = "#3a86c0";
+  // Deep professional navy blue (easier on the eyes than bright gear blue)
+  const TOP_BAR_COLOR = "#1c2b42";
 
   return (
     <>
@@ -39,9 +39,9 @@ export default function Header() {
       {/* ── ENTIRE HEADER WRAPPER (both bars stick together) ─── */}
       <div style={{ position: "sticky", top: 0, zIndex: 1000, display: "flex", flexDirection: "column", width: "100%" }}>
         
-        {/* ── TOP UTILITY BAR — Gear Blue ─── */}
+        {/* ── TOP UTILITY BAR — Dark Navy ─── */}
         <div style={{
-          background: GEAR_BLUE, color: "rgba(255,255,255,0.95)",
+          background: TOP_BAR_COLOR, color: "rgba(255,255,255,0.95)",
           fontSize: 12, padding: "6px 32px",
           display: "flex", justifyContent: "space-between", alignItems: "center",
           flexWrap: "wrap", gap: 6

@@ -185,13 +185,13 @@ export default function ChatWidget() {
             boxShadow: "0 8px 30px rgba(0,0,0,0.3)", display: "flex", flexDirection: "column", overflow: "hidden",
           }}
         >
-          <div style={{ background: "linear-gradient(135deg, #3a86c0, #01468b)", color: "white", padding: "10px 16px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <div style={{ background: "linear-gradient(135deg, #1c2b42, #0f172a)", color: "white", padding: "12px 16px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <strong style={{ fontSize: 14 }}>{company.name}</strong>
-            <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-              <button onClick={reset} title="Clear messages" style={{ background: "none", border: "none", color: "rgba(255,255,255,0.7)", fontSize: 16, cursor: "pointer", padding: "0 4px" }}>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+            <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
+              <button onClick={reset} title="Clear messages" style={{ background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.2)", borderRadius: 4, color: "white", fontSize: 11, cursor: "pointer", padding: "4px 8px", textTransform: "uppercase", letterSpacing: "0.5px" }}>
+                Clear
               </button>
-              <button onClick={() => setOpen(false)} aria-label="Close chat" style={{ background: "none", border: "none", color: "white", fontSize: 20, cursor: "pointer", padding: "0 4px" }}>
+              <button onClick={() => setOpen(false)} aria-label="Close chat" style={{ background: "none", border: "none", color: "white", fontSize: 24, cursor: "pointer", padding: "0 4px", lineHeight: 1 }}>
                 ×
               </button>
             </div>
@@ -262,32 +262,7 @@ export default function ChatWidget() {
           </div>
 
           {showInput && (
-            <form onSubmit={onSubmit} style={{ display: "flex", gap: 8, padding: 10, borderTop: "1px solid var(--color-border)", alignItems: "center" }}>
-              <button
-                type="button"
-                onClick={() => {
-                  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-                  if (!SpeechRecognition) return alert("Microphone not supported in this browser.");
-                  const recognition = new SpeechRecognition();
-                  recognition.continuous = false;
-                  recognition.interimResults = false;
-                  recognition.onstart = () => setInput("Listening...");
-                  recognition.onresult = (e) => setInput(e.results[0][0].transcript);
-                  recognition.onerror = () => setInput("");
-                  recognition.start();
-                }}
-                disabled={phase === "sending" || busy}
-                title="Speak your message"
-                aria-label="Use microphone"
-                style={{
-                  background: "none", border: "none", fontSize: 20, cursor: "pointer",
-                  color: "var(--color-primary)", padding: "0 4px", transition: "transform 0.2s"
-                }}
-                onMouseOver={(e) => e.currentTarget.style.transform = "scale(1.1)"}
-                onMouseOut={(e) => e.currentTarget.style.transform = "scale(1)"}
-              >
-                🎤
-              </button>
+            <form onSubmit={onSubmit} style={{ display: "flex", gap: 8, padding: "10px 14px", borderTop: "1px solid var(--color-border)", alignItems: "center" }}>
               <input
                 className="field"
                 value={input}
