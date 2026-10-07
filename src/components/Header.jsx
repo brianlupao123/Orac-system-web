@@ -36,57 +36,59 @@ export default function Header() {
         onBlur={(e) => { e.target.style.left = "-9999px"; e.target.style.width = "1px"; e.target.style.height = "1px"; }}
       >Skip to content</a>
 
-      {/* ── TOP UTILITY BAR — Gear Blue ─── */}
-      <div style={{
-        background: GEAR_BLUE, color: "rgba(255,255,255,0.95)",
-        fontSize: 12, padding: "6px 32px",
-        display: "flex", justifyContent: "space-between", alignItems: "center",
-        flexWrap: "wrap", gap: 6
-      }}>
-        {/* Left: Phone + Email + Emergency */}
-        <div style={{ display: "flex", gap: 18, alignItems: "center", fontWeight: 500, letterSpacing: "0.3px", flexWrap: "wrap" }}>
-          <a href={`tel:${company.headOffice.tel.replace(/\s/g, "")}`} style={{ color: "inherit", textDecoration: "none", display: "flex", alignItems: "center", gap: 5 }}>
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-            {company.headOffice.tel}
-          </a>
-          <a href={`mailto:${company.headOffice.email}`} className="hide-mobile" style={{ color: "inherit", textDecoration: "none", display: "flex", alignItems: "center", gap: 5 }}>
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-            {company.headOffice.email}
-          </a>
-          {showEmergency && (
-            <>
-              <span style={{ color: "rgba(255,255,255,0.25)" }}>|</span>
-              <div style={{ display: "flex", alignItems: "center", gap: 6, fontWeight: 600 }}>
-                <span style={{ display: "inline-block", width: 7, height: 7, borderRadius: "50%", background: "#ef4444", boxShadow: "0 0 6px #ef4444" }}></span>
-                <span>24/7 Emergency</span>
-                <a href={`tel:${company.emergencyPhone.replace(/\s/g, "")}`} style={{ color: "#fbbf24", textDecoration: "none", fontWeight: 700 }}>{company.emergencyPhone}</a>
-                <button onClick={() => setShowEmergency(false)} style={{ background: "none", border: "none", color: "rgba(255,255,255,0.5)", cursor: "pointer", fontSize: 13, padding: "0 2px", lineHeight: 1 }}>×</button>
-              </div>
-            </>
-          )}
+      {/* ── ENTIRE HEADER WRAPPER (both bars stick together) ─── */}
+      <div style={{ position: "sticky", top: 0, zIndex: 1000, display: "flex", flexDirection: "column", width: "100%" }}>
+        
+        {/* ── TOP UTILITY BAR — Gear Blue ─── */}
+        <div style={{
+          background: GEAR_BLUE, color: "rgba(255,255,255,0.95)",
+          fontSize: 12, padding: "6px 32px",
+          display: "flex", justifyContent: "space-between", alignItems: "center",
+          flexWrap: "wrap", gap: 6
+        }}>
+          {/* Left: Phone + Email + Emergency */}
+          <div style={{ display: "flex", gap: 18, alignItems: "center", fontWeight: 500, letterSpacing: "0.3px", flexWrap: "wrap" }}>
+            <a href={`tel:${company.headOffice.tel.replace(/\s/g, "")}`} style={{ color: "inherit", textDecoration: "none", display: "flex", alignItems: "center", gap: 5 }}>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              {company.headOffice.tel}
+            </a>
+            <a href={`mailto:${company.headOffice.email}`} className="hide-mobile" style={{ color: "inherit", textDecoration: "none", display: "flex", alignItems: "center", gap: 5 }}>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+              {company.headOffice.email}
+            </a>
+            {showEmergency && (
+              <>
+                <span style={{ color: "rgba(255,255,255,0.25)" }}>|</span>
+                <div style={{ display: "flex", alignItems: "center", gap: 6, fontWeight: 600 }}>
+                  <span style={{ display: "inline-block", width: 7, height: 7, borderRadius: "50%", background: "#ef4444", boxShadow: "0 0 6px #ef4444" }}></span>
+                  <span>24/7 Emergency</span>
+                  <a href={`tel:${company.emergencyPhone.replace(/\s/g, "")}`} style={{ color: "#fbbf24", textDecoration: "none", fontWeight: 700 }}>{company.emergencyPhone}</a>
+                  <button onClick={() => setShowEmergency(false)} style={{ background: "none", border: "none", color: "rgba(255,255,255,0.5)", cursor: "pointer", fontSize: 13, padding: "0 2px", lineHeight: 1 }}>×</button>
+                </div>
+              </>
+            )}
+          </div>
+
+          {/* Right: Social icons */}
+          <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+            {SOCIAL_LINKS.map((s) => (
+              <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label}
+                style={{ textDecoration: "none", width: 20, height: 20, display: "inline-flex", alignItems: "center", justifyContent: "center", transition: "transform 0.2s, opacity 0.2s", opacity: 0.9 }}
+                onMouseEnter={(e) => { e.currentTarget.style.transform = "scale(1.15)"; e.currentTarget.style.opacity = "1"; }}
+                onMouseLeave={(e) => { e.currentTarget.style.transform = "scale(1)"; e.currentTarget.style.opacity = "0.9"; }}
+              >{s.icon}</a>
+            ))}
+          </div>
         </div>
 
-        {/* Right: Social icons */}
-        <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
-          {SOCIAL_LINKS.map((s) => (
-            <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label}
-              style={{ textDecoration: "none", width: 20, height: 20, display: "inline-flex", alignItems: "center", justifyContent: "center", transition: "transform 0.2s, opacity 0.2s", opacity: 0.9 }}
-              onMouseEnter={(e) => { e.currentTarget.style.transform = "scale(1.15)"; e.currentTarget.style.opacity = "1"; }}
-              onMouseLeave={(e) => { e.currentTarget.style.transform = "scale(1)"; e.currentTarget.style.opacity = "0.9"; }}
-            >{s.icon}</a>
-          ))}
-        </div>
-      </div>
-
-      {/* ── MAIN NAV BAR ─── */}
-      <header style={{
-        position: "sticky", top: 0, zIndex: 1000,
-        background: scrolled ? "rgba(255,255,255,0.98)" : "var(--color-bg)",
-        backdropFilter: scrolled ? "blur(10px)" : "none",
-        boxShadow: scrolled ? "0 2px 20px rgba(0,0,0,0.08)" : "none",
-        borderBottom: "1px solid var(--color-border)",
-        transition: "all 0.3s ease",
-      }}>
+        {/* ── MAIN NAV BAR ─── */}
+        <header style={{
+          background: scrolled ? "rgba(255,255,255,0.98)" : "var(--color-bg)",
+          backdropFilter: scrolled ? "blur(10px)" : "none",
+          boxShadow: scrolled ? "0 2px 20px rgba(0,0,0,0.08)" : "none",
+          borderBottom: "1px solid var(--color-border)",
+          transition: "all 0.3s ease",
+        }}>
           <div style={{
             display: "flex",
             justifyContent: "space-between",
