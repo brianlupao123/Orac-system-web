@@ -97,7 +97,7 @@ export default function Header() {
                   <Link to={item.path}
                     className={`nav-link ${pathname === item.path ? "active" : ""}`}
                     aria-current={pathname === item.path ? "page" : undefined}
-                    style={{ textTransform: "uppercase", fontSize: 13, letterSpacing: "1px", fontWeight: 700, whiteSpace: "nowrap", display: "flex", alignItems: "center", gap: 4, padding: "20px 0" }}
+                    style={{ textTransform: "uppercase", fontSize: 15, letterSpacing: "1px", fontWeight: 700, whiteSpace: "nowrap", display: "flex", alignItems: "center", gap: 4, padding: "20px 0" }}
                   >
                     {item.label}
                     {hasDropdown && <span style={{ fontSize: 9, opacity: 0.6 }}>▼</span>}
@@ -177,7 +177,7 @@ export default function Header() {
             </div>
 
             <Link to="/quote" className="btn btn-glow header-cta"
-              style={{ padding: "10px 20px", fontSize: 13, borderRadius: "4px", textTransform: "uppercase", letterSpacing: "1px", fontWeight: 700, whiteSpace: "nowrap", background: "var(--color-primary)" }}
+              style={{ padding: "10px 20px", fontSize: 11, borderRadius: "4px", textTransform: "uppercase", letterSpacing: "1px", fontWeight: 700, whiteSpace: "nowrap", background: "var(--color-primary)" }}
             >
               Request Quote
               {items.length > 0 && (
