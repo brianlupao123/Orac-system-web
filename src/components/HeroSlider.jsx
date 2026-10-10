@@ -1,131 +1,125 @@
-import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
+import { Swiper, SwiperSlide } from 'swiper/react';
+import { Autoplay, EffectFade, Pagination, Navigation } from 'swiper/modules';
 
-// Using reliable Unsplash images strictly related to Heavy Industry, Mining, and Engineering
-export const SLIDES = [
-  {
-    image: "/assets/real-images/Plant-Maintenance-Service.jpg",
-    badge: "Welcome",
-    title: "Orac Systems\nEngineering",
-    desc: "A globally competitive, heavy mechanical engineering solutions provider serving the mining, construction, and manufacturing sectors.",
-    href: "/",
-    ctaLabel: "Discover Orac"
-  },
-  {
-    image: "/assets/real-images/3ee8c7eb-ca32-43ca-9de6-aa235830e1a7-min.jpg",
-    badge: "About Us",
-    title: "Over 20 Years of\nIndustrial Excellence",
-    desc: "100% Zimbabwean owned. We are committed to building long-term partnerships through quality, safety, and operational excellence.",
-    href: "/about",
-    ctaLabel: "Read Our Story"
-  },
-  {
-    image: "/assets/real-images/Conveyor-Systems-Design-Manufacture-Installations-And-Maintenance-Services.jpg",
-    badge: "Services",
-    title: "End-to-End\nMaintenance Solutions",
-    desc: "Specialized shutdown teams, boilermaking, structural steel erection, and 24/7 plant support across sub-Saharan Africa.",
-    href: "/services",
-    ctaLabel: "View Services"
-  },
-  {
-    image: "/assets/real-images/Manufacturing-Of-Idler-Rollers-And-Frames.jpg",
-    badge: "News",
-    title: "Latest Updates\n& Industry Insights",
-    desc: "Stay informed with the latest milestones, product releases, and operational news from Orac Systems and TRU-TRAC.",
-    href: "/news",
-    ctaLabel: "Read News"
-  },
-  {
-    image: "/assets/real-images/OSP008.jpg",
-    badge: "Projects",
-    title: "Proven Track Record\nIn Heavy Industry",
-    desc: "Explore our portfolio of successful structural, mechanical, and civil engineering projects delivered on time and within budget.",
-    href: "/projects",
-    ctaLabel: "Explore Projects"
-  },
-  {
-    image: "/assets/real-images/Shaft-Laser-Alignment-Services-1.jpg",
-    badge: "Contact",
-    title: "24/7 Support &\nTechnical Assistance",
-    desc: "Connect with our engineering experts across Zimbabwe for rapid response, project consultations, and on-site support.",
-    href: "/contact",
-    ctaLabel: "Reach Our Team"
-  },
-  {
-    image: "/assets/real-images/OSP004.jpg",
-    badge: "Request Quote",
-    title: "Ready to Start\nYour Next Project?",
-    desc: "Request a detailed estimate for our engineering services, TRU-TRAC products, or plant maintenance solutions.",
-    href: "/quote",
-    ctaLabel: "Request Quote"
-  }
-];
-
-// Matching images for inner page banners
-export const PAGE_IMAGES = {
-  about: SLIDES[1].image,
-  services: SLIDES[2].image,
-  news: SLIDES[3].image,
-  projects: SLIDES[4].image,
-  contact: SLIDES[5].image,
-  quote: SLIDES[6].image,
-};
+// Import Swiper styles
+import 'swiper/css';
+import 'swiper/css/effect-fade';
+import 'swiper/css/pagination';
+import 'swiper/css/navigation';
 
 export default function HeroSlider() {
-  const [current, setCurrent] = useState(0);
-  const total = SLIDES.length;
-  const timerRef = useRef(null);
-
-  useEffect(() => {
-    timerRef.current = setTimeout(() => setCurrent((prev) => (prev + 1) % total), 8000);
-    return () => clearTimeout(timerRef.current);
-  }, [current, total]);
-
-  const goNext = () => setCurrent((prev) => (prev + 1) % total);
-  const goPrev = () => setCurrent((prev) => (prev - 1 + total) % total);
+  const slides = [
+    {
+      id: 1,
+      title: "Heavy Engineering & Fabrication",
+      subtitle: "Precision structural fabrication and heavy machinery maintenance for Zimbabwe's mining sector.",
+      image: "https://oracsystems.co.zw/wp-content/uploads/2026/06/ChatGPT-Image-Jun-1-2026-12_53_51-PM-min.jpg",
+      link: "/services?div=Engineering%20Division"
+    },
+    {
+      id: 2,
+      title: "Official TRU-TRAC Distributors",
+      subtitle: "Industry-leading bulk material handling solutions, conveyor belt tracking, and scrapers.",
+      image: "https://oracsystems.co.zw/wp-content/uploads/2026/06/convyor2-min.jpg",
+      link: "/services?div=Engineering%20Division"
+    },
+    {
+      id: 3,
+      title: "Civil Construction & Paving",
+      subtitle: "High-volume interlocking pavers, precast concrete, and heavy-duty industrial surfacing.",
+      image: "https://oracsystems.co.zw/wp-content/uploads/2025/03/pavers.jpg",
+      link: "/services?div=Construction%20Division"
+    }
+  ];
 
   return (
-    <section className="hero-showcase" style={{ display: "block", position: "relative" }}>
-      <div className="hero-display" style={{ width: "100%", height: "100%", position: "relative" }}>
-        {SLIDES.map((slide, i) => (
-          <div key={i} className={`hero-slide ${i === current ? "active" : ""}`}>
-            {/* Background image */}
-            <img
-              src={slide.image}
-              alt={slide.title.replace("\n", " ")}
-              className="hero-slide-bg"
-              loading={i === 0 ? "eager" : "lazy"}
-              decoding="async"
-            />
-            {/* Overlay that respects dark/light mode */}
-            <div style={{
-              position: "absolute", inset: 0, zIndex: 1,
-              background: "var(--hero-overlay)",
-            }} />
-            {/* Content box */}
-            <div className="container" style={{ position: "relative", zIndex: 2, height: "100%", display: "flex", alignItems: "center", justifyContent: "center" }}>
-              <div className="hero-slide-content-box">
-                <span className="hero-slide-badge">{slide.badge}</span>
-                <h1 className="hero-slide-title">
-                  {slide.title.split("\n").map((line, j) => (
-                    <span key={j} style={{ display: "block" }}>{line}</span>
-                  ))}
-                </h1>
-                <p className="hero-slide-desc">{slide.desc}</p>
-                <div className="hero-slide-actions">
-                  <Link to={slide.href} className="btn">{slide.ctaLabel}</Link>
+    <div style={{ width: "100%", height: "85vh", minHeight: 600, position: "relative", backgroundColor: "#000" }}>
+      <Swiper
+        modules={[Autoplay, EffectFade, Pagination, Navigation]}
+        effect="fade"
+        speed={1000}
+        autoplay={{ delay: 6000, disableOnInteraction: false }}
+        pagination={{ clickable: true, dynamicBullets: true }}
+        navigation={true}
+        loop={true}
+        style={{ width: "100%", height: "100%", "--swiper-navigation-color": "#fff", "--swiper-pagination-color": "var(--color-primary)" }}
+      >
+        {slides.map((slide) => (
+          <SwiperSlide key={slide.id}>
+            <div style={{ width: "100%", height: "100%", position: "relative" }}>
+              <div 
+                style={{
+                  position: "absolute", inset: 0,
+                  backgroundImage: `url(${slide.image})`,
+                  backgroundSize: "cover", backgroundPosition: "center",
+                  animation: "kenburns 10s ease-out forwards"
+                }}
+              />
+              <div style={{
+                position: "absolute", inset: 0,
+                background: "linear-gradient(90deg, rgba(1,46,92,0.9) 0%, rgba(1,46,92,0.6) 50%, transparent 100%)"
+              }} />
+              
+              <div className="container" style={{ position: "relative", height: "100%", display: "flex", alignItems: "center", zIndex: 10 }}>
+                <div style={{ maxWidth: 700, color: "white", padding: "0 20px" }}>
+                  <span style={{ 
+                    display: "inline-block", padding: "6px 12px", background: "var(--color-accent)", 
+                    color: "#fff", fontSize: 12, fontWeight: 800, letterSpacing: 1.5, 
+                    textTransform: "uppercase", marginBottom: 20, borderRadius: 4,
+                    animation: "slideUp 0.8s ease backwards 0.2s"
+                  }}>
+                    Orac Systems
+                  </span>
+                  <h1 style={{ 
+                    fontSize: "clamp(36px, 5vw, 56px)", margin: "0 0 20px", 
+                    lineHeight: 1.1, color: "white", textShadow: "0 4px 12px rgba(0,0,0,0.3)",
+                    animation: "slideUp 0.8s ease backwards 0.4s"
+                  }}>
+                    {slide.title}
+                  </h1>
+                  <p style={{ 
+                    fontSize: "clamp(16px, 2vw, 20px)", margin: "0 0 32px", 
+                    opacity: 0.9, lineHeight: 1.5, maxWidth: 540,
+                    animation: "slideUp 0.8s ease backwards 0.6s"
+                  }}>
+                    {slide.subtitle}
+                  </p>
+                  <div style={{ animation: "slideUp 0.8s ease backwards 0.8s", display: "flex", gap: 16 }}>
+                    <Link to={slide.link} className="btn btn-glow" style={{ padding: "16px 36px", fontSize: 15 }}>
+                      Explore Capabilities
+                    </Link>
+                    <Link to="/contact" className="btn-outline" style={{ padding: "16px 36px", fontSize: 15, borderColor: "rgba(255,255,255,0.4)", color: "#fff" }}>
+                      Contact Us
+                    </Link>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
+          </SwiperSlide>
         ))}
+      </Swiper>
 
-        {/* ── Centered Far-Left/Right Arrows ── */}
-        <div className="hero-controls">
-          <button className="hero-arrow prev" onClick={goPrev} aria-label="Previous slide">&#10094;</button>
-          <button className="hero-arrow next" onClick={goNext} aria-label="Next slide">&#10095;</button>
-        </div>
-      </div>
-    </section>
+      <style>{`
+        @keyframes kenburns {
+          0% { transform: scale(1); }
+          100% { transform: scale(1.08); }
+        }
+        @keyframes slideUp {
+          0% { opacity: 0; transform: translateY(30px); }
+          100% { opacity: 1; transform: translateY(0); }
+        }
+        .swiper-button-next, .swiper-button-prev {
+          width: 50px; height: 50px; background: rgba(0,0,0,0.4); border-radius: 50%;
+          transition: background 0.3s;
+        }
+        .swiper-button-next:hover, .swiper-button-prev:hover {
+          background: var(--color-primary);
+        }
+        .swiper-button-next::after, .swiper-button-prev::after {
+          font-size: 20px;
+        }
+      `}</style>
+    </div>
   );
 }

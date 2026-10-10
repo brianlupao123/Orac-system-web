@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { company, stats, divisions, keyClients, valueProps, newsPosts } from "../data/content";
+import { company, stats, divisions, keyClients, valueProps, newsPosts, testimonials } from "../data/content";
 import HeroSlider from "../components/HeroSlider";
 import CountUp from "../components/CountUp";
 
@@ -173,6 +173,34 @@ export default function Home() {
                 </div>
               ))}
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── CLIENT TESTIMONIALS ──────────────────────────────────── */}
+      <section style={{ padding: "64px 0", background: "var(--color-bg)", borderBottom: "1px solid var(--color-border)" }}>
+        <div className="container">
+          <div style={{ textAlign: "center", marginBottom: 40 }}>
+            <span style={{ color: "var(--color-primary)", fontWeight: 700, fontSize: 13, textTransform: "uppercase", letterSpacing: 1 }}>
+              Client Success
+            </span>
+            <h2 style={{ fontSize: 28, margin: "8px 0 0" }}>What Our Mining Partners Say</h2>
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 24 }}>
+            {testimonials.map((t, i) => (
+              <div key={i} className="glass" style={{ padding: "32px", borderRadius: 16, position: "relative" }}>
+                <div style={{ fontSize: 48, color: "var(--color-primary)", opacity: 0.15, position: "absolute", top: 16, left: 24, fontFamily: "serif", lineHeight: 1 }}>
+                  "
+                </div>
+                <p style={{ fontSize: 15, color: "var(--color-text-muted)", fontStyle: "italic", lineHeight: 1.6, marginBottom: 24, position: "relative", zIndex: 1 }}>
+                  "{t.quote}"
+                </p>
+                <div style={{ borderTop: "1px solid rgba(0,0,0,0.05)", paddingTop: 16 }}>
+                  <strong style={{ display: "block", fontSize: 16, color: "var(--color-text)", fontWeight: 700 }}>{t.client}</strong>
+                  <span style={{ fontSize: 13, color: "var(--color-primary)", fontWeight: 600 }}>{t.role}</span>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </section>

@@ -4,11 +4,14 @@
  * machinery photo as a background, with the page title overlaid in white Marcellus font.
  */
 
+import Breadcrumbs from "./Breadcrumbs";
+
 const BANNER_IMAGE = "https://oracsystems.co.zw/wp-content/uploads/2026/06/ChatGPT-Image-Jun-1-2026-12_53_51-PM-min.jpg";
 
 export default function PageBanner({ title, subtitle, image }) {
   const bg = image || BANNER_IMAGE;
   return (
+    <>
     <div
       style={{
         position: "relative",
@@ -55,5 +58,7 @@ export default function PageBanner({ title, subtitle, image }) {
         )}
       </div>
     </div>
+    <Breadcrumbs current={title} />
+    </>
   );
 }

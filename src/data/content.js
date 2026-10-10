@@ -1,10 +1,10 @@
-// ==========================================================================
-// ORAC SYSTEMS — MASTER SITE CONTENT
+﻿// ==========================================================================
+// ORAC SYSTEMS â€” MASTER SITE CONTENT
 // Sourced directly from official Company Profile & Catalogue (Orac Finale)
 // and live WordPress production snapshot (oracsystems.co.zw).
 // ==========================================================================
 
-// ── CDN IMAGE LIBRARY (from oracsystems.co.zw WordPress media library) ──
+// â”€â”€ CDN IMAGE LIBRARY (from oracsystems.co.zw WordPress media library) â”€â”€
 const CDN = "https://oracsystems.co.zw/wp-content/uploads";
 export const IMG = {
   // Core branding
@@ -178,7 +178,7 @@ export const divisions = [
     title: "Construction Division",
     subtitle: "Orac Pavers & Precast, Concrete Batching, Steel Fixing, Civil Works & Hwesa Homes",
     image: IMG.constructionA,
-    text: "Pioneering modern architectural and structural concrete solutions. Operating dedicated production hubs in Bluffhill, the division delivers over 25 varieties of high-durability 3D geometric and industrial pavers, automated Ready-Mix Concrete (15 MPa to 50+ MPa), high-yield steel reinforcement cutting and bending (Y10–Y32), bulk civil infrastructure, and Hwesa Homes turnkey modular precast housing.",
+    text: "Pioneering modern architectural and structural concrete solutions. Operating dedicated production hubs in Bluffhill, the division delivers over 25 varieties of high-durability 3D geometric and industrial pavers, automated Ready-Mix Concrete (15 MPa to 50+ MPa), high-yield steel reinforcement cutting and bending (Y10â€“Y32), bulk civil infrastructure, and Hwesa Homes turnkey modular precast housing.",
     highlights: [
       "Orac 3D Geometric Pavers (25+ styles, ceramic-tile finish)",
       "Ready-Mix Concrete batching plant (15 MPa to 50+ MPa)",
@@ -216,7 +216,7 @@ const CON = "Construction Division";
 const LOG = "Transport & Logistics Division";
 
 export const services = [
-  // ── 01. ENGINEERING DIVISION ──────────────────────────────────────────
+  // â”€â”€ 01. ENGINEERING DIVISION â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   {
     id: "smpp-projects",
     division: ENG,
@@ -282,7 +282,7 @@ export const services = [
     division: ENG,
     category: "Wear Protection",
     industries: ["Mining & Mineral Processing", "Heavy Manufacturing", "Power Generation"],
-    title: "Wear-Resistant Lining – Alumina Ceramic",
+    title: "Wear-Resistant Lining â€“ Alumina Ceramic",
     image: IMG.renderD,
     text: "High-purity alpha aluminium oxide ceramic tiles offering superior resistance to extreme friction, corrosive slurries, chemical attack, and high operating temperatures. Ideal for lining chutes, hoppers, classifier cones, cyclones, and transfer launders.",
     specs: ["High-purity alumina tiles", "Chutes, hoppers & cyclones", "Slurry & abrasion defense"],
@@ -292,7 +292,7 @@ export const services = [
     division: ENG,
     category: "Wear Protection",
     industries: ["Mining & Mineral Processing", "Heavy Manufacturing", "Agriculture & Agro-processing"],
-    title: "Wear-Resistant Lining – Industrial Rubber",
+    title: "Wear-Resistant Lining â€“ Industrial Rubber",
     image: IMG.renderE,
     text: "Durable elastomeric rubber lining providing high-impact absorption against rock, sand, and abrasive slurry. Serves as a dual corrosion and wear barrier in plant tanks, ball mills, pipe spools, and fan casings while substantially dampening operating noise and vibration.",
     specs: ["Impact & slurry absorption", "Mill & tank linings", "Acoustic & vibration dampening"],
@@ -358,7 +358,7 @@ export const services = [
     specs: ["Shutdown management", "Coded welders & boilermakers", "Millwrights & certified riggers", "SHEQ compliance"],
   },
 
-  // ── 02. CONSTRUCTION DIVISION ─────────────────────────────────────────
+  // â”€â”€ 02. CONSTRUCTION DIVISION â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   {
     id: "orac-pavers-precast",
     division: CON,
@@ -409,7 +409,7 @@ export const services = [
     specs: ["Rapid on-site assembly in days", "Zero weather delays (factory precast)", "Under 2% material waste", "Superior thermal mass & acoustic dampening"],
   },
 
-  // ── 03. TRANSPORT & LOGISTICS DIVISION ────────────────────────────────
+  // â”€â”€ 03. TRANSPORT & LOGISTICS DIVISION â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   {
     id: "heavy-haulage-freight",
     division: LOG,
@@ -570,4 +570,10 @@ export const newsPosts = [
     excerpt:
       "Through our strategic partnership with Tru-Trac Rollers SA, local processing operations now access world-class belt tracking and cleaning systems with immediate local stock.",
   },
+];
+
+export const testimonials = [
+  { quote: "Orac Systems' fabrication quality and turnaround time on the conveyor structures have been instrumental in keeping our processing plant running without interruption.", client: "Zimplats", role: "Engineering Manager" },
+  { quote: "The TRU-TRAC systems installed by Orac completely eliminated our belt misalignment issues. Their technical support team in Selous is incredibly responsive.", client: "ZPC", role: "Maintenance Superintendent" },
+  { quote: "We rely on Orac for all our heavy structural fabrication. They understand the demanding tolerances required in mining environments.", client: "Mimosa Mining Company", role: "Projects Director" }
 ];
