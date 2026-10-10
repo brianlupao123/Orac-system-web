@@ -453,3 +453,6 @@ h1, h2, h3 { color: var(--color-primary); margin: 0 0 12px; font-family: var(--f
   flex-shrink: 0;
   padding: 0 12px;
 }
+
+
+.glass:hover .card-img { transform: scale(1.05); }

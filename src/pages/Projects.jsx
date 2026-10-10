@@ -61,7 +61,13 @@ export default function Projects() {
                   e.currentTarget.style.boxShadow = "0 8px 32px rgba(0, 0, 0, 0.04)";
                 }}
               >
+                {c.image && (
+                  <div style={{ margin: "-32px -28px 24px", height: 220, overflow: "hidden", borderRadius: "16px 16px 0 0" }}>
+                    <img src={c.image} alt={c.title} style={{ width: "100%", height: "100%", objectFit: "cover", transition: "transform 0.5s ease" }} className="card-img" />
+                  </div>
+                )}
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
+
                   <span className="tag" style={{ fontSize: 11, fontWeight: 700, letterSpacing: 0.5, borderRadius: 100 }}>
                     {c.sector}
                   </span>

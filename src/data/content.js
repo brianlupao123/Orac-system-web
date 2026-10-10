@@ -4,6 +4,38 @@
 // and live WordPress production snapshot (oracsystems.co.zw).
 // ==========================================================================
 
+// ── CDN IMAGE LIBRARY (from oracsystems.co.zw WordPress media library) ──
+const CDN = "https://oracsystems.co.zw/wp-content/uploads";
+export const IMG = {
+  // Core branding
+  logo:            `${CDN}/2025/03/Orac-Systems.png`,
+  logoSmall:       `${CDN}/2025/05/Orac-Systems2-150x150.png`,
+  // Engineering Division
+  shaftAlignment:  `${CDN}/2025/03/Shaft-Laser-Alignment-Services-1.jpg`,
+  idlerRollers:    `${CDN}/2025/03/Manufacturing-Of-Idler-Rollers-And-Frames.jpg`,
+  conveyorSystems: `${CDN}/2025/03/Conveyor-Systems-Design-Manufacture-Installations-And-Maintenance-Services.jpg`,
+  plantMaint:      `${CDN}/2025/03/Plant-Maintenance-Service.jpg`,
+  hotSplice:       `${CDN}/2026/06/hot-splce-min-768x654.jpg`,
+  // Project site photos
+  projectOSP004:   `${CDN}/2026/06/OSP004.jpg`,
+  projectOSP008:   `${CDN}/2026/06/OSP008.jpg`,
+  sitePhoto1:      `${CDN}/2026/06/IMG_0984-min-768x432.jpg`,
+  sitePhoto2:      `${CDN}/2026/06/WhatsApp-Image-2026-05-14-at-11.06.10-768x576.jpeg`,
+  sitePhoto3:      `${CDN}/2026/06/fcb720e7-e93d-48de-b8c5-ee8267006298-min-768x512.jpg`,
+  // Construction & General
+  constructionA:   `${CDN}/2026/06/1fd37be9-b7e7-4bff-9dd6-7ffe1b37c342-min.jpg`,
+  constructionB:   `${CDN}/2026/06/3ee8c7eb-ca32-43ca-9de6-aa235830e1a7-min.jpg`,
+  logistics:       `${CDN}/2026/06/903b1b8f-8144-41c5-83b3-717f21c1c99a-min.jpg`,
+  workshop:        `${CDN}/2026/06/10a928f3-d347-44a5-af68-ec53bfee620b-min.jpg`,
+  // Rendered/Marketing visuals
+  renderA:         `${CDN}/2026/06/ChatGPT-Image-Jun-1-2026-03_59_40-PM-min-768x1116.jpg`,
+  renderB:         `${CDN}/2026/06/ChatGPT-Image-Jun-1-2026-04_09_18-PM-min-768x417.jpg`,
+  renderC:         `${CDN}/2026/06/ChatGPT-Image-Jun-1-2026-12_53_51-PM-min.jpg`,
+  renderD:         `${CDN}/2026/06/ChatGPT-Image-May-27-2026-08_51_23-AM-768x511.png`,
+  renderE:         `${CDN}/2026/06/ChatGPT-Image-May-27-2026-08_53_09-AM-min.jpg`,
+  renderF:         `${CDN}/2026/06/ChatGPT-Image-May-27-2026-08_55_45-AM-min-768x615.jpg`,
+};
+
 export const nav = [
   { label: "Home", path: "/" },
   { label: "About Us", path: "/about" },
@@ -128,6 +160,7 @@ export const overview =
 export const divisions = [
   {
     id: "engineering",
+    image: IMG.workshop,
     title: "Engineering Division",
     subtitle: "Turnkey SMPP, Machining, Materials Handling, Wear Lining & Reliability",
     text: "Comprehensive Structural, Mechanical, Platework & Piping (SMPP) project management, precision machining, in-house and on-site sandblasting, conveyor belt manufacturing and splicing up to 1500mm, alumina ceramic and rubber wear protection, dynamic fan balancing, Fixturlaser shaft alignment, and official distribution of TRU-TRAC bulk material handling products.",
@@ -141,8 +174,10 @@ export const divisions = [
   },
   {
     id: "construction",
+    image: IMG.constructionA,
     title: "Construction Division",
     subtitle: "Orac Pavers & Precast, Concrete Batching, Steel Fixing, Civil Works & Hwesa Homes",
+    image: IMG.constructionA,
     text: "Pioneering modern architectural and structural concrete solutions. Operating dedicated production hubs in Bluffhill, the division delivers over 25 varieties of high-durability 3D geometric and industrial pavers, automated Ready-Mix Concrete (15 MPa to 50+ MPa), high-yield steel reinforcement cutting and bending (Y10–Y32), bulk civil infrastructure, and Hwesa Homes turnkey modular precast housing.",
     highlights: [
       "Orac 3D Geometric Pavers (25+ styles, ceramic-tile finish)",
@@ -154,6 +189,7 @@ export const divisions = [
   },
   {
     id: "logistics",
+    image: IMG.logistics,
     title: "Transport & Logistics Division",
     subtitle: "Heavy Haulage, Abnormal Loads, Plant Machinery Hire & Mobile Cranes",
     text: "Delivering robust supply chain and heavy lifting solutions. Equipped with company-owned flatbeds and lowbeds for abnormal and machinery loads, earthmoving yellow equipment for hire, high-capacity mobile cranes for complex plant rigging, and agility-focused industrial forklifts to keep site operations moving safely and on schedule.",
@@ -187,6 +223,7 @@ export const services = [
     category: "SMPP Projects",
     industries: ["Mining & Mineral Processing", "Heavy Manufacturing", "Power Generation"],
     title: "SMPP Projects (Structural, Mechanical, Platework & Piping)",
+    image: IMG.workshop,
     text: "Comprehensive project management from conceptual 3D design to precision shop detailing, fabrication, site installation, and commissioning. Turnkey fabrication of CIL (Carbon-in-Leach) tanks, heavy-duty abrasion-resistant chutes, hoppers, elution boxes, bins, silos, steel portal frames, industrial walkways, and access structures.",
     specs: ["CIL Tanks", "Chutes & Hoppers", "Elution Boxes", "Bins & Silos", "Steel Portal Frames"],
   },
@@ -196,6 +233,7 @@ export const services = [
     category: "Machining & Fabrication",
     industries: ["Mining & Mineral Processing", "Heavy Manufacturing", "Agriculture & Agro-processing"],
     title: "Precision Machining & Heavy Fabrication",
+    image: IMG.renderC,
     text: "Heavy-duty manufacturing anchored by our 1200mm swing x 4m bed lathe for precision shaft turning, component refurbishment, rollers, bushes, pins, and couplings. Features high-performance plasma profile cutting up to 30mm plate thickness and heavy plate rolling up to 20mm for cylindrical and curved sections.",
     specs: ["1200mm swing x 4m lathe", "Plasma cutting up to 30mm", "Plate rolling up to 20mm", "Conveyor drive & tail pulleys"],
   },
@@ -205,6 +243,7 @@ export const services = [
     category: "Surface Preparation",
     industries: ["Mining & Mineral Processing", "Heavy Manufacturing", "Power Generation", "Civil & Public Infrastructure"],
     title: "Sandblasting & Industrial Corrosion Protection",
+    image: IMG.sitePhoto1,
     text: "High-performance surface preparation stripping away rust, mill scale, and degraded coatings. Creates optimal textured anchor profiles for durable anti-corrosion coatings. Fully equipped mobile blasting crews deployed directly on-site to minimize downtime for heavy industrial structures.",
     specs: ["In-house blast bay", "Mobile on-site blasting rigs", "Specialized anti-corrosion industrial coatings"],
   },
@@ -214,6 +253,7 @@ export const services = [
     category: "Materials Handling",
     industries: ["Mining & Mineral Processing", "Heavy Manufacturing", "Power Generation", "Agriculture & Agro-processing"],
     title: "Conveyor Systems Design, Manufacture & Maintenance",
+    image: IMG.conveyorSystems,
     text: "End-to-end bulk material handling engineering. In-house fabrication of troughing and return idler rollers, frames, heavy-duty drive, tail, and snub pulleys with custom shaft machining and bearing assemblies. Supported by proactive 24/7 condition monitoring and rapid repair teams.",
     specs: ["Troughing & return idlers", "Pulleys & take-up frames", "Condition monitoring", "24/7 emergency repair"],
   },
@@ -223,6 +263,7 @@ export const services = [
     category: "Materials Handling",
     industries: ["Mining & Mineral Processing", "Heavy Manufacturing", "Power Generation"],
     title: "Conveyor Belt Splicing & Hot/Cold Vulcanizing",
+    image: IMG.hotSplice,
     text: "State-of-the-art hot and cold vulcanizing services executed by veteran technicians handling up to 1500mm splice widths. Engineered for high-tension steel-cord and multi-ply fabric belts, ensuring seamless, long-life belt joins under heavy tonnage.",
     specs: ["Up to 1500mm splice width", "Hot & cold vulcanizing presses", "Steel-cord & fabric belt splicing"],
   },
@@ -232,6 +273,7 @@ export const services = [
     category: "Materials Handling",
     industries: ["Mining & Mineral Processing", "Heavy Manufacturing", "Power Generation"],
     title: "Conveyor Belt Audits & Preventive Site Surveys",
+    image: IMG.sitePhoto2,
     text: "Prevent costly production stoppages with comprehensive on-site conveyor surveys. We assess belt wear patterns, structural and idler alignment, transition geometry, and component fatigue to build actionable, predictive maintenance schedules.",
     specs: ["Comprehensive wear profiling", "Structural alignment audits", "Actionable maintenance reporting"],
   },
@@ -241,6 +283,7 @@ export const services = [
     category: "Wear Protection",
     industries: ["Mining & Mineral Processing", "Heavy Manufacturing", "Power Generation"],
     title: "Wear-Resistant Lining – Alumina Ceramic",
+    image: IMG.renderD,
     text: "High-purity alpha aluminium oxide ceramic tiles offering superior resistance to extreme friction, corrosive slurries, chemical attack, and high operating temperatures. Ideal for lining chutes, hoppers, classifier cones, cyclones, and transfer launders.",
     specs: ["High-purity alumina tiles", "Chutes, hoppers & cyclones", "Slurry & abrasion defense"],
   },
@@ -250,6 +293,7 @@ export const services = [
     category: "Wear Protection",
     industries: ["Mining & Mineral Processing", "Heavy Manufacturing", "Agriculture & Agro-processing"],
     title: "Wear-Resistant Lining – Industrial Rubber",
+    image: IMG.renderE,
     text: "Durable elastomeric rubber lining providing high-impact absorption against rock, sand, and abrasive slurry. Serves as a dual corrosion and wear barrier in plant tanks, ball mills, pipe spools, and fan casings while substantially dampening operating noise and vibration.",
     specs: ["Impact & slurry absorption", "Mill & tank linings", "Acoustic & vibration dampening"],
   },
@@ -259,6 +303,7 @@ export const services = [
     category: "Wear Protection",
     industries: ["Mining & Mineral Processing", "Power Generation", "Heavy Manufacturing"],
     title: "Conveyor Pulley & Drum Lagging (Rubber & Ceramic)",
+    image: IMG.renderA,
     text: "Custom rubber and ceramic lagging for drive, tail, and bend pulleys. Enhances frictional grip between belt and shell, eliminates belt slippage, optimizes tracking, and shields the underlying steel drum from premature wear.",
     specs: ["Diamond & herringbone rubber", "Ceramic tile lagging", "Enhanced torque transfer"],
   },
@@ -268,6 +313,7 @@ export const services = [
     category: "Reliability Services",
     industries: ["Mining & Mineral Processing", "Power Generation", "Heavy Manufacturing"],
     title: "Shaft Laser Alignment Services (Fixturlaser)",
+    image: IMG.shaftAlignment,
     text: "Nearly 50% of plant breakdowns stem from shaft misalignment. We deploy precision Fixturlaser optical equipment to achieve exact co-axial alignment for mill motors, gearboxes, high-pressure pumps, compressors, and power generation turbines.",
     specs: ["Fixturlaser precision optical systems", "Motor-to-gearbox co-axial alignment", "Vibration & power reduction"],
   },
@@ -277,6 +323,7 @@ export const services = [
     category: "Reliability Services",
     industries: ["Mining & Mineral Processing", "Heavy Manufacturing", "Agriculture & Agro-processing"],
     title: "Dynamic Fan Balancing & Vibration Analysis",
+    image: IMG.renderF,
     text: "In-situ field balancing of rotating industrial plant equipment without costly disassembly. Restores dynamic rotational balance for heavy ventilation fans, blowers, shredders, and hammermills, eliminating destructive structural fatigue.",
     specs: ["On-site field balancing", "Industrial fans & blowers", "Vibration analysis & diagnostics"],
   },
@@ -286,6 +333,7 @@ export const services = [
     category: "TRU-TRAC Partnership",
     industries: ["Mining & Mineral Processing", "Heavy Manufacturing", "Power Generation"],
     title: "TRU-TRAC Conveyor Products (Official Zimbabwe Distributor)",
+    image: IMG.conveyorSystems,
     text: "Official distributor and technical partner for Tru-Trac Rollers (Pty) Ltd. Supplies and installs patented conveyor belt trackers (Flat Return, Dual Return, Trough, Reversible), primary/secondary scrapers, V-plow cleaners, impact beds, and skirt sealing systems.",
     specs: ["Patented Tru-Trac trackers", "Primary & secondary belt scrapers", "Transfer impact beds & skirts"],
   },
@@ -295,6 +343,7 @@ export const services = [
     category: "Design & Engineering",
     industries: ["Mining & Mineral Processing", "Civil & Public Infrastructure", "Heavy Manufacturing"],
     title: "Plant & Structural Engineering Design (3D CAD)",
+    image: IMG.renderB,
     text: "Integrated 3D CAD modeling, shop detailing, and certified structural calculations. Directly links our engineering design office to our Harare manufacturing floor to optimize process plant layout, accelerate timelines, and ensure flawless on-site fitment.",
     specs: ["3D CAD modeling", "Fabrication-ready shop drawings", "Structural load calculations"],
   },
@@ -304,6 +353,7 @@ export const services = [
     category: "Technical Support",
     industries: ["Mining & Mineral Processing", "Heavy Manufacturing", "Power Generation"],
     title: "Plant Maintenance & Specialized Manpower Supply",
+    image: IMG.plantMaint,
     text: "Turnkey plant shutdown management, turnaround project execution, and supply of certified artisans including boilermakers, coded welders, millwrights, riggers, and SHEQ compliance officers to solve critical skills shortages and ensure zero-accident project delivery.",
     specs: ["Shutdown management", "Coded welders & boilermakers", "Millwrights & certified riggers", "SHEQ compliance"],
   },
@@ -324,6 +374,7 @@ export const services = [
     category: "Concrete Batching",
     industries: ["Commercial & Residential Construction", "Civil & Public Infrastructure", "Mining & Mineral Processing"],
     title: "Concrete Batching & Ready-Mix Concrete (RMC) Supply",
+    image: IMG.constructionB,
     text: "Precision-formulated Ready-Mix Concrete delivered across Greater Harare and regional project sites via our dedicated transit mixer fleet. Automated batching software controls exact cement, aggregate, and water ratios spanning lean 15 MPa blinding to high-strength C35 and C40+ heavy structural mixes.",
     specs: ["15 MPa to 50+ MPa compressive strength", "Automated batching homogeneity", "Dedicated transit mixer fleet", "Foundations, bridge decks & warehouse floors"],
   },
@@ -333,6 +384,7 @@ export const services = [
     category: "Reinforcement Services",
     industries: ["Civil & Public Infrastructure", "Commercial & Residential Construction"],
     title: "Steel Fixing & Concrete Reinforcement",
+    image: IMG.projectOSP004,
     text: "Certified supplier and specialist subcontractor handling the complete rebar lifecycle. High-yield deformed bars (Y10, Y12, Y16, Y20, Y25, Y32) cut and bent strictly to Bar Bending Schedules (BBS), structural welded fabric wire mesh (Ref 193, 245, 395), and pre-assembled foundational cages.",
     specs: ["High-yield rebar Y10 to Y32", "Ref welded mesh (193/245/395)", "Cutting & bending to BBS schedules", "Pre-fabricated rebar cages"],
   },
@@ -342,6 +394,7 @@ export const services = [
     category: "Civil Works",
     industries: ["Civil & Public Infrastructure", "Mining & Mineral Processing", "Commercial & Residential Construction"],
     title: "Turnkey Civil Works, Bulk Earthworks & Road Surfacing",
+    image: IMG.sitePhoto3,
     text: "Comprehensive civil contracting backed by over two decades of engineering heritage. Execution of mass excavation, cut-and-fill subgrade stabilization, asphalt and concrete road paving, stormwater drainage networks, reinforced box culverts, and deep foundation concrete piling.",
     specs: ["Bulk earthworks & cut-and-fill", "Asphalt & concrete road surfacing", "Stormwater drainage & box culverts", "Deep foundation piling & raft slabs"],
   },
@@ -351,6 +404,7 @@ export const services = [
     category: "Modular Housing",
     industries: ["Commercial & Residential Construction"],
     title: "Hwesa Homes & Precast Modular Housing Solutions",
+    image: IMG.constructionA,
     text: "Revolutionary residential development utilizing 3D volumetric and 2D panelised precast concrete technology. Factory precision cuts delivery schedules by 50% with zero weather delays and under 2% material waste. Ideal for gated community developments, property investors, and the diaspora.",
     specs: ["Rapid on-site assembly in days", "Zero weather delays (factory precast)", "Under 2% material waste", "Superior thermal mass & acoustic dampening"],
   },
@@ -362,6 +416,7 @@ export const services = [
     category: "Haulage & Freight",
     industries: ["Mining & Mineral Processing", "Heavy Manufacturing", "Civil & Public Infrastructure"],
     title: "Heavy Haulage, Freight Transport & Abnormal Loads",
+    image: IMG.logistics,
     text: "Dedicated company-owned logistics fleet engineered for high-tonnage regional freight. Flatbed trailers for structural steel, pipework, containerized cargo, and precast products, alongside specialized lowbed trailers configured for abnormal loads and heavy plant movement across Zimbabwe.",
     specs: ["Lowbed trailers for abnormal loads", "Flatbed trailers for structural steel & freight", "Experienced certified cross-border/transit drivers"],
   },
@@ -371,6 +426,7 @@ export const services = [
     category: "Equipment Hire",
     industries: ["Civil & Public Infrastructure", "Mining & Mineral Processing", "Commercial & Residential Construction"],
     title: "Yellow Equipment & Earthmoving Machinery for Hire",
+    image: IMG.logistics,
     text: "Versatile fleet of earthmoving and construction plant available for flexible project-scale hire. Includes heavy excavators, JCB backhoe loaders, bulldozers, front-end loaders, and tipper trucks maintained to stringent mining safety standards.",
     specs: ["JCB backhoe loaders & excavators", "Front-end loaders & tippers", "Flexible shift/weekly/monthly hire terms"],
   },
@@ -380,6 +436,7 @@ export const services = [
     category: "Lifting & Rigging",
     industries: ["Mining & Mineral Processing", "Heavy Manufacturing", "Civil & Public Infrastructure"],
     title: "Mobile Crane Hire, Heavy Lifting & Rigging Services",
+    image: IMG.projectOSP008,
     text: "High-capacity mobile cranes and certified rigging crews for complex site installations, plant assembly, structural steel erection, and heavy equipment positioning. Supported by agility-focused industrial forklifts for yard and warehouse logistics.",
     specs: ["High-capacity mobile cranes", "Certified rigging & lifting crews", "Industrial forklifts & yard handlers"],
   },
@@ -393,6 +450,7 @@ export const caseStudies = [
     sector: "Mining & Platinum Extraction",
     location: "Ngezi & Selous, Zimbabwe",
     title: "Zimplats Expansion & Infrastructure Works",
+    image: IMG.projectOSP004,
     summary:
       "Long-term multi-project engineering, maintenance, and pipeline installation contract across Zimplats mining and smelting assets.",
     scope: [
@@ -411,6 +469,7 @@ export const caseStudies = [
     sector: "Gold Mining",
     location: "Shamva Mine, Zimbabwe",
     title: "Shamva Mine Crushing Plant Renewal",
+    image: IMG.projectOSP008,
     summary:
       "Turnkey refurbishment and structural renewal of the primary ore crushing circuit to restore throughput and eliminate structural fatigue.",
     scope: [
@@ -428,6 +487,7 @@ export const caseStudies = [
     sector: "Underground Mining",
     location: "Shamva Mine, Zimbabwe",
     title: "Underground 17-Level Ore Loading Station Renewal",
+    image: IMG.sitePhoto1,
     summary:
       "Engineering, heavy fabrication, and confined-space underground installation for the 17-level shaft ore loading station.",
     scope: [
@@ -444,6 +504,7 @@ export const caseStudies = [
     sector: "Power Generation",
     location: "National Power Stations, Zimbabwe",
     title: "Coal Handling Conveyor Overhaul & Splicing",
+    image: IMG.hotSplice,
     summary:
       "Critical coal feed conveyor infrastructure repair, structural rehabilitation, and high-tension belt splicing.",
     scope: [
@@ -460,6 +521,7 @@ export const caseStudies = [
     sector: "Gold Mining",
     location: "Bindura, Zimbabwe",
     title: "Tailings Pipework & Plant Tank Rubber Lining",
+    image: IMG.sitePhoto3,
     summary:
       "Full-scale overhaul of slurry disposal pipelines and protective rubber lining of process tanks and grinding mills.",
     scope: [
@@ -476,6 +538,7 @@ export const caseStudies = [
     sector: "Mining & Plant Setup",
     location: "Arcturus, Zimbabwe",
     title: "Processing Plant Setup, Installation & Commissioning",
+    image: IMG.plantMaint,
     summary:
       "End-to-end plant erection, mechanical alignment, and piping infrastructure under project managers Uptech and Flower Daniels.",
     scope: [

@@ -4,29 +4,34 @@ import { SOCIAL_LINKS } from "../data/social";
 
 export default function Footer() {
   return (
-    <footer style={{ background: "var(--footer-bg)", color: "var(--footer-text)", marginTop: 0, transition: "background-color 0.3s ease, color 0.3s ease" }}>
+    <footer style={{ background: "linear-gradient(135deg, #0a1628 0%, #1c2b42 100%)", color: "white", marginTop: 0, position: "relative", overflow: "hidden" }}>
+      {/* Subtle radial glow */}
+      <div style={{ position: "absolute", bottom: "0", left: "50%", width: "100%", height: "60%", transform: "translateX(-50%)", background: "radial-gradient(ellipse at center bottom, rgba(58,134,192,0.12) 0%, transparent 60%)", pointerEvents: "none" }}></div>
+
       <div
         className="container"
         style={{
-          padding: "56px 24px 40px",
+          padding: "64px 24px 48px",
           display: "grid",
           gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-          gap: 40,
+          gap: 48,
+          position: "relative",
+          zIndex: 10,
         }}
       >
         {/* ── BRAND COLUMN ─────────────────────────────────────── */}
         <div>
-          <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 16 }}>
             <img
               src="https://oracsystems.co.zw/wp-content/uploads/2025/03/Orac-Systems.png"
               alt="Orac Systems"
-              style={{ height: 40, objectFit: "contain" }}
+              style={{ height: 44, objectFit: "contain" }}
               onError={(e) => { e.target.style.display = "none"; }}
             />
-            <strong style={{ color: "var(--footer-heading)", fontSize: 18, fontFamily: "var(--font-heading)" }}>{company.name}</strong>
+            <strong style={{ color: "white", fontSize: 20, fontFamily: "var(--font-heading)" }}>{company.name}</strong>
           </div>
-          <p style={{ fontSize: 12, color: "var(--footer-muted)", margin: "0 0 12px", opacity: 0.7 }}>{company.legalName}</p>
-          <p style={{ fontSize: 13, color: "var(--footer-muted)", lineHeight: 1.6, marginBottom: 20 }}>{company.tagline}</p>
+          <p style={{ fontSize: 12, color: "rgba(255,255,255,0.5)", margin: "0 0 12px" }}>{company.legalName}</p>
+          <p style={{ fontSize: 14, color: "rgba(255,255,255,0.7)", lineHeight: 1.7, marginBottom: 24 }}>{company.tagline}</p>
           <div style={{ display: "flex", gap: 12 }}>
             {SOCIAL_LINKS.map((s) => (
               <a
@@ -36,14 +41,14 @@ export default function Footer() {
                 rel="noopener noreferrer"
                 aria-label={s.label}
                 style={{
-                  width: 36, height: 36, borderRadius: "50%",
-                  background: s.bg, color: "white",
+                  width: 40, height: 40, borderRadius: "50%",
+                  background: "rgba(255,255,255,0.1)", color: "white",
                   display: "flex", alignItems: "center", justifyContent: "center",
-                  fontSize: 15, fontWeight: 700, textDecoration: "none",
-                  transition: "opacity 0.2s",
+                  fontSize: 16, fontWeight: 700, textDecoration: "none",
+                  transition: "all 0.3s", border: "1px solid rgba(255,255,255,0.08)",
                 }}
-                onMouseEnter={(e) => e.currentTarget.style.opacity = "0.8"}
-                onMouseLeave={(e) => e.currentTarget.style.opacity = "1"}
+                onMouseEnter={(e) => { e.currentTarget.style.background = s.bg; e.currentTarget.style.transform = "translateY(-3px)"; }}
+                onMouseLeave={(e) => { e.currentTarget.style.background = "rgba(255,255,255,0.1)"; e.currentTarget.style.transform = "none"; }}
               >
                 {s.icon}
               </a>
@@ -53,13 +58,13 @@ export default function Footer() {
 
         {/* ── NAVIGATION COLUMN ────────────────────────────────── */}
         <div>
-          <h3 style={{ fontSize: 13, color: "var(--footer-heading)", textTransform: "uppercase", letterSpacing: 1.5, marginBottom: 18, fontFamily: "var(--font-body)", fontWeight: 700 }}>Company</h3>
+          <h3 style={{ fontSize: 13, color: "var(--color-primary)", textTransform: "uppercase", letterSpacing: 1.5, marginBottom: 24, fontWeight: 700 }}>Company</h3>
           <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
             {nav.map((item) => (
-              <li key={item.path} style={{ marginBottom: 10 }}>
-                <Link to={item.path} style={{ fontSize: 13, color: "var(--footer-muted)", textDecoration: "none", transition: "color 0.2s" }}
-                  onMouseEnter={(e) => e.currentTarget.style.color = "var(--footer-heading)"}
-                  onMouseLeave={(e) => e.currentTarget.style.color = "var(--footer-muted)"}
+              <li key={item.path} style={{ marginBottom: 14 }}>
+                <Link to={item.path} style={{ fontSize: 14, color: "rgba(255,255,255,0.65)", textDecoration: "none", transition: "color 0.2s" }}
+                  onMouseEnter={(e) => e.currentTarget.style.color = "white"}
+                  onMouseLeave={(e) => e.currentTarget.style.color = "rgba(255,255,255,0.65)"}
                 >
                   {item.label}
                 </Link>
@@ -70,15 +75,15 @@ export default function Footer() {
 
         {/* ── DIVISIONS COLUMN ─────────────────────────────────── */}
         <div>
-          <h3 style={{ fontSize: 13, color: "var(--footer-heading)", textTransform: "uppercase", letterSpacing: 1.5, marginBottom: 18, fontFamily: "var(--font-body)", fontWeight: 700 }}>Our Divisions</h3>
+          <h3 style={{ fontSize: 13, color: "var(--color-primary)", textTransform: "uppercase", letterSpacing: 1.5, marginBottom: 24, fontWeight: 700 }}>Our Divisions</h3>
           <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
             {divisions.map((d) => (
-              <li key={d.id} style={{ marginBottom: 10 }}>
+              <li key={d.id} style={{ marginBottom: 14 }}>
                 <Link
                   to={`/services?div=${encodeURIComponent(d.title)}`}
-                  style={{ fontSize: 13, color: "var(--footer-muted)", textDecoration: "none", transition: "color 0.2s" }}
-                  onMouseEnter={(e) => e.currentTarget.style.color = "var(--footer-heading)"}
-                  onMouseLeave={(e) => e.currentTarget.style.color = "var(--footer-muted)"}
+                  style={{ fontSize: 14, color: "rgba(255,255,255,0.65)", textDecoration: "none", transition: "color 0.2s" }}
+                  onMouseEnter={(e) => e.currentTarget.style.color = "white"}
+                  onMouseLeave={(e) => e.currentTarget.style.color = "rgba(255,255,255,0.65)"}
                 >
                   {d.title}
                 </Link>
@@ -89,24 +94,24 @@ export default function Footer() {
 
         {/* ── CONTACT COLUMN ───────────────────────────────────── */}
         <div>
-          <h3 style={{ fontSize: 13, color: "var(--footer-heading)", textTransform: "uppercase", letterSpacing: 1.5, marginBottom: 18, fontFamily: "var(--font-body)", fontWeight: 700 }}>Get In Touch</h3>
-          <div style={{ fontSize: 13, color: "var(--footer-muted)", lineHeight: 1.8 }}>
-            <div style={{ marginBottom: 8 }}>📍 {company.headOffice.address}</div>
-            <div>📞 {company.headOffice.tel}</div>
-            <div>📱 {company.headOffice.cell}</div>
-            <div style={{ marginTop: 8 }}>
-              <a href={`mailto:${company.headOffice.email}`} style={{ color: "#70a309", textDecoration: "none" }}>{company.headOffice.email}</a>
+          <h3 style={{ fontSize: 13, color: "var(--color-primary)", textTransform: "uppercase", letterSpacing: 1.5, marginBottom: 24, fontWeight: 700 }}>Get In Touch</h3>
+          <div style={{ fontSize: 14, color: "rgba(255,255,255,0.7)", lineHeight: 2.0 }}>
+            <div style={{ marginBottom: 8, display: "flex", gap: 10, alignItems: "flex-start" }}>📍 {company.headOffice.address}</div>
+            <div style={{ display: "flex", gap: 10, alignItems: "center" }}>📞 {company.headOffice.tel}</div>
+            <div style={{ display: "flex", gap: 10, alignItems: "center" }}>📱 {company.headOffice.cell}</div>
+            <div style={{ marginTop: 12 }}>
+              <a href={`mailto:${company.headOffice.email}`} style={{ color: "var(--color-primary)", textDecoration: "none", fontWeight: 600 }}>{company.headOffice.email}</a>
             </div>
             <div>
-              <a href={`mailto:${company.constructionHub.email}`} style={{ color: "#70a309", textDecoration: "none" }}>{company.constructionHub.email}</a>
+              <a href={`mailto:${company.constructionHub.email}`} style={{ color: "var(--color-primary)", textDecoration: "none", fontWeight: 600 }}>{company.constructionHub.email}</a>
             </div>
           </div>
         </div>
       </div>
 
       {/* ── COPYRIGHT BAR ─────────────────────────────────────── */}
-      <div style={{ borderTop: "1px solid var(--footer-border)", padding: "18px 24px", textAlign: "center" }}>
-        <p style={{ margin: 0, fontSize: 12, color: "var(--footer-muted)", opacity: 0.7 }}>
+      <div style={{ borderTop: "1px solid rgba(255,255,255,0.08)", padding: "20px 24px", textAlign: "center", position: "relative", zIndex: 10 }}>
+        <p style={{ margin: 0, fontSize: 13, color: "rgba(255,255,255,0.45)" }}>
           © {new Date().getFullYear()} {company.name} ({company.legalName}). All rights reserved. | {company.website}
         </p>
       </div>

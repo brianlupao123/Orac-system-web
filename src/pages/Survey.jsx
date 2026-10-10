@@ -101,70 +101,75 @@ export default function Survey() {
   return (
     <>
       <PageBanner title="Request a Site Survey" />
-      <section className="section">
-        <div className="container" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 40 }}>
-          <div>
-            <h2>Planned work, not breakdowns</h2>
-            <p style={{ color: "var(--color-text-muted)" }}>
+      <section className="section" style={{ background: "var(--color-bg-alt)" }}>
+        <div className="container" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 48 }}>
+          <div className="glass" style={{ padding: "40px 32px", borderRadius: 16, alignSelf: "start" }}>
+            <h2 style={{ fontSize: 28, margin: "0 0 16px", fontWeight: 700 }}>Planned work, not breakdowns</h2>
+            <p style={{ color: "var(--color-text-muted)", fontSize: 15, lineHeight: 1.6, marginBottom: 20 }}>
               {useSlots
                 ? "Pick a free time and it is held for you straight away. The team then confirms it."
                 : "Use this form for surveys and audits you can schedule. Suggest a date and we will confirm it."}
             </p>
-            <p style={{ color: "var(--color-text-muted)" }}>
+            <p style={{ color: "var(--color-text-muted)", fontSize: 15, lineHeight: 1.6, margin: 0 }}>
               Equipment down right now?{" "}
-              <Link to="/quote?urgent=1" style={{ color: "var(--color-primary)", fontWeight: 600 }}>
+              <Link to="/quote?urgent=1" style={{ color: "var(--color-primary)", fontWeight: 700 }}>
                 Send an emergency call-out instead
               </Link>
               .
             </p>
           </div>
 
-          <form onSubmit={onSubmit} style={{ display: "grid", gap: 12 }}>
-            <input className="field" name="name" placeholder="Your name *" value={form.name} onChange={set} required />
-            <input className="field" name="company" placeholder="Company" value={form.company} onChange={set} />
-            <input className="field" name="phone" placeholder="Phone number" value={form.phone} onChange={set} />
-            <input className="field" name="email" type="email" placeholder="Email" value={form.email} onChange={set} />
-            <input className="field" name="siteLocation" placeholder="Site location (mine, plant, town) *" value={form.siteLocation} onChange={set} required />
-            <select className="field" name="surveyType" value={form.surveyType} onChange={set} required>
-              <option value="">Type of survey *</option>
-              {SURVEY_TYPES.map((t) => (
-                <option key={t}>{t}</option>
-              ))}
-            </select>
+          <div className="glass" style={{ padding: "40px 32px", borderRadius: 16 }}>
+            <h3 style={{ fontSize: 22, margin: "0 0 24px", fontWeight: 700 }}>Survey Details</h3>
+            <form onSubmit={onSubmit} style={{ display: "grid", gap: 16 }}>
+              <input className="field" name="name" placeholder="Your name *" value={form.name} onChange={set} required style={{ borderRadius: 100, padding: "14px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)" }} />
+              <input className="field" name="company" placeholder="Company" value={form.company} onChange={set} style={{ borderRadius: 100, padding: "14px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)" }} />
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+                <input className="field" name="phone" placeholder="Phone number" value={form.phone} onChange={set} style={{ borderRadius: 100, padding: "14px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)" }} />
+                <input className="field" name="email" type="email" placeholder="Email" value={form.email} onChange={set} style={{ borderRadius: 100, padding: "14px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)" }} />
+              </div>
+              <input className="field" name="siteLocation" placeholder="Site location (mine, plant, town) *" value={form.siteLocation} onChange={set} required style={{ borderRadius: 100, padding: "14px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)" }} />
+              <select className="field" name="surveyType" value={form.surveyType} onChange={set} required style={{ borderRadius: 100, padding: "14px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)" }}>
+                <option value="">Type of survey *</option>
+                {SURVEY_TYPES.map((t) => (
+                  <option key={t}>{t}</option>
+                ))}
+              </select>
 
-            {slots.state === "loading" && <p style={{ color: "var(--color-text-muted)", margin: 0 }}>Checking available times...</p>}
+              {slots.state === "loading" && <p style={{ color: "var(--color-text-muted)", margin: 0, fontSize: 14 }}>Checking available times...</p>}
 
-            {useSlots ? (
-              <>
-                <SlotPicker days={slots.days} value={pick} onChange={setPick} />
-                <p style={{ fontSize: 13, color: "var(--color-text-muted)", margin: 0 }}>All times are {slots.tz || "Zimbabwe time"}.</p>
-              </>
-            ) : (
-              slots.state !== "loading" && (
+              {useSlots ? (
                 <>
-                  {slots.state === "ready" && slots.enabled && (
-                    <p style={{ fontSize: 13, color: "var(--color-text-muted)", margin: 0 }}>No online times are free right now. Suggest one below and we will confirm it.</p>
-                  )}
-                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
-                    <input className="field" name="preferredDate" type="date" min={today} value={form.preferredDate} onChange={set} aria-label="Preferred date" />
-                    <select className="field" name="preferredTime" value={form.preferredTime} onChange={set} aria-label="Preferred time">
-                      {TIMES.map((t) => (
-                        <option key={t}>{t}</option>
-                      ))}
-                    </select>
-                  </div>
+                  <SlotPicker days={slots.days} value={pick} onChange={setPick} />
+                  <p style={{ fontSize: 13, color: "var(--color-text-muted)", margin: 0 }}>All times are {slots.tz || "Zimbabwe time"}.</p>
                 </>
-              )
-            )}
+              ) : (
+                slots.state !== "loading" && (
+                  <>
+                    {slots.state === "ready" && slots.enabled && (
+                      <p style={{ fontSize: 13, color: "var(--color-text-muted)", margin: 0 }}>No online times are free right now. Suggest one below and we will confirm it.</p>
+                    )}
+                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+                      <input className="field" name="preferredDate" type="date" min={today} value={form.preferredDate} onChange={set} aria-label="Preferred date" style={{ borderRadius: 100, padding: "14px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)" }} />
+                      <select className="field" name="preferredTime" value={form.preferredTime} onChange={set} aria-label="Preferred time" style={{ borderRadius: 100, padding: "14px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)" }}>
+                        {TIMES.map((t) => (
+                          <option key={t}>{t}</option>
+                        ))}
+                      </select>
+                    </div>
+                  </>
+                )
+              )}
 
-            <textarea className="field" name="message" rows={4} placeholder="Anything we should know: access rules, equipment, safety induction" value={form.message} onChange={set} />
-            <input name="website" value={form.website} onChange={set} tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: "-9999px" }} />
-            <p style={{ fontSize: 13, color: "var(--color-text-muted)", margin: 0 }}>Please give a phone number or an email so we can confirm.</p>
-            {status.state === "error" && <p className="alert">{status.message}</p>}
-            <button type="submit" className="btn" disabled={status.state === "sending" || slots.state === "loading"}>
-              {status.state === "sending" ? "Sending..." : useSlots ? "Book this time" : "Request survey"}
-            </button>
-          </form>
+              <textarea className="field" name="message" rows={4} placeholder="Anything we should know: access rules, equipment, safety induction" value={form.message} onChange={set} style={{ borderRadius: 16, padding: "16px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)", resize: "vertical" }} />
+              <input name="website" value={form.website} onChange={set} tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: "-9999px" }} />
+              <p style={{ fontSize: 13, color: "var(--color-text-muted)", margin: 0 }}>Please give a phone number or an email so we can confirm.</p>
+              {status.state === "error" && <p className="alert" style={{ borderRadius: 8 }}>{status.message}</p>}
+              <button type="submit" className="btn btn-glow" disabled={status.state === "sending" || slots.state === "loading"} style={{ padding: "16px 36px", fontSize: 15, borderRadius: 100, fontWeight: 700, width: "100%" }}>
+                {status.state === "sending" ? "Sending..." : useSlots ? "Book this time" : "Request survey"}
+              </button>
+            </form>
+          </div>
         </div>
       </section>
     </>

@@ -180,7 +180,13 @@ export default function Services() {
                       e.currentTarget.style.boxShadow = "0 8px 32px rgba(0, 0, 0, 0.04)";
                     }}
                   >
+                    {s.image && (
+                      <div style={{ margin: "-28px -24px 20px", height: 180, overflow: "hidden", borderRadius: "16px 16px 0 0" }}>
+                        <img src={s.image} alt={s.title} style={{ width: "100%", height: "100%", objectFit: "cover", transition: "transform 0.5s ease" }} className="card-img" />
+                      </div>
+                    )}
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 12 }}>
+
                       <span className="tag" style={{ fontSize: 11, fontWeight: 700, letterSpacing: 0.5, borderRadius: 100 }}>
                         {s.category || s.division.replace(" Division", "")}
                       </span>
