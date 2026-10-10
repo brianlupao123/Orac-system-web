@@ -1,4 +1,4 @@
-import { useMemo, useState, useEffect } from "react";
+﻿import { useMemo, useState, useEffect } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import PageBanner from "../components/PageBanner";
 import { PAGE_IMAGES } from "../components/HeroSlider";
@@ -45,7 +45,7 @@ export default function Services() {
 
       <section className="section">
         <div className="container">
-          {/* ── TOP FILTER BAR ────────────────────────────────────── */}
+          {/* â”€â”€ TOP FILTER BAR â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
           <div
             className="glass"
             style={{
@@ -106,7 +106,7 @@ export default function Services() {
 
             <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
               <Link to="/survey" className="btn-outline" style={{ fontSize: 14, padding: "10px 20px", borderRadius: 100, background: "rgba(255,255,255,0.7)" }}>
-                📅 Site Survey
+                ðŸ“… Site Survey
               </Link>
               <Link to="/quote" className="btn btn-glow" style={{ fontSize: 14, padding: "10px 24px", borderRadius: 100, background: "var(--color-primary)", color: "white", border: "none" }}>
                 Quote List ({items.length})
@@ -114,7 +114,7 @@ export default function Services() {
             </div>
           </div>
 
-          {/* ── DIVISION OVERVIEW BANNER (IF FILTERED) ─────────────── */}
+          {/* â”€â”€ DIVISION OVERVIEW BANNER (IF FILTERED) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
           {division !== "All" && (
             <div
               className="glass"
@@ -135,7 +135,7 @@ export default function Services() {
             </div>
           )}
 
-          {/* ── SERVICES GRID ─────────────────────────────────────── */}
+          {/* â”€â”€ SERVICES GRID â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
           {shown.length === 0 ? (
             <div style={{ textAlign: "center", padding: "60px 20px" }}>
               <h3 style={{ fontWeight: 700 }}>No capabilities match your selected filters.</h3>
@@ -182,7 +182,7 @@ export default function Services() {
                   >
                     {s.image && (
                       <div style={{ margin: "-28px -24px 20px", height: 180, overflow: "hidden", borderRadius: "16px 16px 0 0" }}>
-                        <img src={s.image} alt={s.title} style={{ width: "100%", height: "100%", objectFit: "cover", transition: "transform 0.5s ease" }} className="card-img" />
+                        <img src={s.image} alt={s.title} style={{ width: "100%", height: "100%", objectFit: "cover", transition: "transform 0.5s ease" }} className="card-img" / loading="lazy">
                       </div>
                     )}
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 12 }}>
@@ -219,7 +219,7 @@ export default function Services() {
                         style={{ padding: "10px 16px", fontSize: 14, flexGrow: 1, borderRadius: 100, transition: "all 0.3s" }}
                         onClick={() => (added ? remove(s.id) : add(s))}
                       >
-                        {added ? "Added ✓ (Remove)" : "+ Add to Quote"}
+                        {added ? "Added âœ“ (Remove)" : "+ Add to Quote"}
                       </button>
                       <WhatsAppLink service={s.title} />
                     </div>
@@ -233,3 +233,4 @@ export default function Services() {
     </>
   );
 }
+

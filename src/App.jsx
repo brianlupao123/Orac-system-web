@@ -14,7 +14,7 @@ import Industries from "./pages/Industries";
 import Admin from "./pages/Admin";
 import NotFound from "./pages/NotFound";
 import ChatWidget from "./components/ChatWidget";
-
+import CookieConsent from "./components/CookieConsent";
 function ScrollToTop() {
   const { pathname } = useLocation();
   useEffect(() => {
@@ -64,6 +64,7 @@ export default function App() {
       </main>
       <Footer />
       <ChatWidget />
+      <CookieConsent />
     </>
   );
 }

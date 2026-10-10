@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { company, stats, divisions, keyClients, valueProps, newsPosts } from "../data/content";
 import HeroSlider from "../components/HeroSlider";
+import CountUp from "../components/CountUp";
 
 export default function Home() {
   return (
@@ -13,7 +14,7 @@ export default function Home() {
         <div className="container" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 20 }}>
           {stats.map((s) => (
             <div key={s.label} className="card-hover" style={{ padding: "12px 16px", borderLeft: "3px solid var(--color-primary)" }}>
-              <div style={{ fontSize: 32, fontWeight: 800, color: "var(--color-primary)", lineHeight: 1 }}>{s.value}</div>
+              <div style={{ fontSize: 32, fontWeight: 800, color: "var(--color-primary)", lineHeight: 1 }}><CountUp value={s.value} /></div>
               <strong style={{ display: "block", fontSize: 14, margin: "6px 0 2px" }}>{s.label}</strong>
               <span style={{ fontSize: 12, color: "var(--color-text-muted)" }}>{s.detail}</span>
             </div>

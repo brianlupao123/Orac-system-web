@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+﻿import { Link } from "react-router-dom";
 import PageBanner from "../components/PageBanner";
 import { PAGE_IMAGES } from "../components/HeroSlider";
 import { caseStudies } from "../data/content";
@@ -21,11 +21,11 @@ export default function Projects() {
             <h2 style={{ fontSize: 28, margin: "6px 0 12px" }}>Major Project Contracts &amp; Client Engagements</h2>
             <p style={{ color: "var(--color-text-muted)", fontSize: 15, lineHeight: 1.6 }}>
               Orac Systems has consistently performed complex tasks beyond expectations. Below is a portfolio of
-              major contracts executed across Zimbabwe’s mining, power generation, and processing operations.
+              major contracts executed across Zimbabweâ€™s mining, power generation, and processing operations.
             </p>
           </div>
 
-          {/* ── FEATURED VIDEO ────────────────────────────────────── */}
+          {/* â”€â”€ FEATURED VIDEO â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
           <div style={{ marginBottom: 48, borderRadius: "var(--radius)", overflow: "hidden", background: "#000", boxShadow: "0 4px 20px rgba(0,0,0,0.1)", aspectRatio: "16/9" }}>
             <iframe 
               width="100%" 
@@ -63,7 +63,7 @@ export default function Projects() {
               >
                 {c.image && (
                   <div style={{ margin: "-32px -28px 24px", height: 220, overflow: "hidden", borderRadius: "16px 16px 0 0" }}>
-                    <img src={c.image} alt={c.title} style={{ width: "100%", height: "100%", objectFit: "cover", transition: "transform 0.5s ease" }} className="card-img" />
+                    <img src={c.image} alt={c.title} style={{ width: "100%", height: "100%", objectFit: "cover", transition: "transform 0.5s ease" }} className="card-img" / loading="lazy">
                   </div>
                 )}
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
@@ -71,7 +71,7 @@ export default function Projects() {
                   <span className="tag" style={{ fontSize: 11, fontWeight: 700, letterSpacing: 0.5, borderRadius: 100 }}>
                     {c.sector}
                   </span>
-                  <span style={{ fontSize: 12, color: "var(--color-text-muted)", fontWeight: 600 }}>📍 {c.location}</span>
+                  <span style={{ fontSize: 12, color: "var(--color-text-muted)", fontWeight: 600 }}>ðŸ“ {c.location}</span>
                 </div>
 
                 <h3 style={{ fontSize: 22, margin: "0 0 6px", fontWeight: 700 }}>{c.client}</h3>
@@ -142,3 +142,4 @@ export default function Projects() {
     </>
   );
 }
+

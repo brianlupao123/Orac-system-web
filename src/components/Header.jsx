@@ -3,9 +3,11 @@ import { Link, useLocation } from "react-router-dom";
 import { nav, company } from "../data/content";
 import { useQuote } from "../context/QuoteContext";
 import { SOCIAL_LINKS } from "../data/social";
+import SearchOverlay from "./SearchOverlay";
 
 export default function Header() {
   const { pathname } = useLocation();
+  const [searchOpen, setSearchOpen] = useState(false);
   const { items } = useQuote();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -194,6 +196,22 @@ export default function Header() {
 
             {/* RIGHT: Theme + Survey + Quote + Burger */}
             <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
+              {/* Search Toggle */}
+              <button
+                onClick={() => setSearchOpen(true)}
+                title="Search Site"
+                className="desktop-nav"
+                style={{
+                  background: "transparent", border: "none", cursor: "pointer",
+                  color: "var(--color-text)", padding: "4px", display: "flex", alignItems: "center", justifyContent: "center",
+                  transition: "color 0.2s"
+                }}
+                onMouseEnter={(e) => e.currentTarget.style.color = "var(--color-primary)"}
+                onMouseLeave={(e) => e.currentTarget.style.color = "var(--color-text)"}
+              >
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              </button>
+
               {/* Theme toggle */}
               <button 
                 onClick={toggleTheme} 
@@ -297,6 +315,7 @@ export default function Header() {
           </div>
         </nav>
       )}
+      <SearchOverlay open={searchOpen} onClose={() => setSearchOpen(false)} />
     </>
   );
 }
