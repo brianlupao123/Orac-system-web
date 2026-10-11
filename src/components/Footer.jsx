@@ -1,71 +1,47 @@
 import { Link } from "react-router-dom";
-import { nav, company, divisions } from "../data/content";
+import { company, nav, divisions } from "../data/content";
 import { SOCIAL_LINKS } from "../data/social";
+import { MapPin, Phone, Mail, Clock, Send } from "lucide-react";
 
 export default function Footer() {
   return (
-    <footer style={{ background: "linear-gradient(135deg, #0a1628 0%, #1c2b42 100%)", color: "white", marginTop: 0, position: "relative", overflow: "hidden" }}>
-      {/* Subtle radial glow */}
-      <div style={{ position: "absolute", bottom: "0", left: "50%", width: "100%", height: "60%", transform: "translateX(-50%)", background: "radial-gradient(ellipse at center bottom, rgba(58,134,192,0.12) 0%, transparent 60%)", pointerEvents: "none" }}></div>
+    <footer style={{ background: "#1c2b42", color: "#e2e8f0", paddingTop: 64, position: "relative", overflow: "hidden" }}>
+      {/* Subtle top accent bar */}
+      <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 4, background: "linear-gradient(90deg, #1F3B5B 0%, #c99738 50%, #1F3B5B 100%)" }} />
 
-      <div
-        className="container"
-        style={{
-          padding: "64px 24px 48px",
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-          gap: 48,
-          position: "relative",
-          zIndex: 10,
-        }}
-      >
-        {/* â”€â”€ BRAND COLUMN â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+      <div className="container" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 36, paddingBottom: 48 }}>
+        {/* ── BRAND COLUMN ─────────────────────────────────────── */}
         <div>
-          <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 16 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 18 }}>
             <img
               src="https://oracsystems.co.zw/wp-content/uploads/2025/03/Orac-Systems.png"
               alt="Orac Systems"
-              style={{ height: 44, objectFit: "contain" }}
+              style={{ height: 42, objectFit: "contain" }}
               loading="lazy"
               onError={(e) => { e.target.style.display = "none"; }}
             />
             <strong style={{ color: "white", fontSize: 20, fontFamily: "var(--font-heading)" }}>{company.name}</strong>
           </div>
-          <p style={{ fontSize: 12, color: "rgba(255,255,255,0.5)", margin: "0 0 12px" }}>{company.legalName}</p>
-          <p style={{ fontSize: 14, color: "rgba(255,255,255,0.7)", lineHeight: 1.7, marginBottom: 24 }}>{company.tagline}</p>
-          <div style={{ display: "flex", gap: 12 }}>
-            {SOCIAL_LINKS.map((s) => (
-              <a
-                key={s.label}
-                href={s.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={s.label}
-                style={{
-                  width: 40, height: 40, borderRadius: "50%",
-                  background: "rgba(255,255,255,0.1)", color: "white",
-                  display: "flex", alignItems: "center", justifyContent: "center",
-                  fontSize: 16, fontWeight: 700, textDecoration: "none",
-                  transition: "all 0.3s", border: "1px solid rgba(255,255,255,0.08)",
-                }}
-                onMouseEnter={(e) => { e.currentTarget.style.background = s.bg; e.currentTarget.style.transform = "translateY(-3px)"; }}
-                onMouseLeave={(e) => { e.currentTarget.style.background = "rgba(255,255,255,0.1)"; e.currentTarget.style.transform = "none"; }}
-              >
-                {s.icon}
-              </a>
-            ))}
+          <p style={{ fontSize: 14, color: "rgba(255,255,255,0.7)", lineHeight: 1.6, margin: "0 0 16px" }}>
+            Heavy Engineering & Industrial Solutions — Est. 2004. Comprehensive SMPP fabrication, TRU-TRAC conveyor systems, 1200mm lathe machining, and civil construction in Zimbabwe.
+          </p>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13, color: "#c99738", fontWeight: 600 }}>
+            <span style={{ display: "inline-block", width: 8, height: 8, borderRadius: "50%", background: "#c99738" }} />
+            100% Zimbabwean Owned & Operated
           </div>
         </div>
 
-        {/* â”€â”€ NAVIGATION COLUMN â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+        {/* ── QUICK LINKS ──────────────────────────────────────── */}
         <div>
-          <h3 style={{ fontSize: 13, color: "var(--color-primary)", textTransform: "uppercase", letterSpacing: 1.5, marginBottom: 24, fontWeight: 700 }}>Company</h3>
+          <h3 style={{ fontSize: 13, color: "#c99738", textTransform: "uppercase", letterSpacing: 1.5, marginBottom: 20, fontWeight: 700 }}>Quick Navigation</h3>
           <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
             {nav.map((item) => (
-              <li key={item.path} style={{ marginBottom: 14 }}>
-                <Link to={item.path} style={{ fontSize: 14, color: "rgba(255,255,255,0.65)", textDecoration: "none", transition: "color 0.2s" }}
+              <li key={item.path} style={{ marginBottom: 12 }}>
+                <Link
+                  to={item.path}
+                  style={{ fontSize: 14, color: "rgba(255,255,255,0.75)", textDecoration: "none", transition: "color 0.2s" }}
                   onMouseEnter={(e) => e.currentTarget.style.color = "white"}
-                  onMouseLeave={(e) => e.currentTarget.style.color = "rgba(255,255,255,0.65)"}
+                  onMouseLeave={(e) => e.currentTarget.style.color = "rgba(255,255,255,0.75)"}
                 >
                   {item.label}
                 </Link>
@@ -74,55 +50,46 @@ export default function Footer() {
           </ul>
         </div>
 
-        {/* â”€â”€ DIVISIONS COLUMN â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+        {/* ── CONTACT US (CLEAN SVG ICONS - ZERO EMOJIS) ───────── */}
         <div>
-          <h3 style={{ fontSize: 13, color: "var(--color-primary)", textTransform: "uppercase", letterSpacing: 1.5, marginBottom: 24, fontWeight: 700 }}>Our Divisions</h3>
-          <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
-            {divisions.map((d) => (
-              <li key={d.id} style={{ marginBottom: 14 }}>
-                <Link
-                  to={`/services?div=${encodeURIComponent(d.title)}`}
-                  style={{ fontSize: 14, color: "rgba(255,255,255,0.65)", textDecoration: "none", transition: "color 0.2s" }}
-                  onMouseEnter={(e) => e.currentTarget.style.color = "white"}
-                  onMouseLeave={(e) => e.currentTarget.style.color = "rgba(255,255,255,0.65)"}
-                >
-                  {d.title}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        {/* â”€â”€ CONTACT COLUMN â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
-        <div>
-          <h3 style={{ fontSize: 13, color: "var(--color-primary)", textTransform: "uppercase", letterSpacing: 1.5, marginBottom: 24, fontWeight: 700 }}>Get In Touch</h3>
-          <div style={{ fontSize: 14, color: "rgba(255,255,255,0.7)", lineHeight: 2.0 }}>
-            <div style={{ marginBottom: 8, display: "flex", gap: 10, alignItems: "flex-start" }}>ðŸ“ {company.headOffice.address}</div>
-            <div style={{ display: "flex", gap: 10, alignItems: "center" }}>ðŸ“ž {company.headOffice.tel}</div>
-            <div style={{ display: "flex", gap: 10, alignItems: "center" }}>ðŸ“± {company.headOffice.cell}</div>
-            <div style={{ marginTop: 12 }}>
-              <a href={`mailto:${company.headOffice.email}`} style={{ color: "var(--color-primary)", textDecoration: "none", fontWeight: 600 }}>{company.headOffice.email}</a>
+          <h3 style={{ fontSize: 13, color: "#c99738", textTransform: "uppercase", letterSpacing: 1.5, marginBottom: 20, fontWeight: 700 }}>Contact Directorate</h3>
+          <div style={{ fontSize: 14, color: "rgba(255,255,255,0.75)", lineHeight: 1.9, display: "flex", flexDirection: "column", gap: 10 }}>
+            <div style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
+              <MapPin size={18} color="#c99738" style={{ flexShrink: 0, marginTop: 4 }} />
+              <span>{company.headOffice.address}</span>
             </div>
-            <div>
-              <a href={`mailto:${company.constructionHub.email}`} style={{ color: "var(--color-primary)", textDecoration: "none", fontWeight: 600 }}>{company.constructionHub.email}</a>
+            <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+              <Phone size={18} color="#c99738" style={{ flexShrink: 0 }} />
+              <a href="tel:+263242310086" style={{ color: "rgba(255,255,255,0.85)", textDecoration: "none" }}>{company.headOffice.tel}</a>
+            </div>
+            <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+              <Clock size={18} color="#ef4444" style={{ flexShrink: 0 }} />
+              <a href="tel:+263777851134" style={{ color: "#fca5a5", fontWeight: 700, textDecoration: "none" }}>
+                24/7 Breakdown: {company.emergency.phone}
+              </a>
+            </div>
+            <div style={{ display: "flex", gap: 10, alignItems: "center", marginTop: 4 }}>
+              <Mail size={18} color="#c99738" style={{ flexShrink: 0 }} />
+              <a href={`mailto:${company.headOffice.email}`} style={{ color: "white", textDecoration: "none", fontWeight: 600 }}>{company.headOffice.email}</a>
             </div>
           </div>
         </div>
-        {/* â”€â”€ NEWSLETTER COLUMN â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+
+        {/* ── NEWSLETTER SIGNUP (HIGH CONTRAST) ────────────────── */}
         <div>
-          <h3 style={{ fontSize: 13, color: "var(--color-primary)", textTransform: "uppercase", letterSpacing: 1.5, marginBottom: 24, fontWeight: 700 }}>Newsletter</h3>
-          <p style={{ fontSize: 13, color: "rgba(255,255,255,0.65)", margin: "0 0 16px", lineHeight: 1.6 }}>
-            Subscribe to our newsletter for the latest engineering insights, product updates, and industry trends.
+          <h3 style={{ fontSize: 13, color: "#c99738", textTransform: "uppercase", letterSpacing: 1.5, marginBottom: 20, fontWeight: 700 }}>Industry Newsletter</h3>
+          <p style={{ fontSize: 13, color: "rgba(255,255,255,0.7)", margin: "0 0 14px", lineHeight: 1.5 }}>
+            Subscribe for plant shutdown scheduling, engineering updates, and equipment arrivals.
           </p>
-          <form onSubmit={(e) => { e.preventDefault(); alert("Thanks for subscribing!"); }} style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+          <form onSubmit={(e) => { e.preventDefault(); alert("Thank you for subscribing to Orac Systems bulletins!"); }} style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             <input 
               type="email" 
-              placeholder="Email address" 
+              placeholder="Enter corporate email..." 
               required
               style={{
-                width: "100%", padding: "12px 16px", borderRadius: 8,
-                background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.1)",
-                color: "white", fontSize: 14, outline: "none"
+                width: "100%", padding: "12px 14px", borderRadius: 8,
+                background: "white", border: "1px solid #cbd5e1",
+                color: "#1e293b", fontSize: 14, outline: "none", fontWeight: 500
               }}
             />
             <button 
@@ -131,24 +98,23 @@ export default function Footer() {
                 width: "100%", padding: "12px", borderRadius: 8,
                 background: "var(--color-primary)", color: "white",
                 border: "none", fontSize: 13, fontWeight: 700, textTransform: "uppercase",
-                cursor: "pointer", transition: "background 0.2s"
+                cursor: "pointer", transition: "background 0.2s", display: "flex", alignItems: "center", justifyContent: "center", gap: 8
               }}
-              onMouseEnter={(e) => e.currentTarget.style.background = "var(--color-secondary)"}
+              onMouseEnter={(e) => e.currentTarget.style.background = "#013264"}
               onMouseLeave={(e) => e.currentTarget.style.background = "var(--color-primary)"}
             >
-              Subscribe
+              <Send size={15} /> Subscribe
             </button>
           </form>
         </div>
       </div>
 
-      {/* â”€â”€ COPYRIGHT BAR â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
-      <div style={{ borderTop: "1px solid rgba(255,255,255,0.08)", padding: "20px 24px", textAlign: "center", position: "relative", zIndex: 10 }}>
-        <p style={{ margin: 0, fontSize: 13, color: "rgba(255,255,255,0.45)" }}>
-          Â© {new Date().getFullYear()} {company.name} ({company.legalName}). All rights reserved. | {company.website}
+      {/* ── COPYRIGHT BAR ─────────────────────────────────────── */}
+      <div style={{ borderTop: "1px solid rgba(255,255,255,0.08)", padding: "20px 24px", textAlign: "center", background: "#111b2b" }}>
+        <p style={{ margin: 0, fontSize: 13, color: "rgba(255,255,255,0.5)" }}>
+          &copy; {new Date().getFullYear()} {company.name} ({company.legalName}). All rights reserved. | {company.website}
         </p>
       </div>
     </footer>
   );
 }
-

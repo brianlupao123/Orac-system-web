@@ -15,6 +15,7 @@ import Admin from "./pages/Admin";
 import NotFound from "./pages/NotFound";
 import ChatWidget from "./components/ChatWidget";
 import CookieConsent from "./components/CookieConsent";
+import WhatsAppFloat from "./components/WhatsAppFloat";
 function ScrollToTop() {
   const { pathname } = useLocation();
   useEffect(() => {
@@ -65,6 +66,7 @@ export default function App() {
       <Footer />
       <ChatWidget />
       <CookieConsent />
+      <WhatsAppFloat />
     </>
   );
 }

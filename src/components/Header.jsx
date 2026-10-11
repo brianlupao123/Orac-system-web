@@ -42,7 +42,7 @@ export default function Header() {
       <div style={{ position: "sticky", top: 0, zIndex: 1000, display: "flex", flexDirection: "column", width: "100%" }}>
         
         {/* ── TOP UTILITY BAR — Dark Navy ─── */}
-        <div style={{
+        <div className="top-utility-bar" style={{
           background: TOP_BAR_COLOR, color: "rgba(255,255,255,0.95)",
           fontSize: 12, padding: "6px 32px",
           display: "flex", justifyContent: "space-between", alignItems: "center",
