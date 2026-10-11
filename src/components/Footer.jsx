@@ -65,7 +65,7 @@ export default function Footer() {
             <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
               <Clock size={18} color="#ef4444" style={{ flexShrink: 0 }} />
               <a href="tel:+263777851134" style={{ color: "#fca5a5", fontWeight: 700, textDecoration: "none" }}>
-                24/7 Breakdown: {company.emergency.phone}
+                24/7 Breakdown: {company.emergencyPhone || "+263 777 851 134"}
               </a>
             </div>
             <div style={{ display: "flex", gap: 10, alignItems: "center", marginTop: 4 }}>

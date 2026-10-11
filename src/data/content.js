@@ -1,4 +1,4 @@
-﻿// ==========================================================================
+// ==========================================================================
 // ORAC SYSTEMS â€” MASTER SITE CONTENT
 // Sourced directly from official Company Profile & Catalogue (Orac Finale)
 // and live WordPress production snapshot (oracsystems.co.zw).
@@ -52,6 +52,10 @@ export const company = {
   experienceYears: "20+",
   tagline: "We provide innovative product solutions for sustainable progress.",
   subTagline: "Built in Zimbabwe. Trusted by Industry.",
+  emergencyPhone: "+263 777 851 134",
+  emergency: {
+    phone: "+263 777 851 134",
+  },
   headOffice: {
     name: "Harare Head Office & Engineering Base",
     address: "Unit No 32E Kenmark Crescent, Bluffhill Industrial Park, Harare",
