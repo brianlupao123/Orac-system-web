@@ -8,6 +8,14 @@ import 'swiper/css/effect-fade';
 import 'swiper/css/pagination';
 import 'swiper/css/navigation';
 
+export const PAGE_IMAGES = {
+  about: "https://oracsystems.co.zw/wp-content/uploads/2026/06/ChatGPT-Image-Jun-1-2026-12_53_51-PM-min.jpg",
+  services: "https://oracsystems.co.zw/wp-content/uploads/2026/06/convyor2-min.jpg",
+  projects: "https://oracsystems.co.zw/wp-content/uploads/2026/06/ChatGPT-Image-Jun-1-2026-12_53_51-PM-min.jpg",
+  news: "https://oracsystems.co.zw/wp-content/uploads/2026/06/OSP004.jpg",
+  contact: "https://oracsystems.co.zw/wp-content/uploads/2025/03/pavers.jpg",
+};
+
 export default function HeroSlider() {
   const slides = [
     {

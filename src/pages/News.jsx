@@ -1,7 +1,11 @@
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import PageBanner from "../components/PageBanner";
 import { PAGE_IMAGES } from "../components/HeroSlider";
 import { newsPosts } from "../data/content";
+import { getPosts } from "../data/cmsStore";
+import LikeButton from "../components/cms/LikeButton";
+import CommentSection from "../components/cms/CommentSection";
 
 const NEWS_IMAGES = [
   "https://oracsystems.co.zw/wp-content/uploads/2026/06/OSP004.jpg",
@@ -10,6 +14,14 @@ const NEWS_IMAGES = [
 ];
 
 export default function News() {
+  const [postsList, setPostsList] = useState([]);
+  const [activeCommentId, setActiveCommentId] = useState(null);
+
+  useEffect(() => {
+    const list = getPosts();
+    setPostsList(list.length > 0 ? list : newsPosts);
+  }, []);
+
   return (
     <>
       <PageBanner
@@ -20,61 +32,101 @@ export default function News() {
 
       <section className="section" style={{ background: "var(--color-bg-alt)" }}>
         <div className="container" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(340px, 1fr))", gap: 32 }}>
-          {newsPosts.map((post, i) => (
-            <article
-              key={post.title}
-              className="glass"
-              style={{
-                borderRadius: 16,
-                overflow: "hidden",
-                display: "flex",
-                flexDirection: "column",
-                transition: "all 0.4s cubic-bezier(0.2, 0.8, 0.2, 1)",
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.transform = "translateY(-6px)";
-                e.currentTarget.style.boxShadow = "0 20px 40px rgba(0,0,0,0.08)";
-                const img = e.currentTarget.querySelector('img');
-                if (img) img.style.transform = "scale(1.05)";
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.transform = "none";
-                e.currentTarget.style.boxShadow = "0 8px 32px rgba(0,0,0,0.04)";
-                const img = e.currentTarget.querySelector('img');
-                if (img) img.style.transform = "none";
-              }}
-            >
-              {/* Image */}
-              <div style={{ height: 220, overflow: "hidden" }}>
-                <img
-                  src={NEWS_IMAGES[i % NEWS_IMAGES.length]}
-                  alt={post.title}
-                  style={{ width: "100%", height: "100%", objectFit: "cover", transition: "transform 0.6s ease" }}
-                  loading="lazy"
-                  onError={(e) => { e.currentTarget.parentElement.style.display = "none"; }}
-                />
-              </div>
+          {postsList.map((post, i) => {
+            const postId = post.id || `post-${i + 1}`;
+            return (
+              <article
+                key={postId}
+                className="glass"
+                style={{
+                  borderRadius: 16,
+                  overflow: "hidden",
+                  display: "flex",
+                  flexDirection: "column",
+                  transition: "all 0.4s cubic-bezier(0.2, 0.8, 0.2, 1)",
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.transform = "translateY(-6px)";
+                  e.currentTarget.style.boxShadow = "0 20px 40px rgba(0,0,0,0.08)";
+                  const img = e.currentTarget.querySelector("img");
+                  if (img) img.style.transform = "scale(1.05)";
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.transform = "none";
+                  e.currentTarget.style.boxShadow = "0 8px 32px rgba(0,0,0,0.04)";
+                  const img = e.currentTarget.querySelector("img");
+                  if (img) img.style.transform = "none";
+                }}
+              >
+                {/* Image */}
+                <div style={{ height: 220, overflow: "hidden" }}>
+                  <img
+                    src={post.image || NEWS_IMAGES[i % NEWS_IMAGES.length]}
+                    alt={post.title}
+                    style={{ width: "100%", height: "100%", objectFit: "cover", transition: "transform 0.6s ease" }}
+                    loading="lazy"
+                    onError={(e) => {
+                      e.currentTarget.parentElement.style.display = "none";
+                    }}
+                  />
+                </div>
 
-              <div style={{ padding: "28px 24px", flex: 1, display: "flex", flexDirection: "column" }}>
-                <span style={{
-                  fontSize: 12, fontWeight: 700, textTransform: "uppercase", letterSpacing: 1,
-                  color: "var(--color-primary)", marginBottom: 12,
-                }}>
-                  {post.date}
-                </span>
-                <h2 style={{ fontSize: 22, margin: "0 0 12px", lineHeight: 1.35, fontWeight: 700 }}>{post.title}</h2>
-                <p style={{ fontSize: 15, color: "var(--color-text-muted)", lineHeight: 1.6, margin: "0 0 24px", flexGrow: 1 }}>
-                  {post.excerpt}
-                </p>
-                <Link to="/projects" style={{ color: "var(--color-text)", fontWeight: 700, fontSize: 14, display: "inline-flex", alignItems: "center", gap: 6, textDecoration: "none" }}
-                  onMouseEnter={(e) => e.currentTarget.style.color = "var(--color-primary)"}
-                  onMouseLeave={(e) => e.currentTarget.style.color = "var(--color-text)"}
-                >
-                  Read Details <span style={{ fontSize: 18 }}>→</span>
-                </Link>
-              </div>
-            </article>
-          ))}
+                <div style={{ padding: "24px 20px", flex: 1, display: "flex", flexDirection: "column" }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
+                    <span
+                      style={{
+                        fontSize: 11,
+                        fontWeight: 700,
+                        textTransform: "uppercase",
+                        letterSpacing: 1,
+                        color: "var(--color-primary)",
+                      }}
+                    >
+                      {post.date}
+                    </span>
+                    {post.category && (
+                      <span className="tag" style={{ fontSize: 10, borderRadius: 100 }}>
+                        {post.category}
+                      </span>
+                    )}
+                  </div>
+
+                  <h2 style={{ fontSize: 20, margin: "0 0 10px", lineHeight: 1.35, fontWeight: 700 }}>{post.title}</h2>
+                  <p style={{ fontSize: 14, color: "var(--color-text-muted)", lineHeight: 1.6, margin: "0 0 20px", flexGrow: 1 }}>
+                    {post.excerpt}
+                  </p>
+
+                  {/* Engagement Bar */}
+                  <div style={{ borderTop: "1px solid rgba(0,0,0,0.06)", paddingTop: 14, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                    <LikeButton targetId={postId} initialCount={post.likes || 8} type="post" />
+
+                    <button
+                      type="button"
+                      onClick={() => setActiveCommentId(activeCommentId === postId ? null : postId)}
+                      style={{
+                        background: "none",
+                        border: "none",
+                        color: "var(--color-primary)",
+                        fontSize: 13,
+                        fontWeight: 700,
+                        cursor: "pointer",
+                        padding: 0,
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 5,
+                      }}
+                    >
+                      💬 {activeCommentId === postId ? "Hide Discussion" : "Comments"}
+                    </button>
+                  </div>
+
+                  {activeCommentId === postId && (
+                    <CommentSection targetId={postId} title="Discussion & Inquiries" />
+                  )}
+                </div>
+              </article>
+            );
+          })}
         </div>
       </section>
 

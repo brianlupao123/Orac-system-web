@@ -1,4 +1,4 @@
-﻿import { Link } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { nav, company, divisions } from "../data/content";
 import { SOCIAL_LINKS } from "../data/social";
 
@@ -26,7 +26,8 @@ export default function Footer() {
               src="https://oracsystems.co.zw/wp-content/uploads/2025/03/Orac-Systems.png"
               alt="Orac Systems"
               style={{ height: 44, objectFit: "contain" }}
-              onError={(e) = loading="lazy"> { e.target.style.display = "none"; }}
+              loading="lazy"
+              onError={(e) => { e.target.style.display = "none"; }}
             />
             <strong style={{ color: "white", fontSize: 20, fontFamily: "var(--font-heading)" }}>{company.name}</strong>
           </div>

@@ -1,10 +1,11 @@
-﻿import { useMemo, useState, useEffect } from "react";
+import { useMemo, useState, useEffect } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import PageBanner from "../components/PageBanner";
 import { PAGE_IMAGES } from "../components/HeroSlider";
 import { WhatsAppLink } from "../components/WhatsApp";
 import { useQuote } from "../context/QuoteContext";
 import { services, industries, divisions } from "../data/content";
+import ServiceDetailModal from "../components/ServiceDetailModal";
 
 const divisionList = ["All", ...new Set(services.map((s) => s.division))];
 
@@ -14,6 +15,7 @@ export default function Services() {
   const [division, setDivision] = useState("All");
   const [industry, setIndustry] = useState("All");
   const [search, setSearch] = useState("");
+  const [selectedService, setSelectedService] = useState(null);
 
   useEffect(() => {
     const divParam = searchParams.get("div");
@@ -166,10 +168,12 @@ export default function Services() {
                     style={{
                       display: "flex",
                       flexDirection: "column",
-                      padding: "28px 24px",
+                      padding: "24px 20px 20px",
                       borderRadius: 16,
                       borderTop: `4px solid ${isEngineering ? "var(--color-primary)" : isConstruction ? "#c99738" : "#2d3748"}`,
                       transition: "all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1)",
+                      position: "relative",
+                      overflow: "hidden",
                     }}
                     onMouseEnter={(e) => {
                       e.currentTarget.style.transform = "translateY(-6px)";
@@ -180,48 +184,130 @@ export default function Services() {
                       e.currentTarget.style.boxShadow = "0 8px 32px rgba(0, 0, 0, 0.04)";
                     }}
                   >
+                    {/* Visual Header */}
                     {s.image && (
-                      <div style={{ margin: "-28px -24px 20px", height: 180, overflow: "hidden", borderRadius: "16px 16px 0 0" }}>
-                        <img src={s.image} alt={s.title} style={{ width: "100%", height: "100%", objectFit: "cover", transition: "transform 0.5s ease" }} className="card-img" / loading="lazy">
+                      <div style={{ margin: "-24px -20px 16px", height: 180, overflow: "hidden", position: "relative" }}>
+                        <img
+                          src={s.image}
+                          alt={s.title}
+                          loading="lazy"
+                          style={{ width: "100%", height: "100%", objectFit: "cover", transition: "transform 0.5s ease" }}
+                          className="card-img"
+                        />
+                        <div
+                          style={{
+                            position: "absolute",
+                            bottom: 10,
+                            left: 12,
+                            background: "rgba(10, 22, 40, 0.75)",
+                            backdropFilter: "blur(6px)",
+                            color: "white",
+                            fontSize: 10,
+                            fontWeight: 700,
+                            letterSpacing: 0.8,
+                            textTransform: "uppercase",
+                            padding: "3px 10px",
+                            borderRadius: 100,
+                          }}
+                        >
+                          {s.division.replace(" Division", "")}
+                        </div>
                       </div>
                     )}
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 12 }}>
 
-                      <span className="tag" style={{ fontSize: 11, fontWeight: 700, letterSpacing: 0.5, borderRadius: 100 }}>
-                        {s.category || s.division.replace(" Division", "")}
-                      </span>
-                      <span style={{ fontSize: 11, color: "var(--color-text-muted)", fontWeight: 600, textTransform: "uppercase" }}>
-                        {s.division.replace(" Division", "")}
-                      </span>
-                    </div>
+                    {/* Tag if no image */}
+                    {!s.image && (
+                      <div style={{ marginBottom: 10 }}>
+                        <span className="tag" style={{ fontSize: 11, fontWeight: 700, letterSpacing: 0.5, borderRadius: 100 }}>
+                          {s.division.replace(" Division", "")}
+                        </span>
+                      </div>
+                    )}
 
-                    <h3 style={{ fontSize: 19, margin: "8px 0 12px", lineHeight: 1.3, fontWeight: 700 }}>{s.title}</h3>
-                    <p style={{ fontSize: 14, color: "var(--color-text-muted)", lineHeight: 1.6, flexGrow: 1, marginBottom: 20 }}>
+                    {/* Title */}
+                    <h3 style={{ fontSize: 18, margin: "0 0 8px", lineHeight: 1.3, fontWeight: 700, color: "var(--color-text)" }}>
+                      {s.title}
+                    </h3>
+
+                    {/* Concise punchy description */}
+                    <p
+                      style={{
+                        fontSize: 14,
+                        color: "var(--color-text-muted)",
+                        lineHeight: 1.5,
+                        margin: "0 0 16px",
+                        display: "-webkit-box",
+                        WebkitLineClamp: 2,
+                        WebkitBoxOrient: "vertical",
+                        overflow: "hidden",
+                      }}
+                    >
                       {s.text}
                     </p>
 
+                    {/* Capability Pills (Scannable highlights, not bulky bullet points) */}
                     {s.specs && s.specs.length > 0 && (
-                      <div style={{ marginBottom: 24, background: "rgba(0,0,0,0.03)", padding: "14px 16px", borderRadius: 8, border: "1px solid var(--color-border)" }}>
-                        <strong style={{ display: "block", fontSize: 11, textTransform: "uppercase", letterSpacing: 0.8, color: "var(--color-text)", marginBottom: 8, fontWeight: 700 }}>
-                          Technical Highlights:
-                        </strong>
-                        <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13, color: "var(--color-text-muted)", lineHeight: 1.6 }}>
-                          {s.specs.map((sp) => (
-                            <li key={sp}>{sp}</li>
-                          ))}
-                        </ul>
+                      <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 20 }}>
+                        {s.specs.slice(0, 2).map((sp) => (
+                          <span
+                            key={sp}
+                            style={{
+                              fontSize: 11,
+                              fontWeight: 600,
+                              background: "rgba(1, 70, 139, 0.08)",
+                              color: "var(--color-primary)",
+                              padding: "4px 10px",
+                              borderRadius: 100,
+                              whiteSpace: "nowrap",
+                              overflow: "hidden",
+                              textOverflow: "ellipsis",
+                              maxWidth: "100%",
+                            }}
+                          >
+                            ✓ {sp.length > 35 ? sp.substring(0, 35) + "..." : sp}
+                          </span>
+                        ))}
                       </div>
                     )}
 
-                    <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: "auto" }}>
+                    {/* Actions */}
+                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginTop: "auto", paddingTop: 14, borderTop: "1px solid rgba(0,0,0,0.06)" }}>
                       <button
-                        className={added ? "btn-outline" : "btn"}
-                        style={{ padding: "10px 16px", fontSize: 14, flexGrow: 1, borderRadius: 100, transition: "all 0.3s" }}
-                        onClick={() => (added ? remove(s.id) : add(s))}
+                        type="button"
+                        onClick={() => setSelectedService(s)}
+                        style={{
+                          background: "none",
+                          border: "none",
+                          color: "var(--color-primary)",
+                          fontSize: 13,
+                          fontWeight: 700,
+                          cursor: "pointer",
+                          padding: 0,
+                          display: "flex",
+                          alignItems: "center",
+                          gap: 4,
+                        }}
                       >
-                        {added ? "Added âœ“ (Remove)" : "+ Add to Quote"}
+                        Specs & Drawings →
                       </button>
-                      <WhatsAppLink service={s.title} />
+
+                      <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+                        <button
+                          type="button"
+                          className={added ? "btn-outline" : "btn"}
+                          style={{
+                            padding: "6px 14px",
+                            fontSize: 12,
+                            borderRadius: 100,
+                            fontWeight: 700,
+                            whiteSpace: "nowrap",
+                          }}
+                          onClick={() => (added ? remove(s.id) : add(s))}
+                        >
+                          {added ? "Added ✓" : "+ Quote"}
+                        </button>
+                        <WhatsAppLink service={s.title} />
+                      </div>
                     </div>
                   </div>
                 );
@@ -230,6 +316,9 @@ export default function Services() {
           )}
         </div>
       </section>
+
+      {/* Technical Spec & Tolerances Modal */}
+      <ServiceDetailModal service={selectedService} onClose={() => setSelectedService(null)} />
     </>
   );
 }

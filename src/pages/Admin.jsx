@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { downloadCsv, fetchChatGaps, fetchEnquiries, getToken, login, setToken, updateEnquiry } from "../adminApi";
+import DashCMS from "../components/cms/DashCMS";
 
 const STATUSES = ["new", "contacted", "quoted", "won", "lost"];
 const TYPE_LABEL = { quote: "Quote", emergency: "EMERGENCY", contact: "Contact", survey: "Survey", chat: "Chat" };
@@ -140,6 +141,7 @@ function ChatGaps({ onLogout }) {
 }
 
 function Dashboard({ onLogout }) {
+  const [mainSection, setMainSection] = useState("enquiries");
   const [filters, setFilters] = useState({ type: "", status: "", q: "" });
   const [data, setData] = useState({ enquiries: [], counts: {}, total: 0 });
   const [error, setError] = useState("");
@@ -169,20 +171,47 @@ function Dashboard({ onLogout }) {
   return (
     <section className="section">
       <div className="container">
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center", marginBottom: 16 }}>
-          <h2 style={{ margin: 0 }}>Enquiries</h2>
-          <span style={{ color: "var(--color-text-muted)" }}>
-            {data.total} total · <strong style={{ color: STATUS_COLOR.new }}>{data.counts.new || 0} new</strong>
-          </span>
+        {/* Navigation Tabs */}
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center", marginBottom: 28, borderBottom: "2px solid var(--color-border)", paddingBottom: 16 }}>
+          <button
+            type="button"
+            onClick={() => setMainSection("enquiries")}
+            className={mainSection === "enquiries" ? "btn" : "btn-outline"}
+            style={{ padding: "10px 22px", fontSize: 13, borderRadius: 100 }}
+          >
+            📥 Leads & Enquiries
+          </button>
+          <button
+            type="button"
+            onClick={() => setMainSection("cms")}
+            className={mainSection === "cms" ? "btn" : "btn-outline"}
+            style={{ padding: "10px 22px", fontSize: 13, borderRadius: 100 }}
+          >
+            🌐 Facebook-Style CMS (Posts, Projects, Comments)
+          </button>
+
           <span style={{ marginLeft: "auto", display: "flex", gap: 8 }}>
-            <button className="btn-outline" style={{ padding: "8px 16px" }} onClick={() => downloadCsv().catch((e) => (e.status === 401 ? onLogout() : setError(e.message)))}>
-              Export CSV
-            </button>
+            {mainSection === "enquiries" && (
+              <button className="btn-outline" style={{ padding: "8px 16px" }} onClick={() => downloadCsv().catch((e) => (e.status === 401 ? onLogout() : setError(e.message)))}>
+                Export CSV
+              </button>
+            )}
             <button className="btn-outline" style={{ padding: "8px 16px" }} onClick={onLogout}>
               Sign out
             </button>
           </span>
         </div>
+
+        {mainSection === "cms" ? (
+          <DashCMS />
+        ) : (
+          <>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center", marginBottom: 16 }}>
+              <h2 style={{ margin: 0 }}>Enquiries</h2>
+              <span style={{ color: "var(--color-text-muted)" }}>
+                {data.total} total · <strong style={{ color: STATUS_COLOR.new }}>{data.counts.new || 0} new</strong>
+              </span>
+            </div>
 
         <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginBottom: 20 }}>
           <select className="field" style={{ width: "auto" }} name="type" value={filters.type} onChange={set} aria-label="Type">
@@ -210,6 +239,8 @@ function Dashboard({ onLogout }) {
           ))}
         </div>
         <ChatGaps onLogout={onLogout} />
+          </>
+        )}
       </div>
     </section>
   );

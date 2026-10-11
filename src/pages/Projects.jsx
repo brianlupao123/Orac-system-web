@@ -1,9 +1,21 @@
-﻿import { Link } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
 import PageBanner from "../components/PageBanner";
 import { PAGE_IMAGES } from "../components/HeroSlider";
 import { caseStudies } from "../data/content";
+import { getProjects } from "../data/cmsStore";
+import LikeButton from "../components/cms/LikeButton";
+import CommentSection from "../components/cms/CommentSection";
 
 export default function Projects() {
+  const [projectsList, setProjectsList] = useState([]);
+  const [activeCommentId, setActiveCommentId] = useState(null);
+
+  useEffect(() => {
+    const list = getProjects();
+    setProjectsList(list.length > 0 ? list : caseStudies);
+  }, []);
+
   return (
     <>
       <PageBanner
@@ -21,16 +33,16 @@ export default function Projects() {
             <h2 style={{ fontSize: 28, margin: "6px 0 12px" }}>Major Project Contracts &amp; Client Engagements</h2>
             <p style={{ color: "var(--color-text-muted)", fontSize: 15, lineHeight: 1.6 }}>
               Orac Systems has consistently performed complex tasks beyond expectations. Below is a portfolio of
-              major contracts executed across Zimbabweâ€™s mining, power generation, and processing operations.
+              major contracts executed across Zimbabwe's mining, power generation, and processing operations.
             </p>
           </div>
 
-          {/* â”€â”€ FEATURED VIDEO â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+          {/* ── FEATURED VIDEO ──────────────────────────────────── */}
           <div style={{ marginBottom: 48, borderRadius: "var(--radius)", overflow: "hidden", background: "#000", boxShadow: "0 4px 20px rgba(0,0,0,0.1)", aspectRatio: "16/9" }}>
             <iframe 
               width="100%" 
               height="100%" 
-              src="https://www.youtube.com/embed?listType=user_uploads&list=UCGI1teERVbIS0bXV6A74slQ" 
+              src="https://www.youtube.com/embed/listType=user_uploads&list=UCGI1teERVbIS0bXV6A74slQ" 
               title="Wear resistant lining" 
               frameBorder="0" 
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
@@ -40,17 +52,18 @@ export default function Projects() {
           </div>
 
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(340px, 1fr))", gap: 28 }}>
-            {caseStudies.map((c) => (
+            {projectsList.map((c) => (
               <article
                 key={c.id}
                 className="glass"
                 style={{
                   display: "flex",
                   flexDirection: "column",
-                  padding: "32px 28px",
+                  padding: "24px 20px",
                   borderRadius: 16,
                   borderTop: "4px solid var(--color-primary)",
                   transition: "all 0.4s cubic-bezier(0.2, 0.8, 0.2, 1)",
+                  overflow: "hidden",
                 }}
                 onMouseEnter={(e) => {
                   e.currentTarget.style.transform = "translateY(-6px)";
@@ -62,46 +75,89 @@ export default function Projects() {
                 }}
               >
                 {c.image && (
-                  <div style={{ margin: "-32px -28px 24px", height: 220, overflow: "hidden", borderRadius: "16px 16px 0 0" }}>
-                    <img src={c.image} alt={c.title} style={{ width: "100%", height: "100%", objectFit: "cover", transition: "transform 0.5s ease" }} className="card-img" / loading="lazy">
+                  <div style={{ margin: "-24px -20px 18px", height: 200, overflow: "hidden", position: "relative" }}>
+                    <img
+                      src={c.image}
+                      alt={c.title}
+                      loading="lazy"
+                      style={{ width: "100%", height: "100%", objectFit: "cover", transition: "transform 0.5s ease" }}
+                      className="card-img"
+                    />
+                    <div
+                      style={{
+                        position: "absolute",
+                        bottom: 10,
+                        left: 12,
+                        background: "rgba(10, 22, 40, 0.75)",
+                        backdropFilter: "blur(6px)",
+                        color: "white",
+                        fontSize: 10,
+                        fontWeight: 700,
+                        letterSpacing: 0.8,
+                        textTransform: "uppercase",
+                        padding: "3px 10px",
+                        borderRadius: 100,
+                      }}
+                    >
+                      {c.sector || "Mining & Infrastructure"}
+                    </div>
                   </div>
                 )}
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
 
-                  <span className="tag" style={{ fontSize: 11, fontWeight: 700, letterSpacing: 0.5, borderRadius: 100 }}>
-                    {c.sector}
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
+                  <span style={{ fontSize: 12, color: "var(--color-primary)", fontWeight: 800, textTransform: "uppercase", letterSpacing: 0.8 }}>
+                    {c.client}
                   </span>
-                  <span style={{ fontSize: 12, color: "var(--color-text-muted)", fontWeight: 600 }}>ðŸ“ {c.location}</span>
+                  {c.location && (
+                    <span style={{ fontSize: 11, color: "var(--color-text-muted)", fontWeight: 600 }}>📍 {c.location}</span>
+                  )}
                 </div>
 
-                <h3 style={{ fontSize: 22, margin: "0 0 6px", fontWeight: 700 }}>{c.client}</h3>
-                <h4 style={{ fontSize: 16, color: "var(--color-primary)", margin: "0 0 16px", fontWeight: 700 }}>
+                <h3 style={{ fontSize: 18, margin: "0 0 10px", fontWeight: 700, lineHeight: 1.3 }}>
                   {c.title}
-                </h4>
+                </h3>
 
-                <p style={{ fontSize: 15, color: "var(--color-text-muted)", lineHeight: 1.6, marginBottom: 24 }}>
+                <p style={{ fontSize: 14, color: "var(--color-text-muted)", lineHeight: 1.5, marginBottom: 16 }}>
                   {c.summary}
                 </p>
 
-                {c.scope && c.scope.length > 0 && (
-                  <div style={{ background: "rgba(0,0,0,0.03)", padding: "16px", borderRadius: 8, border: "1px solid var(--color-border)", marginBottom: 20 }}>
-                    <strong style={{ display: "block", fontSize: 11, textTransform: "uppercase", letterSpacing: 0.8, color: "var(--color-text)", marginBottom: 8, fontWeight: 700 }}>
-                      Key Scope of Delivery:
+                {c.result && (
+                  <div style={{ marginBottom: 16, background: "rgba(1, 70, 139, 0.05)", padding: "10px 14px", borderRadius: 8, borderLeft: "3px solid var(--color-primary)" }}>
+                    <strong style={{ display: "block", fontSize: 11, textTransform: "uppercase", color: "var(--color-primary)", fontWeight: 800 }}>
+                      Verified Outcome:
                     </strong>
-                    <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13, color: "var(--color-text-muted)", lineHeight: 1.6 }}>
-                      {c.scope.map((item, idx) => (
-                        <li key={idx}>{item}</li>
-                      ))}
-                    </ul>
+                    <p style={{ margin: "2px 0 0", fontSize: 13, color: "var(--color-text)", fontWeight: 500 }}>{c.result}</p>
                   </div>
                 )}
 
-                <div style={{ marginTop: "auto", borderTop: "1px solid var(--color-border)", paddingTop: 16 }}>
-                  <strong style={{ display: "block", fontSize: 12, textTransform: "uppercase", color: "var(--color-primary)", fontWeight: 700, letterSpacing: 0.5 }}>
-                    Outcome &amp; Impact:
-                  </strong>
-                  <p style={{ margin: "6px 0 0", fontSize: 14, color: "var(--color-text)", lineHeight: 1.5, fontWeight: 500 }}>{c.result}</p>
+                {/* Social engagement toolbar */}
+                <div style={{ marginTop: "auto", borderTop: "1px solid rgba(0,0,0,0.06)", paddingTop: 14, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <LikeButton targetId={c.id} initialCount={c.likes || 12} type="project" />
+
+                  <button
+                    type="button"
+                    onClick={() => setActiveCommentId(activeCommentId === c.id ? null : c.id)}
+                    style={{
+                      background: "none",
+                      border: "none",
+                      color: "var(--color-primary)",
+                      fontSize: 13,
+                      fontWeight: 700,
+                      cursor: "pointer",
+                      padding: 0,
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 5,
+                    }}
+                  >
+                    💬 {activeCommentId === c.id ? "Hide Inquiries" : "Discuss / Inquire"}
+                  </button>
                 </div>
+
+                {/* Expandable comments for this project */}
+                {activeCommentId === c.id && (
+                  <CommentSection targetId={c.id} title={`Technical Discussion — ${c.client}`} />
+                )}
               </article>
             ))}
           </div>
