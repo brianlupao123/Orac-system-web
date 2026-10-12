@@ -41,6 +41,7 @@ export default function Services() {
   return (
     <>
       <PageBanner
+        pageId="services"
         title="Our Products & Services"
         subtitle="Turnkey Engineering, Modern Construction & Heavy Logistics Solutions"
         image={PAGE_IMAGES.services}

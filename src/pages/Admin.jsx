@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { downloadCsv, fetchChatGaps, fetchEnquiries, getToken, login, setToken, updateEnquiry } from "../adminApi";
 import DashCMS from "../components/cms/DashCMS";
+import { Inbox, Globe, Download, LogOut } from "lucide-react";
 
 const STATUSES = ["new", "contacted", "quoted", "won", "lost"];
 const TYPE_LABEL = { quote: "Quote", emergency: "EMERGENCY", contact: "Contact", survey: "Survey", chat: "Chat" };
@@ -177,27 +178,27 @@ function Dashboard({ onLogout }) {
             type="button"
             onClick={() => setMainSection("enquiries")}
             className={mainSection === "enquiries" ? "btn" : "btn-outline"}
-            style={{ padding: "10px 22px", fontSize: 13, borderRadius: 100 }}
+            style={{ padding: "10px 22px", fontSize: 13, borderRadius: 100, display: "inline-flex", alignItems: "center", gap: 8 }}
           >
-            📥 Leads & Enquiries
+            <Inbox size={16} /> Leads &amp; Enquiries
           </button>
           <button
             type="button"
             onClick={() => setMainSection("cms")}
             className={mainSection === "cms" ? "btn" : "btn-outline"}
-            style={{ padding: "10px 22px", fontSize: 13, borderRadius: 100 }}
+            style={{ padding: "10px 22px", fontSize: 13, borderRadius: 100, display: "inline-flex", alignItems: "center", gap: 8 }}
           >
-            🌐 Facebook-Style CMS (Posts, Projects, Comments)
+            <Globe size={16} /> Content Management (CMS)
           </button>
 
           <span style={{ marginLeft: "auto", display: "flex", gap: 8 }}>
             {mainSection === "enquiries" && (
-              <button className="btn-outline" style={{ padding: "8px 16px" }} onClick={() => downloadCsv().catch((e) => (e.status === 401 ? onLogout() : setError(e.message)))}>
-                Export CSV
+              <button className="btn-outline" style={{ padding: "8px 16px", borderRadius: 100, display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12 }} onClick={() => downloadCsv().catch((e) => (e.status === 401 ? onLogout() : setError(e.message)))}>
+                <Download size={14} /> Export CSV
               </button>
             )}
-            <button className="btn-outline" style={{ padding: "8px 16px" }} onClick={onLogout}>
-              Sign out
+            <button className="btn-outline" style={{ padding: "8px 16px", borderRadius: 100, display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12 }} onClick={onLogout}>
+              <LogOut size={14} /> Sign out
             </button>
           </span>
         </div>

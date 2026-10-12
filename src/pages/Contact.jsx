@@ -28,6 +28,7 @@ export default function Contact() {
   return (
     <>
       <PageBanner 
+        pageId="contact"
         title="Contact Us" 
         subtitle="Head Office, Regional Branches & Site Support Contacts"
         image={PAGE_IMAGES.contact}

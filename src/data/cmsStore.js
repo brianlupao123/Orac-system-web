@@ -216,3 +216,140 @@ export function toggleLike(targetId, type = "post") {
 
   return { isLiked: !isLiked, count: 0 };
 }
+
+// ─── COMMON MEDIA PRESETS FOR 1-CLICK ATTACHMENT ─────────────────
+export const COMMON_ORAC_IMAGES = [
+  { label: "Mining Site / OSP004", url: "https://oracsystems.co.zw/wp-content/uploads/2026/06/OSP004.jpg" },
+  { label: "Conveyor System", url: "https://oracsystems.co.zw/wp-content/uploads/2025/03/Conveyor-Systems-Design-Manufacture-Installations-And-Maintenance-Services.jpg" },
+  { label: "Plant Maintenance", url: "https://oracsystems.co.zw/wp-content/uploads/2025/03/Plant-Maintenance-Service.jpg" },
+  { label: "Shaft Alignment", url: "https://oracsystems.co.zw/wp-content/uploads/2025/03/Shaft-Laser-Alignment-Services-1.jpg" },
+  { label: "Bluffhill Pavers", url: "https://oracsystems.co.zw/wp-content/uploads/2025/03/pavers.jpg" },
+  { label: "Idler Rollers", url: "https://oracsystems.co.zw/wp-content/uploads/2025/03/Manufacturing-Of-Idler-Rollers-And-Frames.jpg" },
+  { label: "Heavy Logistics Fleet", url: "https://oracsystems.co.zw/wp-content/uploads/2026/06/903b1b8f-8144-41c5-83b3-717f21c1c99a-min.jpg" },
+  { label: "Harare Workshop", url: "https://oracsystems.co.zw/wp-content/uploads/2026/06/10a928f3-d347-44a5-af68-ec53bfee620b-min.jpg" },
+  { label: "Crushing Renewal / OSP008", url: "https://oracsystems.co.zw/wp-content/uploads/2026/06/OSP008.jpg" },
+];
+
+// ─── PAGES CONTENT CRUD ──────────────────────────────────────────
+export const PAGES_KEY = "orac_cms_pages";
+
+export const DEFAULT_PAGES = [
+  {
+    id: "home",
+    name: "Home",
+    path: "/",
+    title: "Orac Systems",
+    subtitle: "Turnkey Mining & Heavy Industrial Engineering in Zimbabwe",
+    heroBadge: "Zimbabwe's Mining Partner · Fabrication to Handover",
+    leadText: "Turnkey SMPP fabrication, 1200mm lathe machining, certified TRU-TRAC conveyor reliability, and heavy precast construction.",
+    bannerImage: "https://oracsystems.co.zw/wp-content/uploads/2026/06/OSP004.jpg",
+  },
+  {
+    id: "about",
+    name: "About Us",
+    path: "/about",
+    title: "About Orac Systems",
+    subtitle: "Two Decades of Engineering Precision & Modern Construction Leadership in Zimbabwe",
+    heroBadge: "Corporate Heritage Since 2003",
+    leadText: "Operating from Bluffhill Industrial Park in Harare, we eliminate import delays with aggressive in-country engineering and fabrication.",
+    bannerImage: "https://oracsystems.co.zw/wp-content/uploads/2026/06/3ee8c7eb-ca32-43ca-9de6-aa235830e1a7-min.jpg",
+  },
+  {
+    id: "services",
+    name: "Our Products & Services",
+    path: "/services",
+    title: "Our Products & Services",
+    subtitle: "Turnkey Engineering, Modern Construction & Heavy Logistics Solutions",
+    heroBadge: "Integrated Capabilities",
+    leadText: "Full range of SMPP project fabrication, machining, TRU-TRAC distribution, automated ready-mix, 3D pavers, and heavy haulage.",
+    bannerImage: "https://oracsystems.co.zw/wp-content/uploads/2025/03/Conveyor-Systems-Design-Manufacture-Installations-And-Maintenance-Services.jpg",
+  },
+  {
+    id: "projects",
+    name: "Projects",
+    path: "/projects",
+    title: "Engineering & Infrastructure Projects",
+    subtitle: "Proven Delivery for Zimbabwe's Tier-One Mining & Heavy Industry Leaders",
+    heroBadge: "Verified Track Record",
+    leadText: "Consistently delivering complex SMPP, pipeline, and structural projects for Zimplats, Metallon Gold, Mimosa, and Freda Rebecca.",
+    bannerImage: "https://oracsystems.co.zw/wp-content/uploads/2026/06/OSP008.jpg",
+  },
+  {
+    id: "news",
+    name: "News & Updates",
+    path: "/news",
+    title: "News & Updates",
+    subtitle: "Latest operational developments, project milestones, and capability expansions",
+    heroBadge: "Operational Briefings",
+    leadText: "Stay informed on new plant acquisitions, project handovers, and technical service updates across Zimbabwe.",
+    bannerImage: "https://oracsystems.co.zw/wp-content/uploads/2025/03/Manufacturing-Of-Idler-Rollers-And-Frames.jpg",
+  },
+  {
+    id: "contact",
+    name: "Contact Us",
+    path: "/contact",
+    title: "Contact Us",
+    subtitle: "Head Office, Regional Branches & Site Support Contacts",
+    heroBadge: "National Operations Footprint",
+    leadText: "Direct contact with our engineering and project teams in Harare, Bulawayo, Zvishavane, Selous, and Ngezi.",
+    bannerImage: "https://oracsystems.co.zw/wp-content/uploads/2025/03/pavers.jpg",
+  },
+  {
+    id: "survey",
+    name: "Site Survey & Audits",
+    path: "/survey",
+    title: "Book a Site Survey",
+    subtitle: "On-site mechanical audits, Fixturlaser shaft alignment, and conveyor inspections",
+    heroBadge: "Field Technical Team",
+    leadText: "Our certified engineers mobilize to your mine or industrial facility with calibrated diagnostic instrumentation.",
+    bannerImage: "https://oracsystems.co.zw/wp-content/uploads/2025/03/Shaft-Laser-Alignment-Services-1.jpg",
+  },
+  {
+    id: "quote",
+    name: "Request a Quote",
+    path: "/quote",
+    title: "Request a Formal Quotation",
+    subtitle: "Fast engineering estimates, bill of quantities review, and fabrication quotes",
+    heroBadge: "Commercial Directorate",
+    leadText: "Submit your specifications or bill of quantities for rapid turnaround from our estimating team.",
+    bannerImage: "https://oracsystems.co.zw/wp-content/uploads/2026/06/OSP004.jpg",
+  },
+];
+
+export function getPages() {
+  if (typeof window === "undefined") return DEFAULT_PAGES;
+  try {
+    const raw = localStorage.getItem(PAGES_KEY);
+    if (!raw) {
+      localStorage.setItem(PAGES_KEY, JSON.stringify(DEFAULT_PAGES));
+      return DEFAULT_PAGES;
+    }
+    return JSON.parse(raw);
+  } catch {
+    return DEFAULT_PAGES;
+  }
+}
+
+export function getPage(id) {
+  const pages = getPages();
+  return pages.find((p) => p.id === id) || DEFAULT_PAGES.find((p) => p.id === id) || null;
+}
+
+export function savePage(pageData) {
+  const pages = getPages();
+  const idx = pages.findIndex((p) => p.id === pageData.id);
+  if (idx !== -1) {
+    pages[idx] = { ...pages[idx], ...pageData, updatedAt: new Date().toISOString() };
+  } else {
+    pages.push({ ...pageData, updatedAt: new Date().toISOString() });
+  }
+  localStorage.setItem(PAGES_KEY, JSON.stringify(pages));
+  return pages;
+}
+
+export function resetPage(id) {
+  const defaultP = DEFAULT_PAGES.find((p) => p.id === id);
+  if (!defaultP) return getPages();
+  return savePage(defaultP);
+}
+

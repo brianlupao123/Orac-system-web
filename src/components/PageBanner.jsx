@@ -5,11 +5,15 @@
  */
 
 import Breadcrumbs from "./Breadcrumbs";
+import { getPage } from "../data/cmsStore";
 
 const BANNER_IMAGE = "https://oracsystems.co.zw/wp-content/uploads/2026/06/OSP004.jpg";
 
-export default function PageBanner({ title, subtitle, image }) {
-  const bg = image || BANNER_IMAGE;
+export default function PageBanner({ title, subtitle, image, pageId }) {
+  const cmsPage = pageId ? getPage(pageId) : null;
+  const displayTitle = title || cmsPage?.title;
+  const displaySubtitle = subtitle || cmsPage?.subtitle;
+  const bg = image || cmsPage?.bannerImage || BANNER_IMAGE;
   return (
     <>
     <div
@@ -41,9 +45,9 @@ export default function PageBanner({ title, subtitle, image }) {
             textShadow: "0 2px 8px rgba(0,0,0,0.3)",
           }}
         >
-          {title}
+          {displayTitle}
         </h1>
-        {subtitle && (
+        {displaySubtitle && (
           <p
             style={{
               color: "rgba(255,255,255,0.85)",
@@ -53,12 +57,12 @@ export default function PageBanner({ title, subtitle, image }) {
               textShadow: "0 1px 4px rgba(0,0,0,0.2)",
             }}
           >
-            {subtitle}
+            {displaySubtitle}
           </p>
         )}
       </div>
     </div>
-    <Breadcrumbs current={title} />
+    <Breadcrumbs current={displayTitle} />
     </>
   );
 }

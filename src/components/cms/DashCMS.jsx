@@ -8,13 +8,31 @@ import {
   deleteProject,
   getComments,
   deleteComment,
+  getPages,
+  savePage,
+  resetPage,
+  COMMON_ORAC_IMAGES,
 } from "../../data/cmsStore";
+import {
+  FileText,
+  Briefcase,
+  MessageSquare,
+  Layout,
+  Plus,
+  Trash2,
+  Edit3,
+  Check,
+  Globe,
+  RefreshCw,
+  ExternalLink,
+} from "lucide-react";
 
 export default function DashCMS() {
-  const [tab, setTab] = useState("posts"); // 'posts' | 'projects' | 'comments'
+  const [tab, setTab] = useState("posts"); // 'posts' | 'projects' | 'pages' | 'comments'
   const [posts, setPosts] = useState([]);
   const [projects, setProjects] = useState([]);
   const [comments, setComments] = useState([]);
+  const [pages, setPages] = useState([]);
 
   // Post form state
   const [editingPost, setEditingPost] = useState(null);
@@ -32,17 +50,32 @@ export default function DashCMS() {
   const [projSummary, setProjSummary] = useState("");
   const [projResult, setProjResult] = useState("");
 
+  // Page manager state
+  const [selectedPageId, setSelectedPageId] = useState("home");
+  const [pageForm, setPageForm] = useState(null);
+  const [pageSavedMessage, setPageSavedMessage] = useState("");
+
   const refreshAll = () => {
     setPosts(getPosts());
     setProjects(getProjects());
     setComments(getComments());
+    const allPages = getPages();
+    setPages(allPages);
+    const curr = allPages.find((p) => p.id === selectedPageId) || allPages[0];
+    if (curr) setPageForm({ ...curr });
   };
 
   useEffect(() => {
     refreshAll();
   }, []);
 
-  // Post handlers
+  useEffect(() => {
+    const curr = pages.find((p) => p.id === selectedPageId);
+    if (curr) setPageForm({ ...curr });
+    setPageSavedMessage("");
+  }, [selectedPageId]);
+
+  // ── Post Handlers ──────────────────────────────────────────────
   const handleSavePost = (e) => {
     e.preventDefault();
     if (!postTitle.trim() || !postExcerpt.trim()) return;
@@ -51,7 +84,7 @@ export default function DashCMS() {
       id: editingPost ? editingPost.id : undefined,
       title: postTitle,
       category: postCategory,
-      image: postImage || "https://oracsystems.co.zw/wp-content/uploads/2026/06/OSP004.jpg",
+      image: postImage || COMMON_ORAC_IMAGES[0].url,
       excerpt: postExcerpt,
     });
 
@@ -72,13 +105,13 @@ export default function DashCMS() {
   };
 
   const handleDeletePost = (id) => {
-    if (confirm("Delete this post? It will be removed from the public website.")) {
+    if (confirm("Delete this post? It will be removed from the public website feed.")) {
       deletePost(id);
       refreshAll();
     }
   };
 
-  // Project handlers
+  // ── Project Handlers ───────────────────────────────────────────
   const handleSaveProject = (e) => {
     e.preventDefault();
     if (!projClient.trim() || !projTitle.trim()) return;
@@ -88,7 +121,7 @@ export default function DashCMS() {
       client: projClient,
       title: projTitle,
       sector: projSector,
-      image: projImage || "https://oracsystems.co.zw/wp-content/uploads/2026/06/convyor2-min.jpg",
+      image: projImage || COMMON_ORAC_IMAGES[1].url,
       summary: projSummary,
       result: projResult,
     });
@@ -120,53 +153,179 @@ export default function DashCMS() {
     }
   };
 
+  // ── Page Manager Handlers ──────────────────────────────────────
+  const handleSavePage = (e) => {
+    e.preventDefault();
+    if (!pageForm) return;
+    savePage(pageForm);
+    setPageSavedMessage("✓ Page details updated and published to live website!");
+    refreshAll();
+    setTimeout(() => setPageSavedMessage(""), 4000);
+  };
+
+  const handleResetPage = () => {
+    if (confirm(`Reset page "${pageForm?.name}" to factory default settings?`)) {
+      resetPage(selectedPageId);
+      refreshAll();
+      setPageSavedMessage("Page reset to defaults.");
+      setTimeout(() => setPageSavedMessage(""), 3000);
+    }
+  };
+
+  // ── Comment Handlers ───────────────────────────────────────────
   const handleDeleteComment = (id) => {
-    if (confirm("Remove this comment?")) {
+    if (confirm("Remove this comment permanently?")) {
       deleteComment(id);
       refreshAll();
     }
   };
 
+  // ── WordPress Export ───────────────────────────────────────────
+  const handleExportWordpressJson = () => {
+    const payload = {
+      site: "Orac Systems",
+      exportedAt: new Date().toISOString(),
+      posts: posts,
+      projects: projects,
+      pages: pages,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `orac-systems-cms-export-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
-    <div style={{ marginTop: 20 }}>
-      {/* CMS Sub-nav */}
-      <div style={{ display: "flex", gap: 10, borderBottom: "2px solid var(--color-border)", paddingBottom: 14, marginBottom: 28 }}>
+    <div style={{ marginTop: 10 }}>
+      {/* WordPress & CMS Status Banner */}
+      <div
+        className="glass"
+        style={{
+          padding: "16px 20px",
+          borderRadius: 14,
+          marginBottom: 24,
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          flexWrap: "wrap",
+          gap: 12,
+          borderLeft: "4px solid var(--color-primary)",
+        }}
+      >
+        <div>
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <Globe size={18} color="var(--color-primary)" />
+            <strong style={{ fontSize: 14 }}>Orac Systems Enterprise CMS Engine</strong>
+            <span
+              style={{
+                fontSize: 11,
+                background: "rgba(58, 134, 192, 0.15)",
+                color: "var(--color-primary)",
+                padding: "2px 8px",
+                borderRadius: 100,
+                fontWeight: 700,
+              }}
+            >
+              Live Sync Active
+            </span>
+          </div>
+          <p style={{ margin: "4px 0 0", fontSize: 12.5, color: "var(--color-text-muted)" }}>
+            Manage public posts, project case studies, page hero copy, and moderate visitor feedback.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={handleExportWordpressJson}
+          className="btn-outline"
+          style={{ padding: "8px 16px", fontSize: 12, borderRadius: 100, display: "inline-flex", alignItems: "center", gap: 6 }}
+        >
+          <ExternalLink size={13} /> Export WordPress JSON
+        </button>
+      </div>
+
+      {/* Main CMS Tab Navigation */}
+      <div
+        style={{
+          display: "flex",
+          gap: 8,
+          borderBottom: "2px solid var(--color-border)",
+          paddingBottom: 14,
+          marginBottom: 28,
+          flexWrap: "wrap",
+        }}
+      >
         <button
           type="button"
           onClick={() => setTab("posts")}
           className={tab === "posts" ? "btn" : "btn-outline"}
-          style={{ padding: "8px 20px", fontSize: 13, borderRadius: 100 }}
+          style={{ padding: "9px 20px", fontSize: 13, borderRadius: 100, display: "inline-flex", alignItems: "center", gap: 7 }}
         >
-          📰 Manage Posts ({posts.length})
+          <FileText size={15} /> News &amp; Updates ({posts.length})
         </button>
         <button
           type="button"
           onClick={() => setTab("projects")}
           className={tab === "projects" ? "btn" : "btn-outline"}
-          style={{ padding: "8px 20px", fontSize: 13, borderRadius: 100 }}
+          style={{ padding: "9px 20px", fontSize: 13, borderRadius: 100, display: "inline-flex", alignItems: "center", gap: 7 }}
         >
-          🏗️ Manage Projects ({projects.length})
+          <Briefcase size={15} /> Projects &amp; Case Studies ({projects.length})
+        </button>
+        <button
+          type="button"
+          onClick={() => setTab("pages")}
+          className={tab === "pages" ? "btn" : "btn-outline"}
+          style={{ padding: "9px 20px", fontSize: 13, borderRadius: 100, display: "inline-flex", alignItems: "center", gap: 7 }}
+        >
+          <Layout size={15} /> Page Banners &amp; Copy ({pages.length})
         </button>
         <button
           type="button"
           onClick={() => setTab("comments")}
           className={tab === "comments" ? "btn" : "btn-outline"}
-          style={{ padding: "8px 20px", fontSize: 13, borderRadius: 100 }}
+          style={{ padding: "9px 20px", fontSize: 13, borderRadius: 100, display: "inline-flex", alignItems: "center", gap: 7 }}
         >
-          💬 Moderate Comments ({comments.length})
+          <MessageSquare size={15} /> Moderate Comments ({comments.length})
         </button>
       </div>
 
-      {/* ─── TAB 1: POSTS ────────────────────────────────────── */}
+      {/* ─── TAB 1: POSTS (NEWS & UPDATES) ────────────────────── */}
       {tab === "posts" && (
         <div style={{ display: "grid", gap: 28 }}>
-          {/* Post Form */}
+          {/* Facebook-style composer */}
           <div className="glass" style={{ padding: 24, borderRadius: 16 }}>
-            <h3 style={{ margin: "0 0 16px", fontSize: 18, fontWeight: 700 }}>
-              {editingPost ? "✏️ Edit News Post" : "➕ Create Facebook-Style News Post"}
-            </h3>
+            <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 16 }}>
+              <div
+                style={{
+                  width: 36,
+                  height: 36,
+                  borderRadius: "50%",
+                  background: "var(--color-primary)",
+                  color: "white",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  fontWeight: 800,
+                  fontSize: 14,
+                }}
+              >
+                OS
+              </div>
+              <div>
+                <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>
+                  {editingPost ? "Edit News Article" : "Create Facebook-Style Post"}
+                </h3>
+                <span style={{ fontSize: 12, color: "var(--color-text-muted)" }}>
+                  Broadcast equipment updates, project completions, or company announcements
+                </span>
+              </div>
+            </div>
+
             <form onSubmit={handleSavePost} style={{ display: "grid", gap: 14 }}>
-              <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr", gap: 14 }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 14 }}>
                 <input
                   type="text"
                   className="field"
@@ -183,36 +342,66 @@ export default function DashCMS() {
                   <option value="Operational Update">Operational Update</option>
                   <option value="Project Milestone">Project Milestone</option>
                   <option value="Equipment Arrival">Equipment Arrival</option>
-                  <option value="SHEQ & Safety">SHEQ & Safety</option>
+                  <option value="SHEQ & Safety">SHEQ &amp; Safety</option>
+                  <option value="Mining Reliability">Mining Reliability</option>
                 </select>
               </div>
 
-              <input
-                type="url"
-                className="field"
-                placeholder="Image URL (e.g. https://oracsystems.co.zw/wp-content/uploads/2026/06/OSP004.jpg)"
-                value={postImage}
-                onChange={(e) => setPostImage(e.target.value)}
-              />
+              <div>
+                <label style={{ fontSize: 12, fontWeight: 700, color: "var(--color-text-muted)", marginBottom: 6, display: "block" }}>
+                  Attach Photo (Select 1-click thumbnail or enter custom URL):
+                </label>
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 10 }}>
+                  {COMMON_ORAC_IMAGES.map((img) => (
+                    <button
+                      key={img.label}
+                      type="button"
+                      onClick={() => setPostImage(img.url)}
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: 6,
+                        padding: "4px 10px",
+                        borderRadius: 100,
+                        border: postImage === img.url ? "2px solid var(--color-primary)" : "1px solid var(--color-border)",
+                        background: postImage === img.url ? "rgba(1, 70, 139, 0.1)" : "var(--color-bg)",
+                        cursor: "pointer",
+                        fontSize: 11,
+                        fontWeight: 600,
+                      }}
+                    >
+                      <img src={img.url} alt="" style={{ width: 16, height: 16, borderRadius: "50%", objectFit: "cover" }} />
+                      {img.label}
+                    </button>
+                  ))}
+                </div>
+                <input
+                  type="url"
+                  className="field"
+                  placeholder="Or enter custom Image URL..."
+                  value={postImage}
+                  onChange={(e) => setPostImage(e.target.value)}
+                />
+              </div>
 
               <textarea
                 className="field"
                 rows={3}
-                placeholder="Post Excerpt / Briefing..."
+                placeholder="Post Excerpt / Briefing details..."
                 value={postExcerpt}
                 onChange={(e) => setPostExcerpt(e.target.value)}
                 required
               />
 
-              <div style={{ display: "flex", gap: 10 }}>
-                <button type="submit" className="btn" style={{ padding: "10px 24px", fontSize: 13 }}>
-                  {editingPost ? "Save Changes" : "Publish to Website Feed"}
+              <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+                <button type="submit" className="btn" style={{ padding: "10px 24px", fontSize: 13, borderRadius: 100 }}>
+                  {editingPost ? "Save Changes" : "Publish to News Feed"}
                 </button>
                 {editingPost && (
                   <button
                     type="button"
                     className="btn-outline"
-                    style={{ padding: "10px 20px", fontSize: 13 }}
+                    style={{ padding: "10px 20px", fontSize: 13, borderRadius: 100 }}
                     onClick={() => {
                       setEditingPost(null);
                       setPostTitle("");
@@ -229,11 +418,12 @@ export default function DashCMS() {
 
           {/* Posts Table */}
           <div className="glass" style={{ padding: 24, borderRadius: 16, overflowX: "auto" }}>
-            <h3 style={{ margin: "0 0 16px", fontSize: 18, fontWeight: 700 }}>Published Articles</h3>
+            <h3 style={{ margin: "0 0 16px", fontSize: 18, fontWeight: 700 }}>Published Articles ({posts.length})</h3>
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
               <thead>
                 <tr style={{ borderBottom: "2px solid var(--color-border)", textAlign: "left" }}>
-                  <th style={{ padding: "10px 8px" }}>Title</th>
+                  <th style={{ padding: "10px 8px" }}>Photo</th>
+                  <th style={{ padding: "10px 8px" }}>Headline</th>
                   <th style={{ padding: "10px 8px" }}>Category</th>
                   <th style={{ padding: "10px 8px" }}>Date</th>
                   <th style={{ padding: "10px 8px" }}>Likes</th>
@@ -243,24 +433,28 @@ export default function DashCMS() {
               <tbody>
                 {posts.map((p) => (
                   <tr key={p.id} style={{ borderBottom: "1px solid rgba(0,0,0,0.06)" }}>
-                    <td style={{ padding: "12px 8px", fontWeight: 600 }}>{p.title}</td>
+                    <td style={{ padding: "10px 8px" }}>
+                      <img src={p.image} alt="" style={{ width: 44, height: 32, borderRadius: 6, objectFit: "cover" }} />
+                    </td>
+                    <td style={{ padding: "12px 8px", fontWeight: 600, maxWidth: 300 }}>{p.title}</td>
                     <td style={{ padding: "12px 8px" }}>
                       <span className="tag" style={{ fontSize: 10 }}>{p.category}</span>
                     </td>
                     <td style={{ padding: "12px 8px", color: "var(--color-text-muted)" }}>{p.date}</td>
-                    <td style={{ padding: "12px 8px", color: "#e11d48", fontWeight: 700 }}>❤️ {p.likes || 0}</td>
+                    <td style={{ padding: "12px 8px", fontWeight: 700, color: "var(--color-primary)" }}>❤️ {p.likes || 0}</td>
                     <td style={{ padding: "12px 8px", textAlign: "right", whiteSpace: "nowrap" }}>
                       <button
                         type="button"
                         onClick={() => startEditPost(p)}
-                        style={{ marginRight: 8, padding: "4px 10px", borderRadius: 4, background: "none", border: "1px solid var(--color-primary)", color: "var(--color-primary)", cursor: "pointer", fontSize: 12 }}
+                        className="btn-outline"
+                        style={{ padding: "4px 10px", fontSize: 11, borderRadius: 6, marginRight: 6 }}
                       >
                         Edit
                       </button>
                       <button
                         type="button"
                         onClick={() => handleDeletePost(p.id)}
-                        style={{ padding: "4px 10px", borderRadius: 4, background: "none", border: "1px solid #e11d48", color: "#e11d48", cursor: "pointer", fontSize: 12 }}
+                        style={{ padding: "4px 10px", fontSize: 11, borderRadius: 6, background: "rgba(239, 68, 68, 0.1)", color: "#b00020", border: "1px solid rgba(239, 68, 68, 0.3)", cursor: "pointer" }}
                       >
                         Delete
                       </button>
@@ -273,20 +467,20 @@ export default function DashCMS() {
         </div>
       )}
 
-      {/* ─── TAB 2: PROJECTS ─────────────────────────────────── */}
+      {/* ─── TAB 2: PROJECTS (CASE STUDIES) ──────────────────── */}
       {tab === "projects" && (
         <div style={{ display: "grid", gap: 28 }}>
           {/* Project Form */}
           <div className="glass" style={{ padding: 24, borderRadius: 16 }}>
             <h3 style={{ margin: "0 0 16px", fontSize: 18, fontWeight: 700 }}>
-              {editingProject ? "✏️ Edit Project" : "➕ Add Completed Engineering Project"}
+              {editingProject ? "✏️ Edit Project Case Study" : "➕ Add Completed Project / Case Study"}
             </h3>
             <form onSubmit={handleSaveProject} style={{ display: "grid", gap: 14 }}>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 2fr 1fr", gap: 14 }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 14 }}>
                 <input
                   type="text"
                   className="field"
-                  placeholder="Client (e.g. Zimplats)"
+                  placeholder="Client Name (e.g. Zimplats, Mimosa Mining, Metallon)"
                   value={projClient}
                   onChange={(e) => setProjClient(e.target.value)}
                   required
@@ -294,35 +488,61 @@ export default function DashCMS() {
                 <input
                   type="text"
                   className="field"
-                  placeholder="Project Title (e.g. Overland Conveyor Structure)"
+                  placeholder="Project Title (e.g. Tailings Slurry Pipeline Installation)"
                   value={projTitle}
                   onChange={(e) => setProjTitle(e.target.value)}
                   required
                 />
-                <select
+                <input
+                  type="text"
                   className="field"
+                  placeholder="Sector (e.g. Platinum Extraction / Heavy Gold Mining)"
                   value={projSector}
                   onChange={(e) => setProjSector(e.target.value)}
-                >
-                  <option value="Platinum & Mining">Platinum & Mining</option>
-                  <option value="Power Generation">Power Generation</option>
-                  <option value="Civil Infrastructure">Civil Infrastructure</option>
-                  <option value="Gold Processing">Gold Processing</option>
-                </select>
+                />
               </div>
 
-              <input
-                type="url"
-                className="field"
-                placeholder="Image URL"
-                value={projImage}
-                onChange={(e) => setProjImage(e.target.value)}
-              />
+              <div>
+                <label style={{ fontSize: 12, fontWeight: 700, color: "var(--color-text-muted)", marginBottom: 6, display: "block" }}>
+                  Project Photo (1-click attachment):
+                </label>
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 10 }}>
+                  {COMMON_ORAC_IMAGES.map((img) => (
+                    <button
+                      key={img.label}
+                      type="button"
+                      onClick={() => setProjImage(img.url)}
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: 6,
+                        padding: "4px 10px",
+                        borderRadius: 100,
+                        border: projImage === img.url ? "2px solid var(--color-primary)" : "1px solid var(--color-border)",
+                        background: projImage === img.url ? "rgba(1, 70, 139, 0.1)" : "var(--color-bg)",
+                        cursor: "pointer",
+                        fontSize: 11,
+                        fontWeight: 600,
+                      }}
+                    >
+                      <img src={img.url} alt="" style={{ width: 16, height: 16, borderRadius: "50%", objectFit: "cover" }} />
+                      {img.label}
+                    </button>
+                  ))}
+                </div>
+                <input
+                  type="url"
+                  className="field"
+                  placeholder="Image URL..."
+                  value={projImage}
+                  onChange={(e) => setProjImage(e.target.value)}
+                />
+              </div>
 
               <textarea
                 className="field"
-                rows={2}
-                placeholder="Project Summary..."
+                rows={3}
+                placeholder="Scope Summary (What was fabricated, replaced, or installed)..."
                 value={projSummary}
                 onChange={(e) => setProjSummary(e.target.value)}
                 required
@@ -331,20 +551,20 @@ export default function DashCMS() {
               <input
                 type="text"
                 className="field"
-                placeholder="Verified Outcome & Impact (e.g. Commissioned on time with zero incidents)"
+                placeholder="Verified Outcome (e.g. Commissioned on time with zero downtime during shutdown)"
                 value={projResult}
                 onChange={(e) => setProjResult(e.target.value)}
               />
 
               <div style={{ display: "flex", gap: 10 }}>
-                <button type="submit" className="btn" style={{ padding: "10px 24px", fontSize: 13 }}>
-                  {editingProject ? "Save Project" : "Add to Live Portfolio"}
+                <button type="submit" className="btn" style={{ padding: "10px 24px", fontSize: 13, borderRadius: 100 }}>
+                  {editingProject ? "Update Project" : "Publish Project to Portfolio"}
                 </button>
                 {editingProject && (
                   <button
                     type="button"
                     className="btn-outline"
-                    style={{ padding: "10px 20px", fontSize: 13 }}
+                    style={{ padding: "10px 20px", fontSize: 13, borderRadius: 100 }}
                     onClick={() => {
                       setEditingProject(null);
                       setProjClient("");
@@ -354,7 +574,7 @@ export default function DashCMS() {
                       setProjResult("");
                     }}
                   >
-                    Cancel
+                    Cancel Edit
                   </button>
                 )}
               </div>
@@ -363,38 +583,39 @@ export default function DashCMS() {
 
           {/* Projects Table */}
           <div className="glass" style={{ padding: 24, borderRadius: 16, overflowX: "auto" }}>
-            <h3 style={{ margin: "0 0 16px", fontSize: 18, fontWeight: 700 }}>Portfolio Case Studies</h3>
+            <h3 style={{ margin: "0 0 16px", fontSize: 18, fontWeight: 700 }}>Published Project Portfolio ({projects.length})</h3>
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
               <thead>
                 <tr style={{ borderBottom: "2px solid var(--color-border)", textAlign: "left" }}>
+                  <th style={{ padding: "10px 8px" }}>Photo</th>
                   <th style={{ padding: "10px 8px" }}>Client</th>
-                  <th style={{ padding: "10px 8px" }}>Title</th>
+                  <th style={{ padding: "10px 8px" }}>Project Title</th>
                   <th style={{ padding: "10px 8px" }}>Sector</th>
-                  <th style={{ padding: "10px 8px" }}>Likes</th>
                   <th style={{ padding: "10px 8px", textAlign: "right" }}>Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {projects.map((pr) => (
                   <tr key={pr.id} style={{ borderBottom: "1px solid rgba(0,0,0,0.06)" }}>
-                    <td style={{ padding: "12px 8px", fontWeight: 700, color: "var(--color-primary)" }}>{pr.client}</td>
-                    <td style={{ padding: "12px 8px" }}>{pr.title}</td>
-                    <td style={{ padding: "12px 8px" }}>
-                      <span className="tag" style={{ fontSize: 10 }}>{pr.sector}</span>
+                    <td style={{ padding: "10px 8px" }}>
+                      <img src={pr.image} alt="" style={{ width: 44, height: 32, borderRadius: 6, objectFit: "cover" }} />
                     </td>
-                    <td style={{ padding: "12px 8px", color: "#e11d48", fontWeight: 700 }}>❤️ {pr.likes || 0}</td>
+                    <td style={{ padding: "12px 8px", fontWeight: 700, color: "var(--color-primary)" }}>{pr.client}</td>
+                    <td style={{ padding: "12px 8px", fontWeight: 600 }}>{pr.title}</td>
+                    <td style={{ padding: "12px 8px", color: "var(--color-text-muted)" }}>{pr.sector}</td>
                     <td style={{ padding: "12px 8px", textAlign: "right", whiteSpace: "nowrap" }}>
                       <button
                         type="button"
                         onClick={() => startEditProject(pr)}
-                        style={{ marginRight: 8, padding: "4px 10px", borderRadius: 4, background: "none", border: "1px solid var(--color-primary)", color: "var(--color-primary)", cursor: "pointer", fontSize: 12 }}
+                        className="btn-outline"
+                        style={{ padding: "4px 10px", fontSize: 11, borderRadius: 6, marginRight: 6 }}
                       >
                         Edit
                       </button>
                       <button
                         type="button"
                         onClick={() => handleDeleteProject(pr.id)}
-                        style={{ padding: "4px 10px", borderRadius: 4, background: "none", border: "1px solid #e11d48", color: "#e11d48", cursor: "pointer", fontSize: 12 }}
+                        style={{ padding: "4px 10px", fontSize: 11, borderRadius: 6, background: "rgba(239, 68, 68, 0.1)", color: "#b00020", border: "1px solid rgba(239, 68, 68, 0.3)", cursor: "pointer" }}
                       >
                         Delete
                       </button>
@@ -407,12 +628,206 @@ export default function DashCMS() {
         </div>
       )}
 
-      {/* ─── TAB 3: COMMENTS MODERATION ──────────────────────── */}
+      {/* ─── TAB 3: PAGES & BANNERS MANAGER (NEW) ─────────────── */}
+      {tab === "pages" && (
+        <div style={{ display: "grid", gridTemplateColumns: "280px 1fr", gap: 24, alignItems: "start" }}>
+          {/* Page Picker Sidebar */}
+          <div className="glass" style={{ padding: 20, borderRadius: 16 }}>
+            <h4 style={{ margin: "0 0 14px", fontSize: 15, fontWeight: 700 }}>Select Page to Edit</h4>
+            <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+              {pages.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => setSelectedPageId(p.id)}
+                  style={{
+                    padding: "10px 14px",
+                    borderRadius: 8,
+                    textAlign: "left",
+                    border: selectedPageId === p.id ? "2px solid var(--color-primary)" : "1px solid var(--color-border)",
+                    background: selectedPageId === p.id ? "rgba(1, 70, 139, 0.08)" : "transparent",
+                    color: selectedPageId === p.id ? "var(--color-primary)" : "var(--color-text)",
+                    fontWeight: selectedPageId === p.id ? 700 : 500,
+                    cursor: "pointer",
+                    fontSize: 13,
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                  }}
+                >
+                  <span>{p.name}</span>
+                  <span style={{ fontSize: 11, opacity: 0.7 }}>{p.path}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Page Content Form */}
+          {pageForm && (
+            <div className="glass" style={{ padding: 28, borderRadius: 16 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20, flexWrap: "wrap", gap: 10 }}>
+                <div>
+                  <h3 style={{ margin: 0, fontSize: 19, fontWeight: 700 }}>
+                    Editing: {pageForm.name} ({pageForm.path})
+                  </h3>
+                  <span style={{ fontSize: 12, color: "var(--color-text-muted)" }}>
+                    Updates hero headline, banner image, and lead introductory copy
+                  </span>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleResetPage}
+                  className="btn-outline"
+                  style={{ padding: "6px 14px", fontSize: 12, borderRadius: 100, display: "inline-flex", alignItems: "center", gap: 5 }}
+                >
+                  <RefreshCw size={12} /> Reset to Default
+                </button>
+              </div>
+
+              {pageSavedMessage && (
+                <div style={{ padding: "10px 16px", background: "rgba(16, 185, 129, 0.15)", color: "#065f46", borderRadius: 8, marginBottom: 16, fontSize: 13, fontWeight: 600 }}>
+                  {pageSavedMessage}
+                </div>
+              )}
+
+              <form onSubmit={handleSavePage} style={{ display: "grid", gap: 16 }}>
+                <div>
+                  <label style={{ fontSize: 13, fontWeight: 700, display: "block", marginBottom: 6 }}>
+                    Top Badge / Tagline
+                  </label>
+                  <input
+                    type="text"
+                    className="field"
+                    value={pageForm.heroBadge || ""}
+                    onChange={(e) => setPageForm({ ...pageForm, heroBadge: e.target.value })}
+                  />
+                </div>
+
+                <div>
+                  <label style={{ fontSize: 13, fontWeight: 700, display: "block", marginBottom: 6 }}>
+                    Page Main Heading
+                  </label>
+                  <input
+                    type="text"
+                    className="field"
+                    value={pageForm.title || ""}
+                    onChange={(e) => setPageForm({ ...pageForm, title: e.target.value })}
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label style={{ fontSize: 13, fontWeight: 700, display: "block", marginBottom: 6 }}>
+                    Subtitle / Banner Description
+                  </label>
+                  <input
+                    type="text"
+                    className="field"
+                    value={pageForm.subtitle || ""}
+                    onChange={(e) => setPageForm({ ...pageForm, subtitle: e.target.value })}
+                  />
+                </div>
+
+                <div>
+                  <label style={{ fontSize: 13, fontWeight: 700, display: "block", marginBottom: 6 }}>
+                    Banner Background Image (Select thumbnail or paste URL)
+                  </label>
+                  <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 10 }}>
+                    {COMMON_ORAC_IMAGES.map((img) => (
+                      <button
+                        key={img.label}
+                        type="button"
+                        onClick={() => setPageForm({ ...pageForm, bannerImage: img.url })}
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: 6,
+                          padding: "4px 10px",
+                          borderRadius: 100,
+                          border: pageForm.bannerImage === img.url ? "2px solid var(--color-primary)" : "1px solid var(--color-border)",
+                          background: pageForm.bannerImage === img.url ? "rgba(1, 70, 139, 0.1)" : "var(--color-bg)",
+                          cursor: "pointer",
+                          fontSize: 11,
+                          fontWeight: 600,
+                        }}
+                      >
+                        <img src={img.url} alt="" style={{ width: 16, height: 16, borderRadius: "50%", objectFit: "cover" }} />
+                        {img.label}
+                      </button>
+                    ))}
+                  </div>
+                  <input
+                    type="url"
+                    className="field"
+                    value={pageForm.bannerImage || ""}
+                    onChange={(e) => setPageForm({ ...pageForm, bannerImage: e.target.value })}
+                  />
+                </div>
+
+                <div>
+                  <label style={{ fontSize: 13, fontWeight: 700, display: "block", marginBottom: 6 }}>
+                    Lead Introductory Copy
+                  </label>
+                  <textarea
+                    className="field"
+                    rows={3}
+                    value={pageForm.leadText || ""}
+                    onChange={(e) => setPageForm({ ...pageForm, leadText: e.target.value })}
+                  />
+                </div>
+
+                {/* Banner Live Preview */}
+                <div style={{ marginTop: 8 }}>
+                  <label style={{ fontSize: 12, fontWeight: 700, color: "var(--color-text-muted)", display: "block", marginBottom: 6 }}>
+                    Live Banner Preview
+                  </label>
+                  <div
+                    style={{
+                      height: 140,
+                      borderRadius: 12,
+                      overflow: "hidden",
+                      position: "relative",
+                      backgroundImage: `url(${pageForm.bannerImage})`,
+                      backgroundSize: "cover",
+                      backgroundPosition: "center",
+                      display: "flex",
+                      alignItems: "center",
+                      padding: "0 24px",
+                    }}
+                  >
+                    <div style={{ position: "absolute", inset: 0, background: "rgba(10, 22, 40, 0.45)" }} />
+                    <div style={{ position: "relative", zIndex: 2, color: "white" }}>
+                      <span style={{ fontSize: 10, background: "rgba(201, 151, 56, 0.9)", padding: "2px 8px", borderRadius: 100, textTransform: "uppercase", fontWeight: 800 }}>
+                        {pageForm.heroBadge}
+                      </span>
+                      <h4 style={{ margin: "4px 0 2px", fontSize: 18, color: "white" }}>{pageForm.title}</h4>
+                      <p style={{ margin: 0, fontSize: 12, opacity: 0.9 }}>{pageForm.subtitle}</p>
+                    </div>
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  className="btn btn-glow"
+                  style={{ padding: "12px 28px", fontSize: 14, borderRadius: 100, fontWeight: 700, justifySelf: "start" }}
+                >
+                  Save Page Settings
+                </button>
+              </form>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ─── TAB 4: MODERATE COMMENTS ─────────────────────────── */}
       {tab === "comments" && (
         <div className="glass" style={{ padding: 24, borderRadius: 16 }}>
-          <h3 style={{ margin: "0 0 16px", fontSize: 18, fontWeight: 700 }}>Visitor Inquiries & Comments Queue</h3>
+          <h3 style={{ margin: "0 0 16px", fontSize: 18, fontWeight: 700 }}>
+            Visitor Technical Discussion &amp; Inquiries ({comments.length})
+          </h3>
           {comments.length === 0 ? (
-            <p style={{ color: "var(--color-text-muted)", fontStyle: "italic" }}>No comments in the moderation queue.</p>
+            <p style={{ color: "var(--color-text-muted)" }}>No visitor comments have been posted yet.</p>
           ) : (
             <div style={{ display: "grid", gap: 14 }}>
               {comments.map((c) => (
@@ -426,10 +841,11 @@ export default function DashCMS() {
                     display: "flex",
                     justifyContent: "space-between",
                     alignItems: "flex-start",
+                    gap: 16,
                   }}
                 >
-                  <div>
-                    <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 6 }}>
+                  <div style={{ flex: 1 }}>
+                    <div style={{ display: "flex", gap: 10, alignItems: "center", marginBottom: 6 }}>
                       <strong style={{ fontSize: 14 }}>{c.name}</strong>
                       {c.company && (
                         <span style={{ fontSize: 12, color: "var(--color-primary)", fontWeight: 600 }}>
@@ -437,26 +853,30 @@ export default function DashCMS() {
                         </span>
                       )}
                       <span style={{ fontSize: 11, color: "var(--color-text-muted)" }}>
-                        {new Date(c.createdAt).toLocaleString("en-GB")}
+                        · {new Date(c.createdAt).toLocaleDateString()}
                       </span>
+                      <span className="tag" style={{ fontSize: 10 }}>Target: {c.targetId}</span>
                     </div>
-                    <p style={{ margin: 0, fontSize: 14, color: "var(--color-text-muted)" }}>{c.text}</p>
+                    <p style={{ margin: 0, fontSize: 13.5, color: "var(--color-text-muted)", lineHeight: 1.5 }}>
+                      "{c.text}"
+                    </p>
                   </div>
+
                   <button
                     type="button"
                     onClick={() => handleDeleteComment(c.id)}
                     style={{
-                      padding: "6px 14px",
-                      borderRadius: 100,
-                      background: "none",
-                      border: "1px solid #e11d48",
-                      color: "#e11d48",
+                      background: "rgba(239, 68, 68, 0.1)",
+                      color: "#b00020",
+                      border: "1px solid rgba(239, 68, 68, 0.3)",
+                      padding: "6px 12px",
+                      borderRadius: 6,
                       fontSize: 12,
-                      fontWeight: 600,
                       cursor: "pointer",
+                      fontWeight: 600,
                     }}
                   >
-                    Remove
+                    Delete
                   </button>
                 </div>
               ))}

@@ -100,7 +100,7 @@ export default function Survey() {
 
   return (
     <>
-      <PageBanner title="Request a Site Survey" />
+      <PageBanner pageId="survey" title="Request a Site Survey" />
       <section className="section" style={{ background: "var(--color-bg-alt)" }}>
         <div className="container" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 48 }}>
           <div className="glass" style={{ padding: "40px 32px", borderRadius: 16, alignSelf: "start" }}>

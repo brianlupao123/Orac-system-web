@@ -20,6 +20,7 @@ export default function Projects() {
   return (
     <>
       <PageBanner
+        pageId="projects"
         title="Engineering & Infrastructure Projects"
         subtitle="Proven Delivery for Zimbabwe's Tier-One Mining & Heavy Industry Leaders"
         image={PAGE_IMAGES.projects}

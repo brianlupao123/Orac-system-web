@@ -26,6 +26,7 @@ export default function News() {
   return (
     <>
       <PageBanner
+        pageId="news"
         title="News & Updates"
         subtitle="Latest operational developments, project milestones, and capability expansions"
         image={PAGE_IMAGES.news}

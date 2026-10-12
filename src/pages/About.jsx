@@ -7,6 +7,7 @@ export default function About() {
   return (
     <>
       <PageBanner
+        pageId="about"
         title="About Orac Systems"
         subtitle="Two Decades of Engineering Precision & Modern Construction Leadership in Zimbabwe"
         image={PAGE_IMAGES.about}
