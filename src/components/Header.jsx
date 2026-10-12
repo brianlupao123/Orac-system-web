@@ -182,11 +182,23 @@ export default function Header() {
                             onMouseLeave={(e) => { e.currentTarget.style.color = "var(--color-text)"; e.currentTarget.style.background = "transparent"; }}
                           >{sub}</Link>
                         ))}
-                        {isContact && ["Head Office", "Support & Emergency", "Request a Quote"].map(sub => (
-                          <Link key={sub} to="/contact" style={{ display: "block", padding: "10px 20px", color: "var(--color-text)", fontSize: 14, fontWeight: 500, textDecoration: "none" }}
+                        {isContact && [
+                          { label: "Head Office & Contacts", path: "/contact" },
+                          { label: "Book Site Survey", path: "/survey", badge: "AUDIT" },
+                          { label: "Support & Emergency", path: "/contact" },
+                          { label: "Request a Quote", path: "/quote" },
+                        ].map(sub => (
+                          <Link key={sub.label} to={sub.path} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "10px 20px", color: "var(--color-text)", fontSize: 14, fontWeight: sub.badge ? 600 : 500, textDecoration: "none" }}
                             onMouseEnter={(e) => { e.currentTarget.style.color = "var(--color-primary)"; e.currentTarget.style.background = "var(--color-bg-alt)"; }}
                             onMouseLeave={(e) => { e.currentTarget.style.color = "var(--color-text)"; e.currentTarget.style.background = "transparent"; }}
-                          >{sub}</Link>
+                          >
+                            <span>{sub.label}</span>
+                            {sub.badge && (
+                              <span style={{ fontSize: 10, background: "rgba(58,134,192,0.12)", color: "var(--color-primary)", padding: "2px 7px", borderRadius: 100, fontWeight: 700, letterSpacing: 0.5 }}>
+                                {sub.badge}
+                              </span>
+                            )}
+                          </Link>
                         ))}
                       </div>
                     )}
@@ -250,18 +262,21 @@ export default function Header() {
                 </div>
               </button>
 
-              {/* Survey / Book icon */}
-              <Link to="/survey" className="desktop-nav btn-outline header-cta"
-                title="Book a Site Survey"
-                style={{ padding: "6px 10px", fontSize: 10, borderRadius: "4px", textTransform: "uppercase", letterSpacing: "0.5px", fontWeight: 700, whiteSpace: "nowrap", display: "flex", alignItems: "center", gap: 5, border: "1.5px solid var(--color-primary)", color: "var(--color-primary)", background: "transparent", textDecoration: "none" }}
-              >
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m9 16 2 2 4-4"/></svg>
-                Survey
-              </Link>
-
-              {/* Request Quote — quotation paper icon */}
+              {/* Request Quote Button */}
               <Link to="/quote" className="btn btn-glow header-cta"
-                style={{ padding: "6px 12px", fontSize: 10, borderRadius: "4px", textTransform: "uppercase", letterSpacing: "0.5px", fontWeight: 700, whiteSpace: "nowrap", background: "var(--color-primary)", display: "flex", alignItems: "center", gap: 5 }}
+                style={{
+                  padding: "8px 18px",
+                  fontSize: 12,
+                  borderRadius: 6,
+                  textTransform: "uppercase",
+                  letterSpacing: "0.5px",
+                  fontWeight: 700,
+                  whiteSpace: "nowrap",
+                  background: "var(--color-primary)",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 7
+                }}
               >
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
@@ -271,7 +286,7 @@ export default function Header() {
                 </svg>
                 Request Quote
                 {items.length > 0 && (
-                  <span style={{ background: "var(--color-secondary)", color: "white", borderRadius: "50%", padding: "1px 5px", fontSize: 9, fontWeight: 800 }}>{items.length}</span>
+                  <span style={{ background: "var(--color-secondary)", color: "white", borderRadius: "50%", padding: "1px 6px", fontSize: 10, fontWeight: 800 }}>{items.length}</span>
                 )}
               </Link>
 
