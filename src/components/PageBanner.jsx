@@ -6,7 +6,7 @@
 
 import Breadcrumbs from "./Breadcrumbs";
 
-const BANNER_IMAGE = "https://oracsystems.co.zw/wp-content/uploads/2026/06/ChatGPT-Image-Jun-1-2026-12_53_51-PM-min.jpg";
+const BANNER_IMAGE = "https://oracsystems.co.zw/wp-content/uploads/2026/06/OSP004.jpg";
 
 export default function PageBanner({ title, subtitle, image }) {
   const bg = image || BANNER_IMAGE;

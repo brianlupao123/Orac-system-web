@@ -6,6 +6,7 @@ import { newsPosts } from "../data/content";
 import { getPosts } from "../data/cmsStore";
 import LikeButton from "../components/cms/LikeButton";
 import CommentSection from "../components/cms/CommentSection";
+import { MessageSquare } from "lucide-react";
 
 const NEWS_IMAGES = [
   "https://oracsystems.co.zw/wp-content/uploads/2026/06/OSP004.jpg",
@@ -116,7 +117,7 @@ export default function News() {
                         gap: 5,
                       }}
                     >
-                      💬 {activeCommentId === postId ? "Hide Discussion" : "Comments"}
+                      <MessageSquare size={14} /> {activeCommentId === postId ? "Hide Discussion" : "Comments"}
                     </button>
                   </div>
 

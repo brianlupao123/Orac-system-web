@@ -6,6 +6,7 @@ import { WhatsAppLink } from "../components/WhatsApp";
 import { useQuote } from "../context/QuoteContext";
 import { services, industries, divisions } from "../data/content";
 import ServiceDetailModal from "../components/ServiceDetailModal";
+import { Calendar } from "lucide-react";
 
 const divisionList = ["All", ...new Set(services.map((s) => s.division))];
 
@@ -107,8 +108,8 @@ export default function Services() {
             </div>
 
             <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
-              <Link to="/survey" className="btn-outline" style={{ fontSize: 14, padding: "10px 20px", borderRadius: 100, background: "rgba(255,255,255,0.7)" }}>
-                ðŸ“… Site Survey
+              <Link to="/survey" className="btn-outline" style={{ fontSize: 14, padding: "10px 20px", borderRadius: 100, background: "rgba(255,255,255,0.7)", display: "inline-flex", alignItems: "center", gap: 6 }}>
+                <Calendar size={15} /> Book Site Survey
               </Link>
               <Link to="/quote" className="btn btn-glow" style={{ fontSize: 14, padding: "10px 24px", borderRadius: 100, background: "var(--color-primary)", color: "white", border: "none" }}>
                 Quote List ({items.length})

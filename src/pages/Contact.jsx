@@ -4,6 +4,7 @@ import { PAGE_IMAGES } from "../components/HeroSlider";
 import { company } from "../data/content";
 import { submitEnquiry } from "../api";
 import { SOCIAL_LINKS } from "../data/social";
+import { Smartphone, Phone, Mail, MapPin } from "lucide-react";
 
 const EMPTY = { name: "", email: "", phone: "", message: "", website: "" };
 
@@ -43,21 +44,29 @@ export default function Contact() {
               </h2>
               
               <ul style={{ listStyle: "none", padding: 0, margin: "0 0 36px", display: "flex", flexDirection: "column", gap: 20 }}>
-                <li style={{ display: "flex", gap: 16, alignItems: "center", fontSize: 16, color: "var(--color-text)" }}>
-                  <span style={{ color: "var(--color-primary)", fontSize: 24 }}>📱</span>
-                  <span>263777851 134 | +263789020622</span>
+                <li style={{ display: "flex", gap: 16, alignItems: "center", fontSize: 15, color: "var(--color-text)" }}>
+                  <div style={{ width: 40, height: 40, borderRadius: 10, background: "rgba(1, 70, 139, 0.1)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, color: "var(--color-primary)" }}>
+                    <Smartphone size={20} />
+                  </div>
+                  <span>+263 777 851 134 / +263 789 020 622</span>
                 </li>
-                <li style={{ display: "flex", gap: 16, alignItems: "center", fontSize: 16, color: "var(--color-text)" }}>
-                  <span style={{ color: "var(--color-primary)", fontSize: 24 }}>📞</span>
-                  <span>+263242310086/88 | +2638644087595</span>
+                <li style={{ display: "flex", gap: 16, alignItems: "center", fontSize: 15, color: "var(--color-text)" }}>
+                  <div style={{ width: 40, height: 40, borderRadius: 10, background: "rgba(1, 70, 139, 0.1)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, color: "var(--color-primary)" }}>
+                    <Phone size={20} />
+                  </div>
+                  <span>+263 242 310 086 / 88</span>
                 </li>
-                <li style={{ display: "flex", gap: 16, alignItems: "center", fontSize: 16, color: "var(--color-text)" }}>
-                  <span style={{ color: "var(--color-primary)", fontSize: 24 }}>✉️</span>
+                <li style={{ display: "flex", gap: 16, alignItems: "center", fontSize: 15, color: "var(--color-text)" }}>
+                  <div style={{ width: 40, height: 40, borderRadius: 10, background: "rgba(1, 70, 139, 0.1)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, color: "var(--color-primary)" }}>
+                    <Mail size={20} />
+                  </div>
                   <span>sales@oracsystems.co.zw</span>
                 </li>
-                <li style={{ display: "flex", gap: 16, alignItems: "flex-start", fontSize: 16, color: "var(--color-text)", lineHeight: 1.5 }}>
-                  <span style={{ color: "var(--color-primary)", fontSize: 24 }}>📍</span>
-                  <span>Unit No 32E Kenmark Cres Bluffhill Industrial Park, Harare</span>
+                <li style={{ display: "flex", gap: 16, alignItems: "flex-start", fontSize: 15, color: "var(--color-text)", lineHeight: 1.5 }}>
+                  <div style={{ width: 40, height: 40, borderRadius: 10, background: "rgba(1, 70, 139, 0.1)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, color: "var(--color-primary)", marginTop: 2 }}>
+                    <MapPin size={20} />
+                  </div>
+                  <span>Unit No 32E Kenmark Crescent, Bluffhill Industrial Park, Harare</span>
                 </li>
               </ul>
 

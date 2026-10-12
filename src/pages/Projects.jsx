@@ -6,6 +6,7 @@ import { caseStudies } from "../data/content";
 import { getProjects } from "../data/cmsStore";
 import LikeButton from "../components/cms/LikeButton";
 import CommentSection from "../components/cms/CommentSection";
+import { MapPin, MessageSquare } from "lucide-react";
 
 export default function Projects() {
   const [projectsList, setProjectsList] = useState([]);
@@ -109,7 +110,9 @@ export default function Projects() {
                     {c.client}
                   </span>
                   {c.location && (
-                    <span style={{ fontSize: 11, color: "var(--color-text-muted)", fontWeight: 600 }}>📍 {c.location}</span>
+                    <span style={{ fontSize: 11, color: "var(--color-text-muted)", fontWeight: 600, display: "inline-flex", alignItems: "center", gap: 3 }}>
+                      <MapPin size={12} color="var(--color-primary)" /> {c.location}
+                    </span>
                   )}
                 </div>
 
@@ -150,7 +153,7 @@ export default function Projects() {
                       gap: 5,
                     }}
                   >
-                    💬 {activeCommentId === c.id ? "Hide Inquiries" : "Discuss / Inquire"}
+                    <MessageSquare size={14} /> {activeCommentId === c.id ? "Hide Inquiries" : "Discuss / Inquire"}
                   </button>
                 </div>
 
