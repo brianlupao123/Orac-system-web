@@ -1,7 +1,8 @@
 import { Link } from "react-router-dom";
-import { company, stats, keyClients, newsPosts, testimonials } from "../data/content";
+import { company, stats, keyClients, newsPosts, testimonials, valueProps } from "../data/content";
 import CountUp from "../components/CountUp";
-import { ArrowRight, ShieldCheck, Wrench, Truck, Building2 } from "lucide-react";
+import HeroSlider from "../components/HeroSlider";
+import { ArrowRight, ShieldCheck, Wrench, Truck, Building2, Clock, Factory, Award } from "lucide-react";
 
 export default function Home() {
   const divisions = [
@@ -39,119 +40,10 @@ export default function Home() {
 
   return (
     <>
-      {/* ── HERO BANNER (Clean 450px industrial workshop hero with dark navy overlay) ── */}
-      <section
-        style={{
-          position: "relative",
-          minHeight: "440px",
-          width: "100%",
-          backgroundImage: `url("https://oracsystems.co.zw/wp-content/uploads/2026/06/ChatGPT-Image-Jun-1-2026-12_53_51-PM-min.jpg")`,
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          textAlign: "center",
-          padding: "60px 20px",
-          boxSizing: "border-box",
-        }}
-      >
-        {/* Dark Navy Overlay (82% opacity for maximum readability) */}
-        <div
-          style={{
-            position: "absolute",
-            inset: 0,
-            background: "linear-gradient(135deg, rgba(31, 59, 91, 0.90) 0%, rgba(10, 22, 40, 0.85) 100%)",
-          }}
-        />
+      {/* ── TOP HERO BANNER: Responsive Swiper Slider ──────────── */}
+      <HeroSlider />
 
-        <div className="container" style={{ position: "relative", zIndex: 10, maxWidth: 860 }}>
-          <span
-            style={{
-              display: "inline-block",
-              padding: "6px 14px",
-              background: "rgba(201, 151, 56, 0.2)",
-              border: "1px solid #c99738",
-              color: "#fcd34d",
-              fontSize: 12,
-              fontWeight: 800,
-              letterSpacing: 1.5,
-              textTransform: "uppercase",
-              borderRadius: 100,
-              marginBottom: 18,
-            }}
-          >
-            Heavy Engineering & Mining Infrastructure
-          </span>
-
-          <h1
-            style={{
-              fontSize: "clamp(28px, 4.5vw, 42px)",
-              color: "#ffffff",
-              margin: "0 0 16px",
-              lineHeight: 1.2,
-              fontWeight: 800,
-              fontFamily: "var(--font-heading)",
-              textShadow: "0 2px 10px rgba(0,0,0,0.5)",
-            }}
-          >
-            Zimbabwe's Mining Partner. Fabrication to Handover.
-          </h1>
-
-          <p
-            style={{
-              fontSize: "clamp(15px, 2vw, 18px)",
-              color: "rgba(255, 255, 255, 0.88)",
-              maxWidth: 680,
-              margin: "0 auto 32px",
-              lineHeight: 1.6,
-            }}
-          >
-            Turnkey SMPP fabrication, 1200mm lathe machining, certified TRU-TRAC conveyor reliability, and heavy precast construction.
-          </p>
-
-          <div
-            style={{
-              display: "flex",
-              gap: 14,
-              justifyContent: "center",
-              flexWrap: "wrap",
-            }}
-          >
-            <Link
-              to="/services"
-              className="btn btn-glow"
-              style={{
-                padding: "14px 32px",
-                fontSize: 14,
-                borderRadius: 100,
-                fontWeight: 700,
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 8,
-              }}
-            >
-              Explore Capabilities <ArrowRight size={16} />
-            </Link>
-            <Link
-              to="/contact"
-              className="btn-outline"
-              style={{
-                padding: "14px 28px",
-                fontSize: 14,
-                borderRadius: 100,
-                borderColor: "rgba(255,255,255,0.4)",
-                color: "#ffffff",
-                fontWeight: 600,
-              }}
-            >
-              Contact Us
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* ── OUR DIVISIONS (3-Column Clean Wireframe Grid) ──────── */}
+      {/* ── OUR DIVISIONS: 3-Column Clean Wireframe Grid ──────── */}
       <section className="section" style={{ padding: "64px 0" }}>
         <div className="container">
           <div style={{ textAlign: "center", maxWidth: 700, margin: "0 auto 40px" }}>
@@ -291,8 +183,102 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ── TRUSTED BY (Clean, centered grayscale badges, NO cutoff on mobile) ── */}
-      <section style={{ background: "var(--color-bg)", padding: "48px 0", borderBottom: "1px solid var(--color-border)" }}>
+      {/* ── VALUE PROPOSITIONS & INFRASTRUCTURE ───────────────── */}
+      <section style={{ padding: "64px 0", background: "var(--color-bg)" }}>
+        <div className="container">
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))",
+              gap: 40,
+              alignItems: "center",
+            }}
+          >
+            <div>
+              <span
+                style={{
+                  color: "var(--color-primary)",
+                  fontWeight: 800,
+                  fontSize: 12,
+                  textTransform: "uppercase",
+                  letterSpacing: 1.5,
+                }}
+              >
+                Why Partner With Orac
+              </span>
+              <h2 style={{ fontSize: "clamp(24px, 3.5vw, 34px)", margin: "8px 0 16px", fontWeight: 700, lineHeight: 1.25 }}>
+                Engineered For Mining Reliability &amp; Rapid Project Turnaround
+              </h2>
+              <p style={{ color: "var(--color-text-muted)", fontSize: 15, lineHeight: 1.6, margin: "0 0 24px" }}>
+                We operate modern 1,500m² fabrication facilities in Bluffhill, Harare, supported by mobile emergency breakdown crews and official distributorships for industry-standard TRU-TRAC conveyor hardware.
+              </p>
+              <div style={{ display: "flex", gap: 14, flexWrap: "wrap" }}>
+                <Link to="/about" className="btn btn-glow" style={{ padding: "12px 26px", fontSize: 14, borderRadius: 100 }}>
+                  About Our Infrastructure
+                </Link>
+                <Link to="/contact" className="btn-outline" style={{ padding: "12px 24px", fontSize: 14, borderRadius: 100 }}>
+                  Regional Branches
+                </Link>
+              </div>
+            </div>
+
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 16 }}>
+              {valueProps.map((vp) => (
+                <div
+                  key={vp.title}
+                  className="glass"
+                  style={{
+                    padding: "22px 18px",
+                    borderRadius: 14,
+                    display: "flex",
+                    gap: 14,
+                    alignItems: "flex-start",
+                    transition: "transform 0.3s ease, box-shadow 0.3s ease",
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.transform = "translateY(-4px)";
+                    e.currentTarget.style.boxShadow = "0 12px 28px rgba(0,0,0,0.06)";
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.transform = "none";
+                    e.currentTarget.style.boxShadow = "0 8px 32px rgba(0,0,0,0.04)";
+                  }}
+                >
+                  <div
+                    style={{
+                      width: 40,
+                      height: 40,
+                      borderRadius: 10,
+                      background: "rgba(58,134,192,0.12)",
+                      color: "var(--color-primary)",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      flexShrink: 0,
+                    }}
+                  >
+                    {vp.icon === "shield" && <ShieldCheck size={20} />}
+                    {vp.icon === "cogs" && <Factory size={20} />}
+                    {vp.icon === "clock" && <Clock size={20} />}
+                    {vp.icon === "badge" && <Award size={20} />}
+                  </div>
+                  <div>
+                    <h4 style={{ margin: "0 0 6px", fontSize: 15, fontWeight: 700, color: "var(--color-text)" }}>
+                      {vp.title}
+                    </h4>
+                    <p style={{ margin: 0, fontSize: 13, color: "var(--color-text-muted)", lineHeight: 1.5 }}>
+                      {vp.desc}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── TRUSTED BY: Centered grayscale badges ──────────────── */}
+      <section style={{ background: "var(--color-bg-alt)", padding: "48px 0", borderTop: "1px solid var(--color-border)", borderBottom: "1px solid var(--color-border)" }}>
         <div className="container" style={{ textAlign: "center" }}>
           <h3
             style={{
@@ -326,8 +312,8 @@ export default function Home() {
                   fontSize: 14,
                   fontWeight: 700,
                   color: "var(--color-text)",
-                  background: "var(--color-bg-alt)",
-                  opacity: 0.85,
+                  background: "var(--color-bg)",
+                  opacity: 0.88,
                   transition: "all 0.2s ease",
                 }}
                 onMouseEnter={(e) => {
@@ -335,7 +321,7 @@ export default function Home() {
                   e.currentTarget.style.borderColor = "var(--color-primary)";
                 }}
                 onMouseLeave={(e) => {
-                  e.currentTarget.style.opacity = 0.85;
+                  e.currentTarget.style.opacity = 0.88;
                   e.currentTarget.style.borderColor = "var(--color-border)";
                 }}
               >
@@ -347,7 +333,7 @@ export default function Home() {
       </section>
 
       {/* ── CLIENT TESTIMONIALS ─────────────────────────────────── */}
-      <section style={{ padding: "60px 0", background: "var(--color-bg-alt)" }}>
+      <section style={{ padding: "60px 0", background: "var(--color-bg)" }}>
         <div className="container">
           <div style={{ textAlign: "center", marginBottom: 36 }}>
             <span style={{ color: "var(--color-primary)", fontWeight: 700, fontSize: 12, textTransform: "uppercase", letterSpacing: 1 }}>
@@ -372,7 +358,7 @@ export default function Home() {
       </section>
 
       {/* ── LATEST OPERATIONAL DEVELOPMENTS ──────────────────────── */}
-      <section style={{ padding: "60px 0", background: "var(--color-bg)" }}>
+      <section style={{ padding: "60px 0", background: "var(--color-bg-alt)", borderTop: "1px solid var(--color-border)" }}>
         <div className="container">
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", marginBottom: 32, flexWrap: "wrap", gap: 12 }}>
             <div>
@@ -401,6 +387,88 @@ export default function Home() {
                 </Link>
               </div>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── BOTTOM CTA ─────────────────────────────────────────── */}
+      <section
+        style={{
+          background: "linear-gradient(135deg, #0a1628 0%, #1c2b42 100%)",
+          color: "white",
+          padding: "72px 20px",
+          textAlign: "center",
+          position: "relative",
+          overflow: "hidden",
+        }}
+      >
+        <div
+          style={{
+            position: "absolute",
+            top: "50%",
+            left: "50%",
+            width: "80%",
+            height: "80%",
+            transform: "translate(-50%, -50%)",
+            background: "radial-gradient(circle, rgba(58,134,192,0.18) 0%, transparent 60%)",
+            pointerEvents: "none",
+          }}
+        />
+
+        <div className="container" style={{ maxWidth: 820, position: "relative", zIndex: 10 }}>
+          <span
+            style={{
+              display: "inline-block",
+              padding: "6px 14px",
+              background: "rgba(201, 151, 56, 0.2)",
+              border: "1px solid #c99738",
+              color: "#fcd34d",
+              fontSize: 12,
+              fontWeight: 800,
+              letterSpacing: 1.5,
+              textTransform: "uppercase",
+              borderRadius: 100,
+              marginBottom: 16,
+            }}
+          >
+            Direct Turnkey Contracting
+          </span>
+          <h2 style={{ fontSize: "clamp(26px, 4vw, 36px)", margin: "0 0 16px", fontWeight: 700, letterSpacing: -0.5 }}>
+            Ready to Plan Your Next Engineering, Paving, or Infrastructure Project?
+          </h2>
+          <p style={{ opacity: 0.88, fontSize: 15, margin: "0 auto 32px", maxWidth: 620, lineHeight: 1.6 }}>
+            Speak directly with our technical engineering team in Harare, Bulawayo, Zvishavane, Selous, or Ngezi.
+          </p>
+          <div style={{ display: "flex", gap: 14, justifyContent: "center", flexWrap: "wrap" }}>
+            <Link
+              to="/quote"
+              className="btn btn-glow"
+              style={{
+                padding: "14px 32px",
+                fontSize: 14,
+                borderRadius: 100,
+                background: "var(--color-primary)",
+                color: "white",
+                border: "none",
+                fontWeight: 700,
+              }}
+            >
+              Request a Formal Quote
+            </Link>
+            <Link
+              to="/contact"
+              className="btn-outline"
+              style={{
+                padding: "14px 30px",
+                fontSize: 14,
+                borderRadius: 100,
+                borderColor: "rgba(255,255,255,0.4)",
+                color: "white",
+                fontWeight: 600,
+              }}
+            >
+              Find a Regional Branch
+            </Link>
           </div>
         </div>
       </section>

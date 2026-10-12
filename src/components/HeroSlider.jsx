@@ -42,7 +42,7 @@ export default function HeroSlider() {
   ];
 
   return (
-    <div style={{ width: "100%", height: "85vh", minHeight: 600, position: "relative", backgroundColor: "#000" }}>
+    <div style={{ width: "100%", height: "clamp(500px, 80vh, 700px)", minHeight: 500, position: "relative", backgroundColor: "#000" }}>
       <Swiper
         modules={[Autoplay, EffectFade, Pagination, Navigation]}
         effect="fade"
@@ -66,38 +66,41 @@ export default function HeroSlider() {
               />
               <div style={{
                 position: "absolute", inset: 0,
-                background: "linear-gradient(90deg, rgba(1,46,92,0.9) 0%, rgba(1,46,92,0.6) 50%, transparent 100%)"
+                background: "linear-gradient(90deg, rgba(1,46,92,0.92) 0%, rgba(1,46,92,0.7) 55%, rgba(0,0,0,0.4) 100%)"
               }} />
               
               <div className="container" style={{ position: "relative", height: "100%", display: "flex", alignItems: "center", zIndex: 10 }}>
-                <div style={{ maxWidth: 700, color: "white", padding: "0 20px" }}>
+                <div style={{ maxWidth: 720, color: "white", padding: "0 16px" }}>
                   <span style={{ 
-                    display: "inline-block", padding: "6px 12px", background: "var(--color-accent)", 
-                    color: "#fff", fontSize: 12, fontWeight: 800, letterSpacing: 1.5, 
-                    textTransform: "uppercase", marginBottom: 20, borderRadius: 4,
+                    display: "inline-block", padding: "6px 14px", background: "rgba(201, 151, 56, 0.25)", 
+                    border: "1px solid #c99738",
+                    color: "#fcd34d", fontSize: 12, fontWeight: 800, letterSpacing: 1.5, 
+                    textTransform: "uppercase", marginBottom: 16, borderRadius: 100,
                     animation: "slideUp 0.8s ease backwards 0.2s"
                   }}>
-                    Orac Systems
+                    Orac Systems · Industrial Solutions
                   </span>
                   <h1 style={{ 
-                    fontSize: "clamp(36px, 5vw, 56px)", margin: "0 0 20px", 
-                    lineHeight: 1.1, color: "white", textShadow: "0 4px 12px rgba(0,0,0,0.3)",
+                    fontSize: "clamp(28px, 4.8vw, 54px)", margin: "0 0 16px", 
+                    lineHeight: 1.15, color: "white", textShadow: "0 4px 16px rgba(0,0,0,0.4)",
+                    fontWeight: 800,
                     animation: "slideUp 0.8s ease backwards 0.4s"
                   }}>
                     {slide.title}
                   </h1>
                   <p style={{ 
-                    fontSize: "clamp(16px, 2vw, 20px)", margin: "0 0 32px", 
-                    opacity: 0.9, lineHeight: 1.5, maxWidth: 540,
+                    fontSize: "clamp(14px, 1.8vw, 18px)", margin: "0 0 28px", 
+                    opacity: 0.92, lineHeight: 1.6, maxWidth: 560,
+                    color: "rgba(255,255,255,0.9)",
                     animation: "slideUp 0.8s ease backwards 0.6s"
                   }}>
                     {slide.subtitle}
                   </p>
-                  <div style={{ animation: "slideUp 0.8s ease backwards 0.8s", display: "flex", gap: 16 }}>
-                    <Link to={slide.link} className="btn btn-glow" style={{ padding: "16px 36px", fontSize: 15 }}>
+                  <div style={{ animation: "slideUp 0.8s ease backwards 0.8s", display: "flex", gap: 14, flexWrap: "wrap" }}>
+                    <Link to={slide.link} className="btn btn-glow" style={{ padding: "14px 30px", fontSize: 14, borderRadius: 100, fontWeight: 700 }}>
                       Explore Capabilities
                     </Link>
-                    <Link to="/contact" className="btn-outline" style={{ padding: "16px 36px", fontSize: 15, borderColor: "rgba(255,255,255,0.4)", color: "#fff" }}>
+                    <Link to="/contact" className="btn-outline" style={{ padding: "14px 28px", fontSize: 14, borderRadius: 100, borderColor: "rgba(255,255,255,0.4)", color: "#fff", fontWeight: 600 }}>
                       Contact Us
                     </Link>
                   </div>
@@ -114,18 +117,23 @@ export default function HeroSlider() {
           100% { transform: scale(1.08); }
         }
         @keyframes slideUp {
-          0% { opacity: 0; transform: translateY(30px); }
+          0% { opacity: 0; transform: translateY(24px); }
           100% { opacity: 1; transform: translateY(0); }
         }
         .swiper-button-next, .swiper-button-prev {
-          width: 50px; height: 50px; background: rgba(0,0,0,0.4); border-radius: 50%;
+          width: 48px; height: 48px; background: rgba(0,0,0,0.45); border-radius: 50%;
           transition: background 0.3s;
         }
         .swiper-button-next:hover, .swiper-button-prev:hover {
           background: var(--color-primary);
         }
         .swiper-button-next::after, .swiper-button-prev::after {
-          font-size: 20px;
+          font-size: 18px;
+        }
+        @media (max-width: 768px) {
+          .swiper-button-next, .swiper-button-prev {
+            display: none !important;
+          }
         }
       `}</style>
     </div>
