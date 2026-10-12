@@ -93,7 +93,7 @@ export default function Contact() {
                   <input className="field" name="name" placeholder="Your Name" value={form.name} onChange={set} required style={{ borderRadius: 100, border: "1px solid var(--color-border)", padding: "14px 20px", background: "rgba(255,255,255,0.7)" }} />
                 </div>
                 
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20 }}>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 20 }}>
                   <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                     <label style={{ fontSize: 14, color: "var(--color-text-muted)", fontWeight: 600 }}>Email</label>
                     <input className="field" name="email" type="email" placeholder="Your Email" value={form.email} onChange={set} required style={{ borderRadius: 100, border: "1px solid var(--color-border)", padding: "14px 20px", background: "rgba(255,255,255,0.7)" }} />

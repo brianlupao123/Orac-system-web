@@ -87,70 +87,80 @@ export default function Quote() {
         title={urgent ? "Emergency Call-out" : "Request a Quote"} 
         image={PAGE_IMAGES.quote}
       />
-      <section className="section">
-        <div className="container" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 40 }}>
-          <div>
-            <h2>Your quote list</h2>
+      <section className="section" style={{ background: "var(--color-bg-alt)" }}>
+        <div className="container" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: 36, alignItems: "start" }}>
+          <div className="glass" style={{ padding: "36px 30px", borderRadius: 16 }}>
+            <h2 style={{ fontSize: 24, margin: "0 0 16px", fontWeight: 700 }}>Your Quote List</h2>
             {items.length === 0 ? (
-              <p style={{ color: "var(--color-text-muted)" }}>
-                Nothing added yet. <Link to="/services" style={{ color: "var(--color-primary)", fontWeight: 600 }}>Browse services</Link>{" "}
-                or just describe what you need in the form.
+              <p style={{ color: "var(--color-text-muted)", fontSize: 14, lineHeight: 1.6 }}>
+                Nothing added yet. <Link to="/services" style={{ color: "var(--color-primary)", fontWeight: 700 }}>Browse our services</Link> to add specific capabilities or items, or simply describe what you need in the form.
               </p>
             ) : (
-              <ul>
+              <div style={{ display: "grid", gap: 10 }}>
                 {items.map((i) => (
-                  <li key={i.id} className="list-row">
-                    <span>{i.title}</span>
-                    <button type="button" onClick={() => remove(i.id)} className="link-btn">
-                      Remove
+                  <div key={i.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px 14px", background: "var(--color-bg)", borderRadius: 8, border: "1px solid var(--color-border)" }}>
+                    <span style={{ fontSize: 14, fontWeight: 600 }}>{i.title}</span>
+                    <button type="button" onClick={() => remove(i.id)} style={{ background: "none", border: "none", color: "#b00020", cursor: "pointer", fontSize: 12, fontWeight: 700 }}>
+                      Remove ×
                     </button>
-                  </li>
+                  </div>
                 ))}
-              </ul>
+              </div>
             )}
           </div>
 
-          <form onSubmit={onSubmit} style={{ display: "grid", gap: 12 }}>
-            <label style={{ display: "flex", gap: 8, alignItems: "center", fontWeight: 600 }}>
-              <input type="checkbox" checked={urgent} onChange={(e) => setUrgent(e.target.checked)} />
-              This is an urgent breakdown
-            </label>
+          <div className="glass" style={{ padding: "36px 30px", borderRadius: 16 }}>
+            <h3 style={{ fontSize: 22, margin: "0 0 20px", fontWeight: 700 }}>
+              {urgent ? "Emergency Breakdown RFQ" : "Formal Quotation Request"}
+            </h3>
+            <form onSubmit={onSubmit} style={{ display: "grid", gap: 14 }}>
+              <label style={{ display: "flex", gap: 10, alignItems: "center", fontWeight: 700, fontSize: 13.5, color: urgent ? "#b00020" : "var(--color-text)", cursor: "pointer", padding: "8px 14px", borderRadius: 8, background: urgent ? "rgba(176,0,32,0.08)" : "transparent", border: urgent ? "1px solid #b00020" : "1px solid var(--color-border)" }}>
+                <input type="checkbox" checked={urgent} onChange={(e) => setUrgent(e.target.checked)} style={{ width: 16, height: 16 }} />
+                <span>Mark as Active Breakdown / 24-7 Rapid Dispatch</span>
+              </label>
 
-            <input className="field" name="name" placeholder="Your name *" value={form.name} onChange={set} required />
-            <input className="field" name="company" placeholder="Company" value={form.company} onChange={set} />
-            <input className="field" name="phone" placeholder={urgent ? "Phone number *" : "Phone number"} value={form.phone} onChange={set} required={urgent} />
-            <input className="field" name="email" type="email" placeholder="Email" value={form.email} onChange={set} />
-            <input
-              className="field"
-              name="siteLocation"
-              placeholder={urgent ? "Site location *" : "Site location (mine, plant, town)"}
-              value={form.siteLocation}
-              onChange={set}
-              required={urgent}
-            />
-            <select className="field" name="serviceCategory" value={form.serviceCategory} onChange={set}>
-              <option value="">Service category (optional)</option>
-              {CATEGORIES.map((c) => (
-                <option key={c}>{c}</option>
-              ))}
-            </select>
-            <textarea
-              className="field"
-              name="message"
-              rows={5}
-              placeholder={urgent ? "What has failed? Equipment, symptoms, how long it has been down" : "Quantities, dimensions, timing, anything we should know"}
-              value={form.message}
-              onChange={set}
-            />
-            {/* Honeypot: hidden from people, filled by bots */}
-            <input name="website" value={form.website} onChange={set} tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: "-9999px" }} />
+              <input className="field" name="name" placeholder="Your Name *" value={form.name} onChange={set} required style={{ borderRadius: 100, padding: "12px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)" }} />
+              <input className="field" name="company" placeholder="Company / Mine" value={form.company} onChange={set} style={{ borderRadius: 100, padding: "12px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)" }} />
+              
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 12 }}>
+                <input className="field" name="phone" placeholder={urgent ? "Phone Number *" : "Phone Number"} value={form.phone} onChange={set} required={urgent} style={{ borderRadius: 100, padding: "12px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)" }} />
+                <input className="field" name="email" type="email" placeholder="Email" value={form.email} onChange={set} style={{ borderRadius: 100, padding: "12px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)" }} />
+              </div>
 
-            {status.state === "error" && <p className="alert">{status.message}</p>}
+              <input
+                className="field"
+                name="siteLocation"
+                placeholder={urgent ? "Site Location (Mine / Plant) *" : "Site Location (Mine, Plant, Town)"}
+                value={form.siteLocation}
+                onChange={set}
+                required={urgent}
+                style={{ borderRadius: 100, padding: "12px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)" }}
+              />
+              <select className="field" name="serviceCategory" value={form.serviceCategory} onChange={set} style={{ borderRadius: 100, padding: "12px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)" }}>
+                <option value="">Service Category (optional)</option>
+                {CATEGORIES.map((c) => (
+                  <option key={c}>{c}</option>
+                ))}
+              </select>
+              <textarea
+                className="field"
+                name="message"
+                rows={4}
+                placeholder={urgent ? "What has failed? Equipment type, symptoms, operational impact..." : "Technical scope, dimensions, required quantities, Bill of Quantities..."}
+                value={form.message}
+                onChange={set}
+                style={{ borderRadius: 16, padding: "14px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)", resize: "vertical" }}
+              />
+              {/* Honeypot */}
+              <input name="website" value={form.website} onChange={set} tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: "-9999px" }} />
 
-            <button type="submit" className="btn" disabled={status.state === "sending"}>
-              {status.state === "sending" ? "Sending..." : urgent ? "Send emergency request" : "Send quote request"}
-            </button>
-          </form>
+              {status.state === "error" && <p className="alert" style={{ borderRadius: 8 }}>{status.message}</p>}
+
+              <button type="submit" className="btn btn-glow" disabled={status.state === "sending"} style={{ padding: "14px 32px", fontSize: 14, borderRadius: 100, fontWeight: 700, width: "100%" }}>
+                {status.state === "sending" ? "Submitting..." : urgent ? "Send Emergency Call-Out" : "Request Formal Quote"}
+              </button>
+            </form>
+          </div>
         </div>
       </section>
     </>

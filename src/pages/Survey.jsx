@@ -124,7 +124,7 @@ export default function Survey() {
             <form onSubmit={onSubmit} style={{ display: "grid", gap: 16 }}>
               <input className="field" name="name" placeholder="Your name *" value={form.name} onChange={set} required style={{ borderRadius: 100, padding: "14px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)" }} />
               <input className="field" name="company" placeholder="Company" value={form.company} onChange={set} style={{ borderRadius: 100, padding: "14px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)" }} />
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 16 }}>
                 <input className="field" name="phone" placeholder="Phone number" value={form.phone} onChange={set} style={{ borderRadius: 100, padding: "14px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)" }} />
                 <input className="field" name="email" type="email" placeholder="Email" value={form.email} onChange={set} style={{ borderRadius: 100, padding: "14px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)" }} />
               </div>
@@ -149,7 +149,7 @@ export default function Survey() {
                     {slots.state === "ready" && slots.enabled && (
                       <p style={{ fontSize: 13, color: "var(--color-text-muted)", margin: 0 }}>No online times are free right now. Suggest one below and we will confirm it.</p>
                     )}
-                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+                    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 16 }}>
                       <input className="field" name="preferredDate" type="date" min={today} value={form.preferredDate} onChange={set} aria-label="Preferred date" style={{ borderRadius: 100, padding: "14px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)" }} />
                       <select className="field" name="preferredTime" value={form.preferredTime} onChange={set} aria-label="Preferred time" style={{ borderRadius: 100, padding: "14px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)" }}>
                         {TIMES.map((t) => (
