@@ -19,12 +19,12 @@
   --hero-text: #ffffff;
   --hero-text-shadow: 0 2px 12px rgba(0,0,0,0.5), 0 0 40px rgba(0,0,0,0.2);
 
-  /* Footer — Orac primary blue in light mode */
-  --footer-bg: #01468b;
+  /* Footer — Orac logo navy & gear blue */
+  --footer-bg: #1F3B5B;
   --footer-text: #e2e8f0;
   --footer-muted: #a0c4e8;
-  --footer-heading: #ffffff;
-  --footer-border: rgba(255,255,255,0.15);
+  --footer-heading: #38bdf8;
+  --footer-border: rgba(255,255,255,0.12);
 
   /* Section accents */
   --section-accent-bg: #01468b;

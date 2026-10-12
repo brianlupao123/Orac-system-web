@@ -28,8 +28,8 @@ export default function Header() {
 
   useEffect(() => { setMenuOpen(false); }, [pathname]);
 
-  // Deep professional navy blue (easier on the eyes than bright gear blue)
-  const TOP_BAR_COLOR = "#1c2b42";
+  // Exact Orac Logo Navy (#1F3B5B)
+  const TOP_BAR_COLOR = "#1F3B5B";
 
   return (
     <>
@@ -41,12 +41,13 @@ export default function Header() {
       {/* ── ENTIRE HEADER WRAPPER (both bars stick together) ─── */}
       <div style={{ position: "sticky", top: 0, zIndex: 1000, display: "flex", flexDirection: "column", width: "100%" }}>
         
-        {/* ── TOP UTILITY BAR — Dark Navy ─── */}
+        {/* ── TOP UTILITY BAR — Exact Logo Navy #1F3B5B ─── */}
         <div className="top-utility-bar" style={{
           background: TOP_BAR_COLOR, color: "rgba(255,255,255,0.95)",
           fontSize: 12, padding: "6px 32px",
           display: "flex", justifyContent: "space-between", alignItems: "center",
-          flexWrap: "wrap", gap: 6
+          flexWrap: "wrap", gap: 6,
+          borderBottom: "1px solid rgba(58, 134, 192, 0.22)"
         }}>
           {/* Left: Phone + Email + Emergency */}
           <div style={{ display: "flex", gap: 18, alignItems: "center", fontWeight: 500, letterSpacing: "0.3px", flexWrap: "wrap" }}>
