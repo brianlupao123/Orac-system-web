@@ -4,6 +4,7 @@ import { nav, company } from "../data/content";
 import { useQuote } from "../context/QuoteContext";
 import { SOCIAL_LINKS } from "../data/social";
 import SearchOverlay from "./SearchOverlay";
+import QuoteIcon from "./QuoteIcon";
 
 export default function Header() {
   const { pathname } = useLocation();
@@ -263,30 +264,66 @@ export default function Header() {
               </button>
 
               {/* Request Quote Button */}
-              <Link to="/quote" className="btn btn-glow header-cta"
+              {/* Quote / RFQ Cart Button — Styled like Orac Logo */}
+              <Link
+                to="/quote"
+                title={items.length > 0 ? `Quote Cart: ${items.length} item${items.length === 1 ? "" : "s"} selected` : "Request a Quote / View RFQ Cart"}
+                aria-label="Request a Quote"
+                className="header-cta"
                 style={{
-                  padding: "8px 18px",
-                  fontSize: 12,
-                  borderRadius: 6,
-                  textTransform: "uppercase",
-                  letterSpacing: "0.5px",
-                  fontWeight: 700,
-                  whiteSpace: "nowrap",
-                  background: "var(--color-primary)",
-                  display: "flex",
+                  position: "relative",
+                  display: "inline-flex",
                   alignItems: "center",
-                  gap: 7
+                  justifyContent: "center",
+                  width: 44,
+                  height: 38,
+                  borderRadius: 8,
+                  background: items.length > 0 ? "rgba(1, 70, 139, 0.08)" : "transparent",
+                  border: "1.5px solid var(--color-border)",
+                  transition: "all 0.25s cubic-bezier(0.2, 0.8, 0.2, 1)",
+                  textDecoration: "none",
+                  cursor: "pointer",
+                  flexShrink: 0,
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.borderColor = "var(--color-primary)";
+                  e.currentTarget.style.background = "rgba(1, 70, 139, 0.1)";
+                  e.currentTarget.style.transform = "translateY(-1px)";
+                  e.currentTarget.style.boxShadow = "0 4px 12px rgba(1, 70, 139, 0.15)";
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.borderColor = "var(--color-border)";
+                  e.currentTarget.style.background = items.length > 0 ? "rgba(1, 70, 139, 0.08)" : "transparent";
+                  e.currentTarget.style.transform = "none";
+                  e.currentTarget.style.boxShadow = "none";
                 }}
               >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-                  <polyline points="14 2 14 8 20 8"/>
-                  <line x1="8" y1="13" x2="16" y2="13"/>
-                  <line x1="8" y1="17" x2="12" y2="17"/>
-                </svg>
-                Request Quote
+                <QuoteIcon size={26} />
+
+                {/* Floating item counter badge */}
                 {items.length > 0 && (
-                  <span style={{ background: "var(--color-secondary)", color: "white", borderRadius: "50%", padding: "1px 6px", fontSize: 10, fontWeight: 800 }}>{items.length}</span>
+                  <span
+                    style={{
+                      position: "absolute",
+                      top: -6,
+                      right: -6,
+                      background: "var(--color-primary)",
+                      color: "white",
+                      borderRadius: 100,
+                      minWidth: 18,
+                      height: 18,
+                      padding: "0 4px",
+                      fontSize: 10.5,
+                      fontWeight: 800,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      boxShadow: "0 2px 6px rgba(1, 70, 139, 0.4)",
+                      border: "2px solid #ffffff",
+                    }}
+                  >
+                    {items.length}
+                  </span>
                 )}
               </Link>
 
