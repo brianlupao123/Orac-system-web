@@ -5,11 +5,12 @@ import { useQuote } from "../context/QuoteContext";
 import { SOCIAL_LINKS } from "../data/social";
 import SearchOverlay from "./SearchOverlay";
 import QuoteIcon from "./QuoteIcon";
+import QuoteDrawer from "./QuoteDrawer";
 
 export default function Header() {
   const { pathname } = useLocation();
   const [searchOpen, setSearchOpen] = useState(false);
-  const { items } = useQuote();
+  const { items, toggleDrawer } = useQuote();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [showEmergency, setShowEmergency] = useState(true);
@@ -265,10 +266,11 @@ export default function Header() {
 
               {/* Request Quote Button */}
               {/* Quote / RFQ Cart Button — Styled like Orac Logo */}
-              <Link
-                to="/quote"
-                title={items.length > 0 ? `Quote Cart: ${items.length} item${items.length === 1 ? "" : "s"} selected` : "Request a Quote / View RFQ Cart"}
-                aria-label="Request a Quote"
+              <button
+                type="button"
+                onClick={toggleDrawer}
+                title={items.length > 0 ? `Quote Cart: ${items.length} item${items.length === 1 ? "" : "s"} selected — Click to open RFQ Drawer` : "Request a Quote / View RFQ Cart"}
+                aria-label="Toggle Quote Cart Drawer"
                 className="header-cta"
                 style={{
                   position: "relative",
@@ -281,9 +283,9 @@ export default function Header() {
                   background: items.length > 0 ? "rgba(1, 70, 139, 0.08)" : "transparent",
                   border: "1.5px solid var(--color-border)",
                   transition: "all 0.25s cubic-bezier(0.2, 0.8, 0.2, 1)",
-                  textDecoration: "none",
                   cursor: "pointer",
                   flexShrink: 0,
+                  outline: "none",
                 }}
                 onMouseEnter={(e) => {
                   e.currentTarget.style.borderColor = "var(--color-primary)";
@@ -325,7 +327,7 @@ export default function Header() {
                     {items.length}
                   </span>
                 )}
-              </Link>
+              </button>
 
               {/* Burger */}
               <button className="burger-btn" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? "Close menu" : "Open menu"} aria-expanded={menuOpen}
@@ -351,10 +353,15 @@ export default function Header() {
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m9 16 2 2 4-4"/></svg>
               Book Survey
             </Link>
-            <Link to="/quote" className="btn" style={{ padding: "8px 14px", fontSize: 12, fontWeight: 600, borderRadius: 4, display: "flex", alignItems: "center", gap: 6, textDecoration: "none" }}>
+            <button
+              type="button"
+              onClick={() => { setMenuOpen(false); toggleDrawer(); }}
+              className="btn"
+              style={{ padding: "8px 14px", fontSize: 12, fontWeight: 600, borderRadius: 4, display: "flex", alignItems: "center", gap: 6, cursor: "pointer", border: "none" }}
+            >
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="12" y2="17"/></svg>
-              Request Quote
-            </Link>
+              Request Quote {items.length > 0 && `(${items.length})`}
+            </button>
           </div>
           <div style={{ display: "flex", gap: 14, paddingTop: 10, alignItems: "center" }}>
             <button onClick={toggleTheme} style={{ background: "var(--color-bg-alt)", border: "1px solid var(--color-border)", borderRadius: "50%", width: 36, height: 36, cursor: "pointer", fontSize: 16, display: "flex", alignItems: "center", justifyContent: "center" }}>
@@ -368,6 +375,7 @@ export default function Header() {
           </div>
         </nav>
       )}
+      <QuoteDrawer />
       <SearchOverlay open={searchOpen} onClose={() => setSearchOpen(false)} />
     </>
   );

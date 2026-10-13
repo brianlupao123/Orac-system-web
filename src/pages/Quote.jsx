@@ -4,6 +4,8 @@ import PageBanner from "../components/PageBanner";
 import { PAGE_IMAGES } from "../components/HeroSlider";
 import { useQuote } from "../context/QuoteContext";
 import { submitEnquiry } from "../api";
+import { generateQuotePdf } from "../utils/generateQuotePdf";
+import { FileDown, Printer, CheckCircle } from "lucide-react";
 
 const EMPTY = { name: "", company: "", email: "", phone: "", siteLocation: "", serviceCategory: "", message: "", website: "" };
 
@@ -49,9 +51,10 @@ export default function Quote() {
         type: urgent ? "emergency" : "quote",
         items: items.map((i) => i.title),
       });
+      const submittedForm = { ...form };
       clear();
       setForm(EMPTY);
-      setStatus({ state: "done", id: res.id });
+      setStatus({ state: "done", id: res.id, savedForm: submittedForm });
     } catch (err) {
       setStatus({ state: "error", message: err.message });
     }
@@ -62,18 +65,34 @@ export default function Quote() {
       <>
         <PageBanner title="Request Received" />
         <section className="section">
-          <div className="container" style={{ maxWidth: 640 }}>
-            <h2>Thank you. We have your request.</h2>
-            <p>
-              Reference: <strong>{status.id}</strong>
-            </p>
-            <p style={{ color: "var(--color-text-muted)" }}>
-              A member of the team will contact you using the details you gave.
-              {urgent && " For an active breakdown, please also call us."}
-            </p>
-            <Link to="/services" className="btn">
-              Back to services
-            </Link>
+          <div className="container" style={{ maxWidth: 680 }}>
+            <div className="glass" style={{ padding: "40px 36px", borderRadius: 16, textAlign: "center" }}>
+              <div style={{ width: 64, height: 64, borderRadius: "50%", background: "rgba(112, 163, 9, 0.15)", color: "#70a309", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 20px" }}>
+                <CheckCircle size={36} />
+              </div>
+              <h2 style={{ fontSize: 26, margin: "0 0 10px", fontWeight: 700 }}>Thank you. We have received your request.</h2>
+              <p style={{ fontSize: 16, margin: "0 0 8px" }}>
+                Official Reference: <strong style={{ color: "var(--color-primary)", fontSize: 18 }}>{status.id}</strong>
+              </p>
+              <p style={{ color: "var(--color-text-muted)", fontSize: 14, lineHeight: 1.6, maxWidth: 520, margin: "0 auto 24px" }}>
+                Our Harare Technical Directorate has logged your scope. An engineering estimate will be generated within standard SLAs.
+                {urgent && " For an active breakdown, rapid response teams are notified immediately."}
+              </p>
+
+              <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
+                <button
+                  type="button"
+                  onClick={() => generateQuotePdf({ items, form: status.savedForm || form, urgent, referenceId: status.id })}
+                  className="btn btn-glow"
+                  style={{ padding: "12px 24px", fontSize: 13, borderRadius: 100, display: "inline-flex", alignItems: "center", gap: 8 }}
+                >
+                  <FileDown size={16} /> Download Official PDF RFQ
+                </button>
+                <Link to="/services" className="btn-outline" style={{ padding: "12px 24px", fontSize: 13, borderRadius: 100 }}>
+                  Back to Services
+                </Link>
+              </div>
+            </div>
           </div>
         </section>
       </>
@@ -90,7 +109,34 @@ export default function Quote() {
       <section className="section" style={{ background: "var(--color-bg-alt)" }}>
         <div className="container" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: 36, alignItems: "start" }}>
           <div className="glass" style={{ padding: "36px 30px", borderRadius: 16 }}>
-            <h2 style={{ fontSize: 24, margin: "0 0 16px", fontWeight: 700 }}>Your Quote List</h2>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16, flexWrap: "wrap", gap: 10 }}>
+              <h2 style={{ fontSize: 24, margin: 0, fontWeight: 700 }}>Your Quote List</h2>
+              {items.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => generateQuotePdf({ items, form, urgent })}
+                  title="Generate printable PDF of current selection"
+                  style={{
+                    background: "rgba(58, 134, 192, 0.1)",
+                    color: "var(--color-primary)",
+                    border: "1px solid rgba(58, 134, 192, 0.3)",
+                    padding: "6px 14px",
+                    borderRadius: 100,
+                    fontSize: 12,
+                    fontWeight: 700,
+                    cursor: "pointer",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 6,
+                    transition: "all 0.2s"
+                  }}
+                  onMouseEnter={(e) => e.currentTarget.style.background = "rgba(58, 134, 192, 0.2)"}
+                  onMouseLeave={(e) => e.currentTarget.style.background = "rgba(58, 134, 192, 0.1)"}
+                >
+                  <FileDown size={14} /> Download PDF RFQ
+                </button>
+              )}
+            </div>
             {items.length === 0 ? (
               <p style={{ color: "var(--color-text-muted)", fontSize: 14, lineHeight: 1.6 }}>
                 Nothing added yet. <Link to="/services" style={{ color: "var(--color-primary)", fontWeight: 700 }}>Browse our services</Link> to add specific capabilities or items, or simply describe what you need in the form.

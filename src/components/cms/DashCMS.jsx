@@ -12,6 +12,10 @@ import {
   savePage,
   resetPage,
   COMMON_ORAC_IMAGES,
+  getWpConfig,
+  saveWpConfig,
+  testWpConnection,
+  syncWpPostsToLocal,
 } from "../../data/cmsStore";
 import {
   FileText,
@@ -25,6 +29,11 @@ import {
   Globe,
   RefreshCw,
   ExternalLink,
+  Settings,
+  Wifi,
+  CloudDownload,
+  CheckCircle2,
+  AlertCircle,
 } from "lucide-react";
 
 export default function DashCMS() {
@@ -33,6 +42,13 @@ export default function DashCMS() {
   const [projects, setProjects] = useState([]);
   const [comments, setComments] = useState([]);
   const [pages, setPages] = useState([]);
+
+  // WordPress live sync state
+  const [wpConfig, setWpConfig] = useState(getWpConfig);
+  const [showWpSettings, setShowWpSettings] = useState(false);
+  const [wpTesting, setWpTesting] = useState(false);
+  const [wpSyncing, setWpSyncing] = useState(false);
+  const [wpStatusMsg, setWpStatusMsg] = useState(null);
 
   // Post form state
   const [editingPost, setEditingPost] = useState(null);
@@ -180,6 +196,44 @@ export default function DashCMS() {
     }
   };
 
+  // ── WordPress REST API Handlers ───────────────────────────────
+  const handleTestWp = async () => {
+    setWpTesting(true);
+    setWpStatusMsg(null);
+    const res = await testWpConnection(wpConfig.apiUrl);
+    setWpTesting(false);
+    setWpStatusMsg(res);
+  };
+
+  const handleSyncWp = async () => {
+    setWpSyncing(true);
+    setWpStatusMsg(null);
+    try {
+      const res = await syncWpPostsToLocal();
+      setWpSyncing(false);
+      setWpStatusMsg({
+        ok: res.ok,
+        message: res.ok
+          ? `✓ Successfully synced ${res.count} articles from live WordPress REST API!`
+          : res.message,
+      });
+      refreshAll();
+    } catch (err) {
+      setWpSyncing(false);
+      setWpStatusMsg({
+        ok: false,
+        message: `Sync connection error: ${err.message}. Check WordPress endpoint or network.`,
+      });
+    }
+  };
+
+  const handleSaveWpConfig = (e) => {
+    e.preventDefault();
+    saveWpConfig(wpConfig);
+    setWpStatusMsg({ ok: true, message: "WordPress REST API configuration saved." });
+    setTimeout(() => setShowWpSettings(false), 2000);
+  };
+
   // ── WordPress Export ───────────────────────────────────────────
   const handleExportWordpressJson = () => {
     const payload = {
@@ -204,47 +258,177 @@ export default function DashCMS() {
       <div
         className="glass"
         style={{
-          padding: "16px 20px",
+          padding: "18px 22px",
           borderRadius: 14,
           marginBottom: 24,
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          flexWrap: "wrap",
-          gap: 12,
           borderLeft: "4px solid var(--color-primary)",
         }}
       >
-        <div>
-          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <Globe size={18} color="var(--color-primary)" />
-            <strong style={{ fontSize: 14 }}>Orac Systems Enterprise CMS Engine</strong>
-            <span
-              style={{
-                fontSize: 11,
-                background: "rgba(58, 134, 192, 0.15)",
-                color: "var(--color-primary)",
-                padding: "2px 8px",
-                borderRadius: 100,
-                fontWeight: 700,
-              }}
-            >
-              Live Sync Active
-            </span>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 14 }}>
+          <div>
+            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <Globe size={18} color="var(--color-primary)" />
+              <strong style={{ fontSize: 14 }}>Orac Systems Enterprise CMS Engine</strong>
+              <span
+                style={{
+                  fontSize: 11,
+                  background: "rgba(58, 134, 192, 0.15)",
+                  color: "var(--color-primary)",
+                  padding: "2px 8px",
+                  borderRadius: 100,
+                  fontWeight: 700,
+                }}
+              >
+                WordPress REST API Ready
+              </span>
+            </div>
+            <p style={{ margin: "4px 0 0", fontSize: 12.5, color: "var(--color-text-muted)" }}>
+              Endpoint: <code style={{ fontSize: 12, background: "rgba(0,0,0,0.05)", padding: "1px 6px", borderRadius: 4 }}>{wpConfig.apiUrl}</code>
+              {wpConfig.lastSync && (
+                <span> · Last Sync: {new Date(wpConfig.lastSync).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+              )}
+            </p>
           </div>
-          <p style={{ margin: "4px 0 0", fontSize: 12.5, color: "var(--color-text-muted)" }}>
-            Manage public posts, project case studies, page hero copy, and moderate visitor feedback.
-          </p>
+
+          <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+            <button
+              type="button"
+              onClick={handleSyncWp}
+              disabled={wpSyncing}
+              className="btn btn-glow"
+              style={{ padding: "8px 16px", fontSize: 12, borderRadius: 100, display: "inline-flex", alignItems: "center", gap: 6 }}
+            >
+              <CloudDownload size={13} />
+              {wpSyncing ? "Syncing..." : "Sync from WordPress"}
+            </button>
+
+            <button
+              type="button"
+              onClick={handleTestWp}
+              disabled={wpTesting}
+              className="btn-outline"
+              style={{ padding: "8px 14px", fontSize: 12, borderRadius: 100, display: "inline-flex", alignItems: "center", gap: 6 }}
+            >
+              <Wifi size={13} />
+              {wpTesting ? "Testing..." : "Test WP Connection"}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setShowWpSettings(!showWpSettings)}
+              className="btn-outline"
+              style={{ padding: "8px 12px", fontSize: 12, borderRadius: 100, display: "inline-flex", alignItems: "center", gap: 6 }}
+              title="Configure WordPress Endpoint & Credentials"
+            >
+              <Settings size={13} />
+              Settings
+            </button>
+
+            <button
+              type="button"
+              onClick={handleExportWordpressJson}
+              className="btn-outline"
+              style={{ padding: "8px 14px", fontSize: 12, borderRadius: 100, display: "inline-flex", alignItems: "center", gap: 6 }}
+            >
+              <ExternalLink size={13} /> Export JSON
+            </button>
+          </div>
         </div>
 
-        <button
-          type="button"
-          onClick={handleExportWordpressJson}
-          className="btn-outline"
-          style={{ padding: "8px 16px", fontSize: 12, borderRadius: 100, display: "inline-flex", alignItems: "center", gap: 6 }}
-        >
-          <ExternalLink size={13} /> Export WordPress JSON
-        </button>
+        {/* Live Feedback Message */}
+        {wpStatusMsg && (
+          <div
+            style={{
+              marginTop: 14,
+              padding: "10px 14px",
+              borderRadius: 8,
+              fontSize: 12.5,
+              fontWeight: 600,
+              background: wpStatusMsg.ok ? "rgba(112, 163, 9, 0.12)" : "rgba(239, 68, 68, 0.12)",
+              color: wpStatusMsg.ok ? "#3f6212" : "#991b1b",
+              border: `1px solid ${wpStatusMsg.ok ? "rgba(112, 163, 9, 0.3)" : "rgba(239, 68, 68, 0.3)"}`,
+              display: "flex",
+              alignItems: "center",
+              gap: 8,
+            }}
+          >
+            {wpStatusMsg.ok ? <CheckCircle2 size={16} /> : <AlertCircle size={16} />}
+            <span>{wpStatusMsg.message}</span>
+          </div>
+        )}
+
+        {/* Expandable WordPress REST API Configuration Form */}
+        {showWpSettings && (
+          <form
+            onSubmit={handleSaveWpConfig}
+            style={{
+              marginTop: 16,
+              paddingTop: 16,
+              borderTop: "1px solid var(--color-border)",
+              display: "grid",
+              gap: 12,
+            }}
+          >
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 12 }}>
+              <div>
+                <label style={{ display: "block", fontSize: 12, fontWeight: 700, marginBottom: 4 }}>
+                  WordPress REST API Endpoint:
+                </label>
+                <input
+                  type="url"
+                  className="field"
+                  value={wpConfig.apiUrl}
+                  onChange={(e) => setWpConfig({ ...wpConfig, apiUrl: e.target.value })}
+                  placeholder="https://oracsystems.co.zw/wp-json/wp/v2"
+                  required
+                  style={{ width: "100%", padding: "8px 12px", fontSize: 13, borderRadius: 6 }}
+                />
+              </div>
+
+              <div>
+                <label style={{ display: "block", fontSize: 12, fontWeight: 700, marginBottom: 4 }}>
+                  WP Username (Optional for Publishing):
+                </label>
+                <input
+                  type="text"
+                  className="field"
+                  value={wpConfig.username}
+                  onChange={(e) => setWpConfig({ ...wpConfig, username: e.target.value })}
+                  placeholder="admin or editor username"
+                  style={{ width: "100%", padding: "8px 12px", fontSize: 13, borderRadius: 6 }}
+                />
+              </div>
+
+              <div>
+                <label style={{ display: "block", fontSize: 12, fontWeight: 700, marginBottom: 4 }}>
+                  Application Password (Optional):
+                </label>
+                <input
+                  type="password"
+                  className="field"
+                  value={wpConfig.appPassword}
+                  onChange={(e) => setWpConfig({ ...wpConfig, appPassword: e.target.value })}
+                  placeholder="xxxx xxxx xxxx xxxx"
+                  style={{ width: "100%", padding: "8px 12px", fontSize: 13, borderRadius: 6 }}
+                />
+              </div>
+            </div>
+
+            <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+              <button type="submit" className="btn btn-glow" style={{ padding: "8px 20px", fontSize: 12, borderRadius: 100 }}>
+                Save Settings
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowWpSettings(false)}
+                className="btn-outline"
+                style={{ padding: "8px 16px", fontSize: 12, borderRadius: 100 }}
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        )}
       </div>
 
       {/* Main CMS Tab Navigation */}

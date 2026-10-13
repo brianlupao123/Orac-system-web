@@ -353,3 +353,178 @@ export function resetPage(id) {
   return savePage(defaultP);
 }
 
+// ─── WORDPRESS REST API INTEGRATION ────────────────────────────
+const WP_CONFIG_KEY = "orac_wp_config";
+
+export const DEFAULT_WP_CONFIG = {
+  apiUrl: "https://oracsystems.co.zw/wp-json/wp/v2",
+  username: "",
+  appPassword: "",
+  autoSync: false,
+  lastSync: null,
+};
+
+export function getWpConfig() {
+  if (typeof window === "undefined") return DEFAULT_WP_CONFIG;
+  try {
+    const raw = localStorage.getItem(WP_CONFIG_KEY);
+    return raw ? { ...DEFAULT_WP_CONFIG, ...JSON.parse(raw) } : DEFAULT_WP_CONFIG;
+  } catch {
+    return DEFAULT_WP_CONFIG;
+  }
+}
+
+export function saveWpConfig(cfg) {
+  const updated = { ...getWpConfig(), ...cfg };
+  localStorage.setItem(WP_CONFIG_KEY, JSON.stringify(updated));
+  return updated;
+}
+
+/**
+ * Tests reachability of the WordPress REST API endpoint
+ */
+export async function testWpConnection(customUrl = null) {
+  const cfg = getWpConfig();
+  const url = (customUrl || cfg.apiUrl || "").replace(/\/+$/, "");
+
+  if (!url) {
+    return { ok: false, message: "Please provide a valid WordPress REST API URL." };
+  }
+
+  try {
+    const res = await fetch(`${url}/posts?per_page=1`, {
+      method: "GET",
+      headers: { "Accept": "application/json" },
+    });
+
+    if (res.ok) {
+      const data = await res.json();
+      return {
+        ok: true,
+        status: res.status,
+        message: `Successfully connected to WordPress REST API (${Array.isArray(data) ? data.length : 0} sample post reachable).`,
+        postCount: Array.isArray(data) ? data.length : 0,
+      };
+    } else {
+      return {
+        ok: false,
+        status: res.status,
+        message: `WordPress responded with HTTP status ${res.status} (${res.statusText}). Check endpoint URL or server permissions.`,
+      };
+    }
+  } catch (err) {
+    // Usually CORS or network failure
+    return {
+      ok: false,
+      message: `Could not connect to ${url}. Reason: ${err.message}. If running in browser across different domains, enable CORS on WordPress or use local proxy.`,
+    };
+  }
+}
+
+/**
+ * Fetches recent published posts from WordPress REST API
+ */
+export async function fetchWpPosts() {
+  const cfg = getWpConfig();
+  const url = cfg.apiUrl.replace(/\/+$/, "");
+
+  try {
+    const res = await fetch(`${url}/posts?_embed&per_page=20`, {
+      method: "GET",
+      headers: { "Accept": "application/json" },
+    });
+
+    if (!res.ok) throw new Error(`HTTP ${res.status}: ${res.statusText}`);
+
+    const rawPosts = await res.json();
+    if (!Array.isArray(rawPosts)) return [];
+
+    return rawPosts.map((wp) => {
+      // Extract featured media if available
+      const media = wp._embedded?.["wp:featuredmedia"]?.[0]?.source_url;
+      // Clean HTML tags from excerpt
+      const cleanExcerpt = wp.excerpt?.rendered
+        ? wp.excerpt.rendered.replace(/<[^>]*>?/gm, "").trim()
+        : "";
+
+      return {
+        id: `wp-${wp.id}`,
+        title: wp.title?.rendered ? wp.title.rendered.replace(/<[^>]*>?/gm, "") : "Untitled Post",
+        date: new Date(wp.date).toLocaleDateString("en-GB", { month: "short", year: "numeric" }),
+        excerpt: cleanExcerpt.slice(0, 240) + (cleanExcerpt.length > 240 ? "..." : ""),
+        content: wp.content?.rendered || cleanExcerpt,
+        category: "WordPress News",
+        image: media || COMMON_ORAC_IMAGES[0].url,
+        likes: Math.floor(Math.random() * 20) + 10,
+        isWpSynced: true,
+      };
+    });
+  } catch (err) {
+    console.warn("fetchWpPosts error:", err.message);
+    throw err;
+  }
+}
+
+/**
+ * Synchronizes live WordPress posts into local storage
+ */
+export async function syncWpPostsToLocal() {
+  const wpPosts = await fetchWpPosts();
+  if (!wpPosts.length) return { ok: false, count: 0, message: "No posts returned from WordPress." };
+
+  const localPosts = getPosts();
+  // Merge: Keep local posts that aren't WP synced, prepend WP posts
+  const existingNonWp = localPosts.filter((p) => !p.id.startsWith("wp-"));
+  const merged = [...wpPosts, ...existingNonWp];
+
+  localStorage.setItem(POSTS_KEY, JSON.stringify(merged));
+  saveWpConfig({ lastSync: new Date().toISOString() });
+
+  return { ok: true, count: wpPosts.length, total: merged.length };
+}
+
+/**
+ * Pushes a post to WordPress REST API using Application Passwords (if credentials present)
+ */
+export async function pushPostToWp(post) {
+  const cfg = getWpConfig();
+  const url = cfg.apiUrl.replace(/\/+$/, "");
+
+  if (!cfg.username || !cfg.appPassword) {
+    return {
+      ok: false,
+      requiresAuth: true,
+      message: "WordPress Application Password is required to publish directly. You can configure it in WordPress Settings or use the 'Export WordPress JSON' tool.",
+    };
+  }
+
+  const authHeader = "Basic " + btoa(`${cfg.username}:${cfg.appPassword}`);
+
+  try {
+    const res = await fetch(`${url}/posts`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": authHeader,
+      },
+      body: JSON.stringify({
+        title: post.title,
+        content: post.content || post.excerpt,
+        excerpt: post.excerpt,
+        status: "publish",
+      }),
+    });
+
+    if (res.ok) {
+      const created = await res.json();
+      return { ok: true, id: created.id, link: created.link, message: "Published successfully to WordPress!" };
+    } else {
+      const errData = await res.json().catch(() => ({}));
+      return { ok: false, status: res.status, message: errData.message || `WordPress rejected publish with status ${res.status}.` };
+    }
+  } catch (err) {
+    return { ok: false, message: `Failed to push to WordPress: ${err.message}` };
+  }
+}
+
+
