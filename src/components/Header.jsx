@@ -163,8 +163,8 @@ export default function Header() {
                       className={`nav-link ${pathname === item.path ? "active" : ""}`}
                       aria-current={pathname === item.path ? "page" : undefined}
                       style={{ 
-                        fontSize: 14.5, 
-                        fontWeight: pathname === item.path ? 800 : 650,
+                        fontSize: 15, 
+                        fontWeight: pathname === item.path ? 700 : 600,
                         letterSpacing: "0.2px", 
                         whiteSpace: "nowrap", 
                         display: "inline-flex", 
