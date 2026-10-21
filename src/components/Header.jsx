@@ -45,44 +45,71 @@ export default function Header() {
         
         {/* ── TOP UTILITY BAR — Exact Logo Navy #1F3B5B ─── */}
         <div className="top-utility-bar" style={{
-          background: TOP_BAR_COLOR, color: "rgba(255,255,255,0.95)",
-          fontSize: 12, padding: "6px 32px",
+          background: TOP_BAR_COLOR, color: "rgba(255,255,255,0.92)",
+          fontSize: 12, padding: "7px 32px",
           display: "flex", justifyContent: "space-between", alignItems: "center",
-          flexWrap: "wrap", gap: 6,
-          borderBottom: "1px solid rgba(58, 134, 192, 0.22)"
+          gap: 16, borderBottom: "1px solid rgba(58, 134, 192, 0.22)",
+          whiteSpace: "nowrap"
         }}>
-          {/* Left: Phone + Email + Emergency */}
-          <div style={{ display: "flex", gap: 18, alignItems: "center", fontWeight: 500, letterSpacing: "0.3px", flexWrap: "wrap" }}>
-            <a href={`tel:${company.headOffice.tel.replace(/\s/g, "")}`} style={{ color: "inherit", textDecoration: "none", display: "flex", alignItems: "center", gap: 5 }}>
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-              {company.headOffice.tel}
+          {/* Left: Phone + Email + Emergency Pill */}
+          <div style={{ display: "flex", gap: 16, alignItems: "center", fontWeight: 500, letterSpacing: "0.2px" }}>
+            <a href={`tel:${company.headOffice.tel.replace(/\s/g, "")}`} style={{ color: "inherit", textDecoration: "none", display: "flex", alignItems: "center", gap: 6, transition: "color 0.2s" }}
+              onMouseEnter={(e) => e.currentTarget.style.color = "var(--color-gear-blue, #3895da)"}
+              onMouseLeave={(e) => e.currentTarget.style.color = "inherit"}
+            >
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              <span>{company.headOffice.tel}</span>
             </a>
-            <a href={`mailto:${company.headOffice.email}`} className="hide-mobile" style={{ color: "inherit", textDecoration: "none", display: "flex", alignItems: "center", gap: 5 }}>
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-              {company.headOffice.email}
+            <span style={{ color: "rgba(255,255,255,0.22)" }}>|</span>
+            <a href={`mailto:${company.headOffice.email}`} className="hide-mobile" style={{ color: "inherit", textDecoration: "none", display: "flex", alignItems: "center", gap: 6, transition: "color 0.2s" }}
+              onMouseEnter={(e) => e.currentTarget.style.color = "var(--color-gear-blue, #3895da)"}
+              onMouseLeave={(e) => e.currentTarget.style.color = "inherit"}
+            >
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+              <span>{company.headOffice.email}</span>
             </a>
             {showEmergency && (
               <>
-                <span style={{ color: "rgba(255,255,255,0.25)" }}>|</span>
-                <div style={{ display: "flex", alignItems: "center", gap: 6, fontWeight: 600 }}>
-                  <span style={{ display: "inline-block", width: 7, height: 7, borderRadius: "50%", background: "#ef4444", boxShadow: "0 0 6px #ef4444" }}></span>
-                  <span>24/7 Emergency</span>
-                  <a href={`tel:${company.emergencyPhone.replace(/\s/g, "")}`} style={{ color: "#fbbf24", textDecoration: "none", fontWeight: 700 }}>{company.emergencyPhone}</a>
-                  <button onClick={() => setShowEmergency(false)} style={{ background: "none", border: "none", color: "rgba(255,255,255,0.5)", cursor: "pointer", fontSize: 13, padding: "0 2px", lineHeight: 1 }}>×</button>
+                <span style={{ color: "rgba(255,255,255,0.22)" }}>|</span>
+                <div style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                  <a href={`tel:${company.emergencyPhone.replace(/\s/g, "")}`}
+                    style={{
+                      display: "inline-flex", alignItems: "center", gap: 6,
+                      padding: "2px 10px", borderRadius: 100,
+                      background: "rgba(239, 68, 68, 0.16)",
+                      border: "1px solid rgba(239, 68, 68, 0.35)",
+                      color: "#fca5a5", textDecoration: "none",
+                      fontWeight: 600, fontSize: 11, letterSpacing: "0.3px",
+                      transition: "all 0.2s ease"
+                    }}
+                    onMouseEnter={(e) => { e.currentTarget.style.background = "rgba(239, 68, 68, 0.28)"; e.currentTarget.style.color = "#ffffff"; }}
+                    onMouseLeave={(e) => { e.currentTarget.style.background = "rgba(239, 68, 68, 0.16)"; e.currentTarget.style.color = "#fca5a5"; }}
+                    title={`Call 24/7 Breakdown: ${company.emergencyPhone}`}
+                  >
+                    <span style={{ display: "inline-block", width: 6, height: 6, borderRadius: "50%", background: "#ef4444", boxShadow: "0 0 6px #ef4444" }}></span>
+                    <span>24/7 Breakdown Response</span>
+                  </a>
+                  <button onClick={() => setShowEmergency(false)} style={{ background: "none", border: "none", color: "rgba(255,255,255,0.4)", cursor: "pointer", fontSize: 13, padding: "0 2px", lineHeight: 1 }} title="Dismiss">×</button>
                 </div>
               </>
             )}
           </div>
 
-          {/* Right: Social icons */}
-          <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
-            {SOCIAL_LINKS.map((s) => (
-              <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label}
-                style={{ textDecoration: "none", width: 20, height: 20, display: "inline-flex", alignItems: "center", justifyContent: "center", transition: "transform 0.2s, opacity 0.2s", opacity: 0.9 }}
-                onMouseEnter={(e) => { e.currentTarget.style.transform = "scale(1.15)"; e.currentTarget.style.opacity = "1"; }}
-                onMouseLeave={(e) => { e.currentTarget.style.transform = "scale(1)"; e.currentTarget.style.opacity = "0.9"; }}
-              >{s.icon}</a>
-            ))}
+          {/* Right: Regional Footprint + Socials */}
+          <div style={{ display: "flex", gap: 14, alignItems: "center" }}>
+            <span className="hide-mobile" style={{ fontSize: 11, color: "rgba(255,255,255,0.65)", letterSpacing: "0.3px" }}>
+              Harare • Kwekwe • Bulawayo
+            </span>
+            <span className="hide-mobile" style={{ color: "rgba(255,255,255,0.22)" }}>|</span>
+            <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+              {SOCIAL_LINKS.map((s) => (
+                <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label}
+                  style={{ textDecoration: "none", width: 20, height: 20, display: "inline-flex", alignItems: "center", justifyContent: "center", transition: "transform 0.2s, opacity 0.2s", opacity: 0.85 }}
+                  onMouseEnter={(e) => { e.currentTarget.style.transform = "scale(1.15)"; e.currentTarget.style.opacity = "1"; }}
+                  onMouseLeave={(e) => { e.currentTarget.style.transform = "scale(1)"; e.currentTarget.style.opacity = "0.85"; }}
+                >{s.icon}</a>
+              ))}
+            </div>
           </div>
         </div>
 
