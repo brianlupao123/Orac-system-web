@@ -9,7 +9,7 @@
   --color-accent: #c99738;
   --color-gear-blue: #3895da;     /* Orac logo outer gear azure */
   --color-gear-glow: rgba(56, 149, 218, 0.45);
-  --color-nav-text: #3895da;      /* Nav content in Gear Blue #3895da */
+  --color-nav-text: #2b6d99;      /* Nav content in Gear Blue #3895da */
   --color-nav-hover: #01468b;     /* Deep navy on hover */
   --color-nav-active: #01468b;    /* Deep navy active page anchor */
   --color-text: #1e293b;
@@ -188,7 +188,7 @@ h1, h2, h3 { color: var(--color-primary); margin: 0 0 12px; font-family: var(--f
   position: relative;
   font-weight: 600;
   font-size: 13.5px;
-  letter-spacing: 0.5px;
+  letter-spacing: 1.2px;
   text-transform: uppercase;
   color: var(--color-nav-text, #3895da);
   text-decoration: none;
