@@ -1,4 +1,4 @@
-import { saveEnquiry as saveToCms } from "./data/cmsStore.js";
+import { saveEnquiry as saveToCms, getClientAvailability } from "./data/cmsStore.js";
 
 // ── INTEGRATED API ────────────────────────────────────────────────────────
 // Connects to either:
@@ -190,13 +190,26 @@ export async function submitEnquiry(form = {}) {
   }
 }
 
-// Survey time slots that can be booked online (served by demo server).
+// Survey time slots that can be booked online (served by demo server with CMS store fallback).
 export async function fetchSlots(days = 21) {
-  const res = await fetch(`/api/slots?days=${days}`).catch(() => null);
-  if (!res || !res.ok) {
-    return { enabled: false, days: [] };
+  let res = null;
+  try {
+    res = await fetch(`/api/slots?days=${days}`);
+  } catch (e) {
+    // Demo server network unreachable
   }
-  return res.json().catch(() => ({ enabled: false, days: [] }));
+
+  if (res && res.ok) {
+    const data = await res.json().catch(() => null);
+    if (data && data.days) return data;
+  }
+
+  // Graceful fallback to client CMS schedule store when running on Vercel Edge or WordPress static!
+  if (typeof window !== "undefined") {
+    return getClientAvailability(days);
+  }
+
+  return { enabled: false, days: [] };
 }
 
 // ── LOCAL FAQ FIXTURES (synced with server/faqs.json) ─────────────────

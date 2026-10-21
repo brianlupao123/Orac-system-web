@@ -1,10 +1,12 @@
 import { newsPosts as defaultNews, caseStudies as defaultProjects } from "./content.js";
+import { DEFAULT_ORAC_SCHEDULE, calculateAvailability } from "../utils/scheduleEngine.js";
 
 const POSTS_KEY = "orac_cms_posts";
 const PROJECTS_KEY = "orac_cms_projects";
 const COMMENTS_KEY = "orac_cms_comments";
 const LIKES_KEY = "orac_cms_likes";
 const ENQUIRIES_KEY = "orac_cms_enquiries";
+const SCHEDULE_KEY = "orac_cms_schedule";
 
 // Initialize sample data from content.js if empty
 function initStore() {
@@ -219,6 +221,35 @@ export function deleteStoredEnquiry(id) {
   const all = getEnquiries().filter((e) => e.id !== id);
   localStorage.setItem(ENQUIRIES_KEY, JSON.stringify(all));
   return all;
+}
+
+// ─── SITE SURVEY SCHEDULE & AVAILABILITY STORE ───────────────────
+export function getStoredSchedule() {
+  initStore();
+  try {
+    const raw = localStorage.getItem(SCHEDULE_KEY);
+    return raw ? { ...DEFAULT_ORAC_SCHEDULE, ...JSON.parse(raw) } : { ...DEFAULT_ORAC_SCHEDULE };
+  } catch {
+    return { ...DEFAULT_ORAC_SCHEDULE };
+  }
+}
+
+export function saveStoredSchedule(schedule) {
+  initStore();
+  const merged = { ...DEFAULT_ORAC_SCHEDULE, ...schedule };
+  localStorage.setItem(SCHEDULE_KEY, JSON.stringify(merged));
+  return merged;
+}
+
+export function getClientAvailability(days = 21) {
+  const sched = getStoredSchedule();
+  const bookings = getEnquiries().filter((e) => e.type === "survey" || e.slotDate);
+  const calculatedDays = calculateAvailability(sched, null, days, bookings);
+  return {
+    enabled: sched.enabled,
+    timezone: "Africa/Harare (UTC+2)",
+    days: calculatedDays,
+  };
 }
 
 // ─── LIKES ──────────────────────────────────────────────────────

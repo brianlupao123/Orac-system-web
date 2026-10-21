@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { downloadCsv, fetchChatGaps, fetchEnquiries, getToken, login, setToken, updateEnquiry } from "../adminApi";
 import DashCMS from "../components/cms/DashCMS";
-import { Inbox, Globe, Download, LogOut } from "lucide-react";
+import DashSchedule from "../components/cms/DashSchedule";
+import { Inbox, Globe, Download, LogOut, Calendar } from "lucide-react";
 
 const STATUSES = ["new", "contacted", "quoted", "won", "lost"];
 const TYPE_LABEL = { quote: "Quote", emergency: "EMERGENCY", contact: "Contact", survey: "Survey", chat: "Chat" };
@@ -190,6 +191,14 @@ function Dashboard({ onLogout }) {
           >
             <Globe size={16} /> Content Management (CMS)
           </button>
+          <button
+            type="button"
+            onClick={() => setMainSection("schedule")}
+            className={mainSection === "schedule" ? "btn" : "btn-outline"}
+            style={{ padding: "10px 22px", fontSize: 13, borderRadius: 100, display: "inline-flex", alignItems: "center", gap: 8 }}
+          >
+            <Calendar size={16} /> Site Surveys &amp; Mobilization
+          </button>
 
           <span style={{ marginLeft: "auto", display: "flex", gap: 8 }}>
             {mainSection === "enquiries" && (
@@ -205,6 +214,8 @@ function Dashboard({ onLogout }) {
 
         {mainSection === "cms" ? (
           <DashCMS />
+        ) : mainSection === "schedule" ? (
+          <DashSchedule />
         ) : (
           <>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center", marginBottom: 16 }}>
