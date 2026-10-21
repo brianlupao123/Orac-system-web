@@ -4,9 +4,8 @@ import PageBanner from "../components/PageBanner";
 import { PAGE_IMAGES } from "../components/HeroSlider";
 import { newsPosts } from "../data/content";
 import { getPosts } from "../data/cmsStore";
-import LikeButton from "../components/cms/LikeButton";
+import EngagementBar from "../components/cms/EngagementBar";
 import CommentSection from "../components/cms/CommentSection";
-import { MessageSquare } from "lucide-react";
 
 const NEWS_IMAGES = [
   "https://oracsystems.co.zw/wp-content/uploads/2026/06/OSP004.jpg",
@@ -22,6 +21,24 @@ export default function News() {
     const list = getPosts();
     setPostsList(list.length > 0 ? list : newsPosts);
   }, []);
+
+  // Smooth scroll to targeted post if URL has #hash
+  useEffect(() => {
+    if (typeof window !== "undefined" && window.location.hash) {
+      const id = window.location.hash;
+      const el = document.querySelector(id);
+      if (el) {
+        setTimeout(() => {
+          el.scrollIntoView({ behavior: "smooth", block: "center" });
+          el.style.borderColor = "var(--color-primary)";
+          el.style.boxShadow = "0 0 0 2px var(--color-primary)";
+          setTimeout(() => {
+            el.style.boxShadow = "";
+          }, 2000);
+        }, 350);
+      }
+    }
+  }, [postsList]);
 
   return (
     <>
@@ -39,6 +56,7 @@ export default function News() {
             return (
               <article
                 key={postId}
+                id={postId}
                 className="glass"
                 style={{
                   borderRadius: 16,
@@ -98,32 +116,21 @@ export default function News() {
                     {post.excerpt}
                   </p>
 
-                  {/* Engagement Bar */}
-                  <div style={{ borderTop: "1px solid rgba(0,0,0,0.06)", paddingTop: 14, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                    <LikeButton targetId={postId} initialCount={post.likes || 8} type="post" />
-
-                    <button
-                      type="button"
-                      onClick={() => setActiveCommentId(activeCommentId === postId ? null : postId)}
-                      style={{
-                        background: "none",
-                        border: "none",
-                        color: "var(--color-primary)",
-                        fontSize: 13,
-                        fontWeight: 700,
-                        cursor: "pointer",
-                        padding: 0,
-                        display: "flex",
-                        alignItems: "center",
-                        gap: 5,
-                      }}
-                    >
-                      <MessageSquare size={14} /> {activeCommentId === postId ? "Hide Discussion" : "Comments"}
-                    </button>
-                  </div>
+                  {/* Reusable B2B Engagement Bar (Like + Social Share + Comments) */}
+                  <EngagementBar
+                    targetId={postId}
+                    title={post.title}
+                    summary={post.excerpt}
+                    type="post"
+                    initialLikes={post.likes || 10}
+                    commentsOpen={activeCommentId === postId}
+                    onToggleComments={() => setActiveCommentId(activeCommentId === postId ? null : postId)}
+                  />
 
                   {activeCommentId === postId && (
-                    <CommentSection targetId={postId} title="Discussion & Inquiries" />
+                    <div style={{ marginTop: 14 }}>
+                      <CommentSection targetId={postId} title="Discussion & Inquiries" />
+                    </div>
                   )}
                 </div>
               </article>
@@ -148,12 +155,16 @@ export default function News() {
           <h2 style={{ fontSize: "clamp(28px, 4vw, 36px)", margin: "0 0 16px", fontWeight: 700, letterSpacing: -0.5 }}>
             Stay Updated on Our Operations
           </h2>
-          <p style={{ opacity: 0.8, fontSize: 16, margin: "0 auto 32px", maxWidth: 600, lineHeight: 1.6 }}>
-            Stay updated on new projects, capital equipment acquisitions, and service expansions across Zimbabwe.
+          <p style={{ fontSize: 16, opacity: 0.85, margin: "0 auto 32px", lineHeight: 1.6, maxWidth: 600 }}>
+            Connect with our technical directors for direct engineering consultations, planned shutdown bookings, or equipment procurement specifications.
           </p>
           <div style={{ display: "flex", gap: 16, justifyContent: "center", flexWrap: "wrap" }}>
-            <Link to="/projects" className="btn btn-glow" style={{ padding: "14px 32px", fontSize: 15, borderRadius: 100, background: "var(--color-primary)", color: "white", border: "none", boxShadow: "0 4px 15px rgba(58,134,192,0.4)" }}>View Project Portfolio</Link>
-            <Link to="/contact" className="btn-outline" style={{ padding: "14px 32px", fontSize: 15, borderRadius: 100, borderColor: "rgba(255,255,255,0.3)", color: "white" }}>Contact Us</Link>
+            <Link to="/contact" className="btn btn-glow" style={{ padding: "14px 28px", fontSize: 15, borderRadius: 100 }}>
+              Contact Harare Office
+            </Link>
+            <Link to="/services" className="btn-outline" style={{ padding: "14px 28px", fontSize: 15, borderRadius: 100, borderColor: "rgba(255,255,255,0.3)", color: "white" }}>
+              Explore Our Capabilities
+            </Link>
           </div>
         </div>
       </section>

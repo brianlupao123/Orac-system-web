@@ -6,6 +6,7 @@ import { WhatsAppLink } from "../components/WhatsApp";
 import { useQuote } from "../context/QuoteContext";
 import { services, industries, divisions } from "../data/content";
 import ServiceDetailModal from "../components/ServiceDetailModal";
+import ShareButton from "../components/cms/ShareButton";
 import { Calendar } from "lucide-react";
 
 const divisionList = ["All", ...new Set(services.map((s) => s.division))];
@@ -24,6 +25,24 @@ export default function Services() {
       setDivision(divParam);
     }
   }, [searchParams]);
+
+  // Smooth scroll to targeted service if URL has #hash
+  useEffect(() => {
+    if (typeof window !== "undefined" && window.location.hash) {
+      const id = window.location.hash;
+      const el = document.querySelector(id);
+      if (el) {
+        setTimeout(() => {
+          el.scrollIntoView({ behavior: "smooth", block: "center" });
+          el.style.borderColor = "var(--color-primary)";
+          el.style.boxShadow = "0 0 0 2px var(--color-primary)";
+          setTimeout(() => {
+            el.style.boxShadow = "";
+          }, 2000);
+        }, 350);
+      }
+    }
+  }, [shown]);
 
   const shown = useMemo(() => {
     return services.filter((s) => {
@@ -166,6 +185,7 @@ export default function Services() {
                 return (
                   <div
                     key={s.id}
+                    id={s.id}
                     className="glass"
                     style={{
                       display: "flex",
@@ -274,24 +294,34 @@ export default function Services() {
 
                     {/* Actions */}
                     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginTop: "auto", paddingTop: 14, borderTop: "1px solid rgba(0,0,0,0.06)" }}>
-                      <button
-                        type="button"
-                        onClick={() => setSelectedService(s)}
-                        style={{
-                          background: "none",
-                          border: "none",
-                          color: "var(--color-primary)",
-                          fontSize: 13,
-                          fontWeight: 700,
-                          cursor: "pointer",
-                          padding: 0,
-                          display: "flex",
-                          alignItems: "center",
-                          gap: 4,
-                        }}
-                      >
-                        Specs & Drawings →
-                      </button>
+                      <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                        <button
+                          type="button"
+                          onClick={() => setSelectedService(s)}
+                          style={{
+                            background: "none",
+                            border: "none",
+                            color: "var(--color-primary)",
+                            fontSize: 13,
+                            fontWeight: 700,
+                            cursor: "pointer",
+                            padding: 0,
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 4,
+                          }}
+                        >
+                          Specs &amp; Drawings →
+                        </button>
+                        <ShareButton
+                          targetId={s.id}
+                          title={`Orac Systems — ${s.title}`}
+                          summary={s.text}
+                          type="service"
+                          path={`/services#${s.id}`}
+                          variant="icon"
+                        />
+                      </div>
 
                       <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
                         <button

@@ -8,3 +8,4 @@ extract.js
 test/chrome-profile/
 test/fixtures/isolated-test-db.json
 test/fixtures/browser-test-db.json
+.vercel/
