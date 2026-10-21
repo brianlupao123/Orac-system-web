@@ -136,51 +136,53 @@ export default function Header() {
                       className={`nav-link ${pathname === item.path ? "active" : ""}`}
                       aria-current={pathname === item.path ? "page" : undefined}
                       style={{ 
-                        textTransform: "uppercase", 
-                        fontSize: 15, 
-                        letterSpacing: "0.8px", 
-                        fontWeight: 700, 
+                        fontSize: 14.5, 
+                        fontWeight: pathname === item.path ? 700 : 600,
+                        letterSpacing: "0.2px", 
                         whiteSpace: "nowrap", 
-                        display: "flex", 
+                        display: "inline-flex", 
                         alignItems: "center", 
-                        gap: 4, 
-                        padding: scrolled ? "12px 0" : "18px 0",
-                        transition: "padding 0.3s ease, color 0.2s ease"
+                        gap: 5, 
+                        padding: scrolled ? "10px 0" : "16px 0",
+                        transition: "padding 0.3s ease, color 0.25s ease"
                       }}
-                      onMouseEnter={(e) => { if (pathname !== item.path) e.currentTarget.style.color = "var(--color-primary)"; }}
-                      onMouseLeave={(e) => { if (pathname !== item.path) e.currentTarget.style.color = ""; }}
                     >
-                      {item.label}
-                      {hasDropdown && <span style={{ fontSize: 9, opacity: 0.5 }}>▼</span>}
+                      <span>{item.label}</span>
+                      {hasDropdown && (
+                        <svg className="nav-chevron" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                          <polyline points="6 9 12 15 18 9" />
+                        </svg>
+                      )}
                     </Link>
                     {hasDropdown && (
                       <div className="dropdown-menu" style={{
                         position: "absolute", top: "100%", left: 0, background: "var(--color-bg)",
-                        minWidth: 240, borderTop: "3px solid var(--color-primary)",
-                        boxShadow: "0 10px 30px rgba(0,0,0,0.1)", opacity: 0, visibility: "hidden",
+                        minWidth: 240, borderTop: "3px solid var(--color-gear-blue, #3895da)",
+                        borderRadius: "0 0 8px 8px",
+                        boxShadow: "0 12px 32px rgba(1, 70, 139, 0.12)", opacity: 0, visibility: "hidden",
                         transform: "translateY(10px)", transition: "all 0.2s ease", padding: "10px 0", zIndex: 100
                       }}>
                         {isServices && ["Engineering Division", "Construction Division", "Transport & Logistics"].map(sub => (
                           <Link key={sub} to={`/services?div=${encodeURIComponent(sub)}`} style={{ display: "block", padding: "10px 20px", color: "var(--color-text)", fontSize: 14, fontWeight: 500, textDecoration: "none" }}
-                            onMouseEnter={(e) => { e.currentTarget.style.color = "var(--color-primary)"; e.currentTarget.style.background = "var(--color-bg-alt)"; }}
+                            onMouseEnter={(e) => { e.currentTarget.style.color = "var(--color-gear-blue, #3895da)"; e.currentTarget.style.background = "rgba(56, 149, 218, 0.08)"; }}
                             onMouseLeave={(e) => { e.currentTarget.style.color = "var(--color-text)"; e.currentTarget.style.background = "transparent"; }}
                           >{sub}</Link>
                         ))}
                         {isAbout && ["Company Profile", "Our History", "Leadership Team"].map(sub => (
                           <Link key={sub} to="/about" style={{ display: "block", padding: "10px 20px", color: "var(--color-text)", fontSize: 14, fontWeight: 500, textDecoration: "none" }}
-                            onMouseEnter={(e) => { e.currentTarget.style.color = "var(--color-primary)"; e.currentTarget.style.background = "var(--color-bg-alt)"; }}
+                            onMouseEnter={(e) => { e.currentTarget.style.color = "var(--color-gear-blue, #3895da)"; e.currentTarget.style.background = "rgba(56, 149, 218, 0.08)"; }}
                             onMouseLeave={(e) => { e.currentTarget.style.color = "var(--color-text)"; e.currentTarget.style.background = "transparent"; }}
                           >{sub}</Link>
                         ))}
                         {isNews && ["Company News", "Industry Insights", "Announcements"].map(sub => (
                           <Link key={sub} to="/news" style={{ display: "block", padding: "10px 20px", color: "var(--color-text)", fontSize: 14, fontWeight: 500, textDecoration: "none" }}
-                            onMouseEnter={(e) => { e.currentTarget.style.color = "var(--color-primary)"; e.currentTarget.style.background = "var(--color-bg-alt)"; }}
+                            onMouseEnter={(e) => { e.currentTarget.style.color = "var(--color-gear-blue, #3895da)"; e.currentTarget.style.background = "rgba(56, 149, 218, 0.08)"; }}
                             onMouseLeave={(e) => { e.currentTarget.style.color = "var(--color-text)"; e.currentTarget.style.background = "transparent"; }}
                           >{sub}</Link>
                         ))}
                         {isProjects && ["Ongoing Projects", "Completed Work", "Case Studies"].map(sub => (
                           <Link key={sub} to="/projects" style={{ display: "block", padding: "10px 20px", color: "var(--color-text)", fontSize: 14, fontWeight: 500, textDecoration: "none" }}
-                            onMouseEnter={(e) => { e.currentTarget.style.color = "var(--color-primary)"; e.currentTarget.style.background = "var(--color-bg-alt)"; }}
+                            onMouseEnter={(e) => { e.currentTarget.style.color = "var(--color-gear-blue, #3895da)"; e.currentTarget.style.background = "rgba(56, 149, 218, 0.08)"; }}
                             onMouseLeave={(e) => { e.currentTarget.style.color = "var(--color-text)"; e.currentTarget.style.background = "transparent"; }}
                           >{sub}</Link>
                         ))}
@@ -191,12 +193,12 @@ export default function Header() {
                           { label: "Request a Quote", path: "/quote" },
                         ].map(sub => (
                           <Link key={sub.label} to={sub.path} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "10px 20px", color: "var(--color-text)", fontSize: 14, fontWeight: sub.badge ? 600 : 500, textDecoration: "none" }}
-                            onMouseEnter={(e) => { e.currentTarget.style.color = "var(--color-primary)"; e.currentTarget.style.background = "var(--color-bg-alt)"; }}
+                            onMouseEnter={(e) => { e.currentTarget.style.color = "var(--color-gear-blue, #3895da)"; e.currentTarget.style.background = "rgba(56, 149, 218, 0.08)"; }}
                             onMouseLeave={(e) => { e.currentTarget.style.color = "var(--color-text)"; e.currentTarget.style.background = "transparent"; }}
                           >
                             <span>{sub.label}</span>
                             {sub.badge && (
-                              <span style={{ fontSize: 10, background: "rgba(58,134,192,0.12)", color: "var(--color-primary)", padding: "2px 7px", borderRadius: 100, fontWeight: 700, letterSpacing: 0.5 }}>
+                              <span style={{ fontSize: 10, background: "rgba(56,149,218,0.15)", color: "var(--color-gear-blue, #3895da)", padding: "2px 7px", borderRadius: 100, fontWeight: 700, letterSpacing: 0.5 }}>
                                 {sub.badge}
                               </span>
                             )}
