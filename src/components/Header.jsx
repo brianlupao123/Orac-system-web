@@ -41,7 +41,7 @@ export default function Header() {
       >Skip to content</a>
 
       {/* ── ENTIRE HEADER WRAPPER (both bars stick together) ─── */}
-      <div style={{ position: "sticky", top: 0, zIndex: 1000, display: "flex", flexDirection: "column", width: "100%" }}>
+      
         
         {/* ── TOP UTILITY BAR — Exact Logo Navy #1F3B5B ─── */}
         <div className="top-utility-bar" style={{
@@ -115,6 +115,9 @@ export default function Header() {
 
         {/* ── MAIN NAV BAR ─── */}
         <header style={{
+          position: "sticky",
+          top: 0,
+          zIndex: 1000,
           background: scrolled ? "rgba(255,255,255,0.98)" : "var(--color-bg)",
           backdropFilter: scrolled ? "blur(10px)" : "none",
           boxShadow: scrolled ? "0 2px 20px rgba(0,0,0,0.08)" : "none",
@@ -369,7 +372,6 @@ export default function Header() {
             </div>
           </div>
         </header>
-      </div>
 
       {/* MOBILE NAV */}
       {menuOpen && (
