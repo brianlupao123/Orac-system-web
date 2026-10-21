@@ -186,7 +186,7 @@ h1, h2, h3 { color: var(--color-primary); margin: 0 0 12px; font-family: var(--f
 /* --- Nav Link Hover (Gear Blue #3895da Content) --- */
 .nav-link {
   position: relative;
-  font-weight: 500;
+  font-weight: 600;
   font-size: 13.5px;
   letter-spacing: 0.5px;
   text-transform: uppercase;
