@@ -137,7 +137,7 @@ export default function Header() {
                       aria-current={pathname === item.path ? "page" : undefined}
                       style={{ 
                         fontSize: 14.5, 
-                        fontWeight: pathname === item.path ? 700 : 600,
+                        fontWeight: pathname === item.path ? 800 : 650,
                         letterSpacing: "0.2px", 
                         whiteSpace: "nowrap", 
                         display: "inline-flex", 
