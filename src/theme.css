@@ -186,8 +186,10 @@ h1, h2, h3 { color: var(--color-primary); margin: 0 0 12px; font-family: var(--f
 /* --- Nav Link Hover (Gear Blue #3895da Content) --- */
 .nav-link {
   position: relative;
-  font-weight: 650;
-  font-size: 14.5px;
+  font-weight: 500;
+  font-size: 13.5px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
   color: var(--color-nav-text, #3895da);
   text-decoration: none;
   padding-bottom: 8px;
@@ -211,7 +213,7 @@ h1, h2, h3 { color: var(--color-primary); margin: 0 0 12px; font-family: var(--f
 }
 .nav-link:hover { color: var(--color-nav-hover, #01468b); }
 .nav-link:hover::after, .nav-link.active::after { width: 100%; }
-.nav-link.active { color: var(--color-nav-active, #01468b); font-weight: 800; }
+.nav-link.active { color: var(--color-nav-active, #01468b); font-weight: 600; }
 .nav-link .nav-chevron { transition: transform 0.25s ease, color 0.25s ease; color: var(--color-gear-blue, #3895da); opacity: 0.85; }
 .nav-item-group:hover .nav-chevron { transform: rotate(180deg); color: var(--color-nav-hover, #01468b); opacity: 1; }
 .nav-link:hover .nav-chevron, .nav-link.active .nav-chevron { color: var(--color-nav-active, #01468b); opacity: 1; }
