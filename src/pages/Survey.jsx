@@ -4,6 +4,9 @@ import PageBanner from "../components/PageBanner";
 import SlotPicker from "../components/SlotPicker";
 import { fetchSlots, submitEnquiry } from "../api";
 import { formatSlotDate } from "../utils/slots";
+import { formatSurveyWhatsApp, whatsappLink } from "../utils/whatsapp";
+import { company } from "../data/content";
+import { Send, CheckCircle, Calendar } from "lucide-react";
 
 const SURVEY_TYPES = [
   "Conveyor belt audit",
@@ -70,28 +73,82 @@ export default function Survey() {
   }
 
   if (status.state === "done") {
+    const handleSurveyWhatsApp = () => {
+      const msg = formatSurveyWhatsApp({
+        ref: status.id,
+        company: form.company,
+        name: form.name,
+        phone: form.phone,
+        siteLocation: form.siteLocation,
+        surveyType: form.surveyType,
+        slotDate: status.slot?.date,
+        slotTime: status.slot?.time,
+        preferredDate: form.preferredDate,
+        preferredTime: form.preferredTime,
+        message: form.message,
+      });
+      window.open(whatsappLink(msg, company.whatsapp), "_blank");
+    };
+
     return (
       <>
-        <PageBanner title="Survey Requested" />
+        <PageBanner title="Site Survey Requested" />
         <section className="section">
-          <div className="container" style={{ maxWidth: 640 }}>
-            <h2>Thank you. We have your request.</h2>
-            <p>
-              Reference: <strong>{status.id}</strong>
-            </p>
-            {status.slot && (
-              <p>
-                Requested time: <strong>{formatSlotDate(status.slot.date, true)}, {status.slot.time}</strong> ({slots.tz || "Zimbabwe time"})
+          <div className="container" style={{ maxWidth: 680 }}>
+            <div className="glass" style={{ padding: "40px 36px", borderRadius: 16, textAlign: "center", borderTop: "5px solid #1F3B5B" }}>
+              <div style={{ width: 64, height: 64, borderRadius: "50%", background: "rgba(1, 70, 139, 0.12)", color: "var(--color-primary)", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 20px" }}>
+                <CheckCircle size={36} />
+              </div>
+              
+              <h2 style={{ fontSize: 26, margin: "0 0 10px", fontWeight: 700, color: "#1F3B5B" }}>
+                Site Survey Request Registered
+              </h2>
+              
+              <p style={{ fontSize: 16, margin: "0 0 8px" }}>
+                Official Reference: <strong style={{ color: "var(--color-primary)", fontSize: 18 }}>{status.id}</strong>
               </p>
-            )}
-            <p style={{ color: "var(--color-text-muted)" }}>
-              {status.slot
-                ? "That time is being held for you. The team will confirm it, and you will be told if anything changes."
-                : "We will contact you to confirm a date. Your preferred time is a request, not a confirmed booking."}
-            </p>
-            <Link to="/services" className="btn">
-              Back to services
-            </Link>
+              
+              {status.slot && (
+                <div style={{ background: "rgba(58, 134, 192, 0.08)", padding: "12px 18px", borderRadius: 8, display: "inline-flex", alignItems: "center", gap: 8, margin: "10px 0 16px" }}>
+                  <Calendar size={18} color="var(--color-primary)" />
+                  <span style={{ fontSize: 14.5, fontWeight: 600 }}>
+                    Requested Window: {formatSlotDate(status.slot.date, true)}, {status.slot.time} ({slots.tz || "Harare Time, UTC+2"})
+                  </span>
+                </div>
+              )}
+              
+              <p style={{ color: "var(--color-text-muted)", fontSize: 14.5, lineHeight: 1.6, maxWidth: 540, margin: "0 auto 24px" }}>
+                {status.slot
+                  ? "That time is being held for your facility. Our senior engineering crew will verify logistical requirements and confirm mobilization."
+                  : "Thank you. Our engineering operations team will review your requested location and scope, then confirm technical crew availability."}
+              </p>
+              
+              <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
+                <button
+                  type="button"
+                  onClick={handleSurveyWhatsApp}
+                  style={{
+                    padding: "12px 24px",
+                    fontSize: 13.5,
+                    borderRadius: 100,
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 8,
+                    fontWeight: 700,
+                    background: "#25D366",
+                    color: "white",
+                    border: "none",
+                    cursor: "pointer",
+                    boxShadow: "0 2px 8px rgba(37, 211, 102, 0.25)"
+                  }}
+                >
+                  <Send size={15} /> Transmit via WhatsApp to Scheduling Desk
+                </button>
+                <Link to="/services" className="btn-outline" style={{ padding: "12px 24px", fontSize: 13.5, borderRadius: 100, fontWeight: 600 }}>
+                  Back to Services
+                </Link>
+              </div>
+            </div>
           </div>
         </section>
       </>

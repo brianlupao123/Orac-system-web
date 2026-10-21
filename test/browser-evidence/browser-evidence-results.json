@@ -1,0 +1,43 @@
+[
+  {
+    "scenario": "Initial Load",
+    "status": "PASS",
+    "details": {
+      "name": true,
+      "company": true,
+      "email": true,
+      "phone": true,
+      "message": true,
+      "submit": true
+    },
+    "screenshot": "C:\\Users\\BRIAN LUPAO\\Downloads\\orac-systems-operational\\orac-systems-demo\\test\\browser-evidence\\screenshots\\1-browser-contact-page-loaded.png"
+  },
+  {
+    "scenario": "Validation Errors",
+    "status": "PASS",
+    "details": {
+      "nameValid": false,
+      "nameValidationMsg": "Please fill out this field.",
+      "companyValid": false,
+      "emailValid": false
+    },
+    "screenshot": "C:\\Users\\BRIAN LUPAO\\Downloads\\orac-systems-operational\\orac-systems-demo\\test\\browser-evidence\\screenshots\\2-browser-validation-errors.png"
+  },
+  {
+    "scenario": "Successful Submission",
+    "status": "PASS",
+    "leadId": "lead_mv9bpvty_vjwm4j",
+    "screenshot": "C:\\Users\\BRIAN LUPAO\\Downloads\\orac-systems-operational\\orac-systems-demo\\test\\browser-evidence\\screenshots\\3-browser-successful-submission.png"
+  },
+  {
+    "scenario": "Server Failure 500",
+    "status": "PASS",
+    "screenshot": "C:\\Users\\BRIAN LUPAO\\Downloads\\orac-systems-operational\\orac-systems-demo\\test\\browser-evidence\\screenshots\\4-browser-server-failure-500.png"
+  },
+  {
+    "scenario": "Retry Handling",
+    "status": "PASS",
+    "leadId": "lead_mv9bpxbs_ettyfv",
+    "screenshot": "C:\\Users\\BRIAN LUPAO\\Downloads\\orac-systems-operational\\orac-systems-demo\\test\\browser-evidence\\screenshots\\5-browser-retry-success.png"
+  }
+]

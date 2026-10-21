@@ -3,3 +3,8 @@ dist/
 .env
 *.log
 extract.js
+
+# Test artifacts (generated during browser evidence capture)
+test/chrome-profile/
+test/fixtures/isolated-test-db.json
+test/fixtures/browser-test-db.json

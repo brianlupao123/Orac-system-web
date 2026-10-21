@@ -4,6 +4,8 @@ import { useQuote } from "../context/QuoteContext";
 import QuoteIcon from "./QuoteIcon";
 import { generateQuotePdf } from "../utils/generateQuotePdf";
 import { submitEnquiry } from "../api";
+import { formatRfqWhatsApp, whatsappLink } from "../utils/whatsapp";
+import { company } from "../data/content";
 import { X, Trash2, FileDown, ArrowRight, CheckCircle, AlertTriangle, Send } from "lucide-react";
 
 const QUICK_SERVICES = [
@@ -179,6 +181,39 @@ export default function QuoteDrawer() {
                   style={{ padding: "10px 18px", fontSize: 13, borderRadius: 100, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8 }}
                 >
                   <FileDown size={15} /> Download PDF RFQ Copy
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const msg = formatRfqWhatsApp({
+                      ref: submitStatus.id,
+                      name: submitStatus.savedForm?.name || "Client Representative",
+                      phone: submitStatus.savedForm?.contact || "",
+                      siteLocation: submitStatus.savedForm?.location || "Harare / Regional Site",
+                      message: submitStatus.savedForm?.message || "",
+                      items,
+                      urgent,
+                    });
+                    const targetNumber = urgent ? company.emergencyPhone : company.whatsapp;
+                    window.open(whatsappLink(msg, targetNumber), "_blank");
+                  }}
+                  style={{
+                    padding: "10px 18px",
+                    fontSize: 13,
+                    borderRadius: 100,
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: 8,
+                    fontWeight: 700,
+                    background: "#25D366",
+                    color: "white",
+                    border: "none",
+                    cursor: "pointer",
+                    boxShadow: "0 2px 8px rgba(37, 211, 102, 0.25)"
+                  }}
+                >
+                  <Send size={14} /> Forward to Engineering WhatsApp
                 </button>
                 <button
                   type="button"

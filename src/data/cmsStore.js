@@ -1,9 +1,10 @@
-import { newsPosts as defaultNews, caseStudies as defaultProjects } from "./content";
+import { newsPosts as defaultNews, caseStudies as defaultProjects } from "./content.js";
 
 const POSTS_KEY = "orac_cms_posts";
 const PROJECTS_KEY = "orac_cms_projects";
 const COMMENTS_KEY = "orac_cms_comments";
 const LIKES_KEY = "orac_cms_likes";
+const ENQUIRIES_KEY = "orac_cms_enquiries";
 
 // Initialize sample data from content.js if empty
 function initStore() {
@@ -168,6 +169,55 @@ export function deleteComment(id) {
   initStore();
   const all = JSON.parse(localStorage.getItem(COMMENTS_KEY) || "[]").filter((c) => c.id !== id);
   localStorage.setItem(COMMENTS_KEY, JSON.stringify(all));
+  return all;
+}
+
+// ─── ENQUIRIES & RFQs (LOCAL / WORDPRESS INGRESS) ───────────────
+export function getEnquiries() {
+  initStore();
+  try {
+    return JSON.parse(localStorage.getItem(ENQUIRIES_KEY) || "[]");
+  } catch {
+    return [];
+  }
+}
+
+export function saveEnquiry(enquiry) {
+  initStore();
+  const all = getEnquiries();
+  const prefix = enquiry.type === "quote" || enquiry.type === "emergency" ? "OS-RFQ" : "OS-ENQ";
+  const id = enquiry.id || `${prefix}-${new Date().getFullYear()}-${Math.floor(100000 + Math.random() * 900000)}`;
+  const record = {
+    ...enquiry,
+    id,
+    createdAt: enquiry.createdAt || new Date().toISOString(),
+    status: enquiry.status || "new",
+  };
+  all.unshift(record);
+  localStorage.setItem(ENQUIRIES_KEY, JSON.stringify(all));
+
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent("orac_enquiry_received", { detail: record }));
+  }
+  return record;
+}
+
+export function updateStoredEnquiry(id, patch) {
+  initStore();
+  const all = getEnquiries();
+  const idx = all.findIndex((e) => e.id === id);
+  if (idx !== -1) {
+    all[idx] = { ...all[idx], ...patch, updatedAt: new Date().toISOString() };
+    localStorage.setItem(ENQUIRIES_KEY, JSON.stringify(all));
+    return all[idx];
+  }
+  return null;
+}
+
+export function deleteStoredEnquiry(id) {
+  initStore();
+  const all = getEnquiries().filter((e) => e.id !== id);
+  localStorage.setItem(ENQUIRIES_KEY, JSON.stringify(all));
   return all;
 }
 

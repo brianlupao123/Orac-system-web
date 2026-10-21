@@ -1,0 +1,29 @@
+[
+  {
+    "company_name": "Fictional Client A",
+    "contact_name": "Fictional Contact A",
+    "email": "contact-a@fictional-mine-a.invalid",
+    "phone": "+263 770 000 001",
+    "mine_site": "Fictional Mine A, Shaft 1",
+    "service_need": "URGENT: Overland conveyor belt splice failure on CV-01. Immediate hot vulcanizing team and pulley inspection required.",
+    "urgency": "urgent"
+  },
+  {
+    "company_name": "Fictional Client B",
+    "contact_name": "Fictional Contact B",
+    "email": "contact-b@fictional-client-b.invalid",
+    "phone": "+263 770 000 002",
+    "mine_site": "Fictional Plant B, Section 4",
+    "service_need": "Supply and installation of 96m 92% alumina ceramic wear lining for discharge chute. Requesting formal quotation.",
+    "urgency": "standard"
+  },
+  {
+    "company_name": "Fictional Client C",
+    "contact_name": "Fictional Contact C",
+    "email": "contact-c@fictional-depot-c.invalid",
+    "phone": "+263 770 000 003",
+    "mine_site": "Fictional Depot C, Yard 2",
+    "service_need": "Enquiring about availability of Tru-Trac dual return trackers and mobile crane hire for scheduled plant maintenance.",
+    "urgency": "standard"
+  }
+]

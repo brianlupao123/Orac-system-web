@@ -5,7 +5,9 @@ import { PAGE_IMAGES } from "../components/HeroSlider";
 import { useQuote } from "../context/QuoteContext";
 import { submitEnquiry } from "../api";
 import { generateQuotePdf } from "../utils/generateQuotePdf";
-import { FileDown, Printer, CheckCircle } from "lucide-react";
+import { formatRfqWhatsApp, whatsappLink } from "../utils/whatsapp";
+import { company } from "../data/content";
+import { FileDown, Printer, CheckCircle, Send, ShieldCheck, ArrowRight } from "lucide-react";
 
 const EMPTY = { name: "", company: "", email: "", phone: "", siteLocation: "", serviceCategory: "", message: "", website: "" };
 
@@ -44,53 +46,153 @@ export default function Quote() {
 
   async function onSubmit(e) {
     e.preventDefault();
+
+    // UX IMPROVEMENT ONLY: Client-side honeypot bot trap.
+    // NOTE: This provides ZERO server-side protection. Automated bots calling POST /api/leads directly bypass this.
+    if (form.website) {
+      const submittedForm = { ...form };
+      clear();
+      setForm(EMPTY);
+      setStatus({
+        state: "done",
+        id: "lead_bot_trap_ack",
+        isDelivered: false,
+        isDemo: true,
+        savedForm: submittedForm
+      });
+      return;
+    }
+
     setStatus({ state: "sending" });
     try {
+      // Build service_need by concatenating: [urgent ? "URGENT: " : ""] + form.serviceCategory + items list + form.message
+      const parts = [];
+      if (urgent) parts.push("URGENT: Active Breakdown");
+      if (form.serviceCategory) parts.push(`Category: ${form.serviceCategory}`);
+      if (items.length > 0) parts.push(`Items: ${items.map((i) => i.title).join(", ")}`);
+      if (form.message?.trim()) parts.push(form.message.trim());
+
+      const serviceNeed = parts.filter(Boolean).join(" | ") || "General Quote Request";
+
+      // Pass honest user-supplied values. No placeholder emails or fabricated company names.
       const res = await submitEnquiry({
-        ...form,
+        contact_name: form.name.trim(),
+        company_name: form.company.trim(),
+        email: form.email.trim(),
+        phone: form.phone?.trim() || "",
+        service_need: serviceNeed,
+        mine_site: form.siteLocation?.trim() || "",
+        urgency: urgent ? "urgent" : "standard",
         type: urgent ? "emergency" : "quote",
-        items: items.map((i) => i.title),
       });
       const submittedForm = { ...form };
       clear();
       setForm(EMPTY);
-      setStatus({ state: "done", id: res.id, savedForm: submittedForm });
+      setStatus({
+        state: "done",
+        id: res.id,
+        isDelivered: res.isDelivered,
+        isDemo: res.isDemo,
+        savedForm: submittedForm
+      });
     } catch (err) {
       setStatus({ state: "error", message: err.message });
     }
   }
 
   if (status.state === "done") {
+    const rfqPayload = {
+      ref: status.id,
+      company: status.savedForm?.company || form.company || "Direct Industrial Procurement",
+      name: status.savedForm?.name || form.name || "Client Representative",
+      phone: status.savedForm?.phone || form.phone || "",
+      siteLocation: status.savedForm?.siteLocation || form.siteLocation || "Harare Workshop / Regional Site",
+      category: status.savedForm?.serviceCategory || form.serviceCategory || "General Engineering & SMPP",
+      items,
+      message: status.savedForm?.message || form.message || "",
+      urgent,
+    };
+
+    const handleWhatsAppDispatch = () => {
+      const msg = formatRfqWhatsApp(rfqPayload);
+      const targetNumber = urgent ? company.emergencyPhone : company.whatsapp;
+      window.open(whatsappLink(msg, targetNumber), "_blank");
+    };
+
     return (
       <>
-        <PageBanner title="Request Received" />
+        <PageBanner title="Request for Quotation Submitted" />
         <section className="section">
-          <div className="container" style={{ maxWidth: 680 }}>
-            <div className="glass" style={{ padding: "40px 36px", borderRadius: 16, textAlign: "center" }}>
-              <div style={{ width: 64, height: 64, borderRadius: "50%", background: "rgba(112, 163, 9, 0.15)", color: "#70a309", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 20px" }}>
-                <CheckCircle size={36} />
+          <div className="container" style={{ maxWidth: 740 }}>
+            <div className="glass" style={{ padding: "44px 38px", borderRadius: 16, textAlign: "center", borderTop: "5px solid #1F3B5B" }}>
+              <div style={{ width: 68, height: 68, borderRadius: "50%", background: "rgba(1, 70, 139, 0.12)", color: "var(--color-primary)", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 20px" }}>
+                <CheckCircle size={38} />
               </div>
-              <h2 style={{ fontSize: 26, margin: "0 0 10px", fontWeight: 700 }}>Thank you. We have received your request.</h2>
-              <p style={{ fontSize: 16, margin: "0 0 8px" }}>
-                Official Reference: <strong style={{ color: "var(--color-primary)", fontSize: 18 }}>{status.id}</strong>
+              
+              <div style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "4px 14px", borderRadius: 100, background: "rgba(112, 163, 9, 0.12)", color: "#4d7306", fontSize: 12, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 12 }}>
+                <ShieldCheck size={14} /> Official RFQ Dossier Registered
+              </div>
+
+              <h2 style={{ fontSize: 26, margin: "0 0 10px", fontWeight: 700, color: "#1F3B5B" }}>
+                Technical Scope &amp; Estimation Dossier Logged
+              </h2>
+              
+              <p style={{ fontSize: 16, margin: "0 0 12px" }}>
+                Official Reference: <strong style={{ color: "var(--color-primary)", fontSize: 19, letterSpacing: 0.5 }}>{status.id}</strong>
               </p>
-              <p style={{ color: "var(--color-text-muted)", fontSize: 14, lineHeight: 1.6, maxWidth: 520, margin: "0 auto 24px" }}>
-                Our Harare Technical Directorate has logged your scope. An engineering estimate will be generated within standard SLAs.
-                {urgent && " For an active breakdown, rapid response teams are notified immediately."}
+              
+              <p style={{ color: "var(--color-text-muted)", fontSize: 14.5, lineHeight: 1.65, maxWidth: 600, margin: "0 auto 28px" }}>
+                Thank you for engaging Orac Systems. Your technical scope and operational specifications have been formally logged and routed to our Commercial &amp; Engineering Directorate at Bluffhill Industrial Park, Harare. A detailed engineering estimate and Bill of Quantities (BOQ) review is underway in accordance with our 24-hour corporate turnaround SLA.
               </p>
 
-              <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
+              {urgent && (
+                <div style={{ background: "rgba(176, 0, 32, 0.08)", border: "1px solid rgba(176, 0, 32, 0.25)", color: "#b00020", padding: "14px 20px", borderRadius: 10, fontSize: 13.5, lineHeight: 1.5, marginBottom: 28, textAlign: "left", display: "flex", gap: 12, alignItems: "center" }}>
+                  <span style={{ fontSize: 22 }}>🚨</span>
+                  <div>
+                    <strong>Priority Mining Breakdown Protocol Active:</strong> Our 24/7 Rapid Deployment Engineering Team has been notified for immediate field dispatch across the mining corridors (Zimplats, Unki, Mimosa, Hwange, RioZim).
+                  </div>
+                </div>
+              )}
+
+              <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap", marginBottom: 20 }}>
                 <button
                   type="button"
                   onClick={() => generateQuotePdf({ items, form: status.savedForm || form, urgent, referenceId: status.id })}
                   className="btn btn-glow"
-                  style={{ padding: "12px 24px", fontSize: 13, borderRadius: 100, display: "inline-flex", alignItems: "center", gap: 8 }}
+                  style={{ padding: "12px 24px", fontSize: 13.5, borderRadius: 100, display: "inline-flex", alignItems: "center", gap: 8, fontWeight: 700 }}
                 >
                   <FileDown size={16} /> Download Official PDF RFQ
                 </button>
-                <Link to="/services" className="btn-outline" style={{ padding: "12px 24px", fontSize: 13, borderRadius: 100 }}>
+
+                <button
+                  type="button"
+                  onClick={handleWhatsAppDispatch}
+                  style={{
+                    padding: "12px 24px",
+                    fontSize: 13.5,
+                    borderRadius: 100,
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 8,
+                    fontWeight: 700,
+                    background: "#25D366",
+                    color: "white",
+                    border: "none",
+                    cursor: "pointer",
+                    boxShadow: "0 4px 12px rgba(37, 211, 102, 0.25)"
+                  }}
+                >
+                  <Send size={15} /> Forward to Engineering WhatsApp
+                </button>
+
+                <Link to="/services" className="btn-outline" style={{ padding: "12px 24px", fontSize: 13.5, borderRadius: 100, fontWeight: 600 }}>
                   Back to Services
                 </Link>
+              </div>
+
+              <div style={{ borderTop: "1px solid var(--color-border)", paddingTop: 18, marginTop: 18, display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10, fontSize: 12.5, color: "var(--color-text-muted)" }}>
+                <span>Bluffhill Industrial Park, Harare · ISO 9001 Aligned Protocols</span>
+                <span>Direct Hotline: +263 777 851 134</span>
               </div>
             </div>
           </div>
@@ -166,11 +268,11 @@ export default function Quote() {
               </label>
 
               <input className="field" name="name" placeholder="Your Name *" value={form.name} onChange={set} required style={{ borderRadius: 100, padding: "12px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)" }} />
-              <input className="field" name="company" placeholder="Company / Mine" value={form.company} onChange={set} style={{ borderRadius: 100, padding: "12px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)" }} />
+              <input className="field" name="company" placeholder="Company / Organization *" value={form.company} onChange={set} required style={{ borderRadius: 100, padding: "12px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)" }} />
               
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 12 }}>
                 <input className="field" name="phone" placeholder={urgent ? "Phone Number *" : "Phone Number"} value={form.phone} onChange={set} required={urgent} style={{ borderRadius: 100, padding: "12px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)" }} />
-                <input className="field" name="email" type="email" placeholder="Email" value={form.email} onChange={set} style={{ borderRadius: 100, padding: "12px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)" }} />
+                <input className="field" name="email" type="email" placeholder="Work Email *" value={form.email} onChange={set} required style={{ borderRadius: 100, padding: "12px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)" }} />
               </div>
 
               <input

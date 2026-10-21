@@ -3,10 +3,11 @@ import PageBanner from "../components/PageBanner";
 import { PAGE_IMAGES } from "../components/HeroSlider";
 import { company } from "../data/content";
 import { submitEnquiry } from "../api";
+import { whatsappLink } from "../utils/whatsapp";
 import { SOCIAL_LINKS } from "../data/social";
-import { Smartphone, Phone, Mail, MapPin } from "lucide-react";
+import { Smartphone, Phone, Mail, MapPin, CheckCircle, Send } from "lucide-react";
 
-const EMPTY = { name: "", email: "", phone: "", message: "", website: "" };
+const EMPTY = { name: "", company: "", email: "", phone: "", message: "", website: "" };
 
 export default function Contact() {
   const [form, setForm] = useState(EMPTY);
@@ -15,11 +16,30 @@ export default function Contact() {
 
   async function onSubmit(e) {
     e.preventDefault();
+
+    // UX IMPROVEMENT ONLY: Client-side honeypot bot trap.
+    // NOTE: This provides ZERO server-side protection. Automated bots calling POST /api/leads directly bypass this.
+    if (form.website) {
+      setForm(EMPTY);
+      setStatus({ state: "done", id: "lead_bot_trap_ack", isDelivered: false, isDemo: true });
+      return;
+    }
+
     setStatus({ state: "sending" });
     try {
-      const res = await submitEnquiry({ ...form, type: "contact" });
+      // Map Contact fields directly to backend schema without fabricating placeholder values
+      const res = await submitEnquiry({
+        contact_name: form.name.trim(),
+        company_name: form.company.trim(),
+        email: form.email.trim(),
+        phone: form.phone?.trim() || "",
+        service_need: form.message.trim(),
+        mine_site: "",
+        urgency: "standard",
+        type: "contact",
+      });
       setForm(EMPTY);
-      setStatus({ state: "done", id: res.id });
+      setStatus({ state: "done", id: res.id, isDelivered: res.isDelivered, isDemo: res.isDemo });
     } catch (err) {
       setStatus({ state: "error", message: err.message });
     }
@@ -88,9 +108,15 @@ export default function Contact() {
             <div className="glass" style={{ padding: "40px 32px", borderRadius: 16 }}>
               <h3 style={{ fontSize: 24, margin: "0 0 24px", color: "var(--color-text)", fontWeight: 700 }}>Send a Message</h3>
               <form onSubmit={onSubmit} style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-                <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                  <label style={{ fontSize: 14, color: "var(--color-text-muted)", fontWeight: 600 }}>Name</label>
-                  <input className="field" name="name" placeholder="Your Name" value={form.name} onChange={set} required style={{ borderRadius: 100, border: "1px solid var(--color-border)", padding: "14px 20px", background: "rgba(255,255,255,0.7)" }} />
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 20 }}>
+                  <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                    <label style={{ fontSize: 14, color: "var(--color-text-muted)", fontWeight: 600 }}>Your Name *</label>
+                    <input className="field" name="name" placeholder="Your Name" value={form.name} onChange={set} required style={{ borderRadius: 100, border: "1px solid var(--color-border)", padding: "14px 20px", background: "rgba(255,255,255,0.7)" }} />
+                  </div>
+                  <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                    <label style={{ fontSize: 14, color: "var(--color-text-muted)", fontWeight: 600 }}>Company / Organization *</label>
+                    <input className="field" name="company" placeholder="Company Name" value={form.company} onChange={set} required style={{ borderRadius: 100, border: "1px solid var(--color-border)", padding: "14px 20px", background: "rgba(255,255,255,0.7)" }} />
+                  </div>
                 </div>
                 
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 20 }}>
@@ -113,9 +139,36 @@ export default function Contact() {
 
                 {status.state === "error" && <p className="alert" style={{ borderRadius: 8 }}>{status.message}</p>}
                 {status.state === "done" && (
-                  <p style={{ color: "var(--color-secondary)", fontWeight: 600, fontSize: 15, background: "rgba(58,134,192,0.1)", padding: "16px", borderRadius: 8 }}>
-                    ✅ Message sent successfully. Reference: <strong>{status.id}</strong>
-                  </p>
+                  <div style={{ background: "rgba(1, 70, 139, 0.08)", border: "1px solid rgba(1, 70, 139, 0.2)", padding: "20px 24px", borderRadius: 12, display: "grid", gap: 10 }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 8, color: "var(--color-primary)", fontWeight: 700, fontSize: 16 }}>
+                      <CheckCircle size={20} color="#70a309" /> Enquiry Registered Successfully
+                    </div>
+                    <p style={{ margin: 0, fontSize: 14.5, color: "var(--color-text)", lineHeight: 1.55 }}>
+                      Official Reference: <strong style={{ color: "var(--color-primary)", fontSize: 16 }}>{status.id}</strong>. Your message has been routed to our Harare Operations &amp; Engineering Desk at Bluffhill Industrial Park. A representative will contact you shortly.
+                    </p>
+                    <div style={{ marginTop: 4, display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center" }}>
+                      <a
+                        href={whatsappLink(`Hello Orac Systems Engineering, I have submitted an official enquiry under Ref: ${status.id}. Company: ${form.company || "Direct Client"}, Name: ${form.name || "Client"}. Message: ${form.message || ""}`, company.whatsapp)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style={{
+                          background: "#25D366",
+                          color: "white",
+                          padding: "9px 18px",
+                          borderRadius: 100,
+                          fontSize: 13,
+                          fontWeight: 700,
+                          textDecoration: "none",
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: 6,
+                          boxShadow: "0 2px 8px rgba(37, 211, 102, 0.25)"
+                        }}
+                      >
+                        <Send size={14} /> Forward to WhatsApp Desk
+                      </a>
+                    </div>
+                  </div>
                 )}
                 
                 <div style={{ marginTop: 8 }}>
