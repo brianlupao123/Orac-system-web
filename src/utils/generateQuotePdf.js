@@ -89,7 +89,7 @@ export function generateQuotePdf({
       max-width: 800px;
       margin: 0 auto 16px;
       display: flex;
-      justifyContent: space-between;
+      justify-content: space-between;
       align-items: center;
       padding: 12px 16px;
       background: #1F3B5B;
@@ -135,6 +135,14 @@ export function generateQuotePdf({
       body { background: white; padding: 0; }
       .page-sheet { box-shadow: none; border: none; padding: 0; max-width: 100%; }
       .print-actions { display: none !important; }
+    }
+    @media (max-width: 640px) {
+      body { padding: 12px; }
+      .page-sheet { padding: 22px 18px; }
+      .print-actions { align-items: stretch; flex-direction: column; gap: 10px; }
+      .print-actions > div:last-child { display: flex; flex-wrap: wrap; }
+      .btn-action, .btn-close { flex: 1 1 150px; justify-content: center; }
+      .watermark-banner { font-size: 10px; letter-spacing: 0.6px; }
     }
   </style>
 </head>
