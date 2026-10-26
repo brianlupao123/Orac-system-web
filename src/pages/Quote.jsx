@@ -275,30 +275,34 @@ export default function Quote() {
             <h3 style={{ fontSize: 22, margin: "0 0 20px", fontWeight: 700 }}>
               {urgent ? "Emergency Breakdown Call-Out" : "Technical Scope & Enquiry"}
             </h3>
+            <p style={{ color: "var(--color-text-muted)", fontSize: 14, lineHeight: 1.6, margin: "-8px 0 20px" }}>
+              Share the technical need and site context. Sales and Engineering review this information before any commercial quotation is prepared.
+            </p>
             <form onSubmit={onSubmit} style={{ display: "grid", gap: 14 }}>
               <label style={{ display: "flex", gap: 10, alignItems: "center", fontWeight: 700, fontSize: 13.5, color: urgent ? "#b00020" : "var(--color-text)", cursor: "pointer", padding: "8px 14px", borderRadius: 8, background: urgent ? "rgba(176,0,32,0.08)" : "transparent", border: urgent ? "1px solid #b00020" : "1px solid var(--color-border)" }}>
                 <input type="checkbox" checked={urgent} onChange={(e) => setUrgent(e.target.checked)} style={{ width: 16, height: 16 }} />
                 <span>Mark as Active Breakdown / 24-7 Rapid Dispatch</span>
               </label>
 
-              <input className="field" name="name" placeholder="Your Name *" value={form.name} onChange={set} required style={{ borderRadius: 100, padding: "12px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)" }} />
-              <input className="field" name="company" placeholder="Company / Organization *" value={form.company} onChange={set} required style={{ borderRadius: 100, padding: "12px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)" }} />
+              <input className="field" name="name" aria-label="Your name" placeholder="Your Name *" value={form.name} onChange={set} required style={{ borderRadius: 100, padding: "12px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)" }} />
+              <input className="field" name="company" aria-label="Company or organization" placeholder="Company / Organization *" value={form.company} onChange={set} required style={{ borderRadius: 100, padding: "12px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)" }} />
               
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 12 }}>
-                <input className="field" name="phone" placeholder={urgent ? "Phone Number *" : "Phone Number"} value={form.phone} onChange={set} required={urgent} style={{ borderRadius: 100, padding: "12px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)" }} />
-                <input className="field" name="email" type="email" placeholder="Work Email *" value={form.email} onChange={set} required style={{ borderRadius: 100, padding: "12px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)" }} />
+                <input className="field" name="phone" aria-label="Phone number" placeholder={urgent ? "Phone Number *" : "Phone Number"} value={form.phone} onChange={set} required={urgent} style={{ borderRadius: 100, padding: "12px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)" }} />
+                <input className="field" name="email" type="email" aria-label="Work email" placeholder="Work Email *" value={form.email} onChange={set} required style={{ borderRadius: 100, padding: "12px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)" }} />
               </div>
 
               <input
                 className="field"
                 name="siteLocation"
+                aria-label="Site location"
                 placeholder={urgent ? "Site Location (Mine / Plant) *" : "Site Location (Mine, Plant, Town)"}
                 value={form.siteLocation}
                 onChange={set}
                 required={urgent}
                 style={{ borderRadius: 100, padding: "12px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)" }}
               />
-              <select className="field" name="serviceCategory" value={form.serviceCategory} onChange={set} style={{ borderRadius: 100, padding: "12px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)" }}>
+              <select className="field" name="serviceCategory" aria-label="Service category" value={form.serviceCategory} onChange={set} style={{ borderRadius: 100, padding: "12px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)" }}>
                 <option value="">Service Category (optional)</option>
                 {CATEGORIES.map((c) => (
                   <option key={c}>{c}</option>
@@ -307,6 +311,7 @@ export default function Quote() {
               <textarea
                 className="field"
                 name="message"
+                aria-label="Technical scope and requirements"
                 rows={4}
                 placeholder={urgent ? "What has failed? Equipment type, symptoms, operational impact..." : "Technical scope, dimensions, required quantities, specifications..."}
                 value={form.message}
