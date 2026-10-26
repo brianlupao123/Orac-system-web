@@ -1,4 +1,4 @@
-import { company } from "../data/content";
+import { company } from "../data/content.js";
 
 /**
  * Generates an official WhatsApp click-to-chat link.
@@ -11,11 +11,11 @@ export function whatsappLink(text, customNumber = null) {
 }
 
 /**
- * Formats an enterprise-grade Request for Quotation (RFQ) message
- * for direct dispatch to the Orac Systems technical estimating team.
+ * Formats a Technical Enquiry message
+ * for direct dispatch to the Orac Systems technical sales and engineering desk.
  */
 export function formatRfqWhatsApp({
-  ref = "OS-RFQ-PENDING",
+  ref = "OS-ENQ-PENDING",
   company: clientCompany = "Not specified",
   name = "Client Representative",
   phone = "",
@@ -26,7 +26,7 @@ export function formatRfqWhatsApp({
   urgent = false,
 } = {}) {
   const parts = [
-    "*ORAC SYSTEMS (PVT) LTD — OFFICIAL RFQ TRANSMISSION*",
+    "*ORAC SYSTEMS (PVT) LTD — TECHNICAL ENQUIRY*",
     "=========================================",
     `*Reference:* ${ref}`,
     `*Client Organization:* ${clientCompany}`,
@@ -38,9 +38,9 @@ export function formatRfqWhatsApp({
 
   if (Array.isArray(items) && items.length > 0) {
     parts.push("");
-    parts.push("*Itemized Scope of Capabilities:*");
+    parts.push("*Reported Scope of Capabilities & Services:*");
     items.forEach((item, idx) => {
-      const itemTitle = typeof item === "string" ? item : item.title || "Technical Scope Item";
+      const itemTitle = typeof item === "string" ? item : item.title || item.name || "Technical Scope Item";
       parts.push(`  ${idx + 1}. ${itemTitle}`);
     });
   }
@@ -52,7 +52,7 @@ export function formatRfqWhatsApp({
 
   parts.push("=========================================");
   parts.push("Submitted via Orac Systems Digital Operations Portal (oracsystems.co.zw).");
-  parts.push("Please acknowledge receipt and assign the Lead Estimating Engineer.");
+  parts.push("Please acknowledge receipt and route to Technical Sales & Engineering.");
 
   return parts.join("\n");
 }
@@ -122,4 +122,3 @@ export function formatSurveyWhatsApp({
 
   return parts.join("\n");
 }
-

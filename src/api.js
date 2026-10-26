@@ -106,13 +106,31 @@ export async function submitEnquiry(form = {}) {
         || (typeof process !== "undefined" && process.env && process.env.VITE_ORAC_IOS_API_URL)
         || "/api/leads";
 
+      // F01 Public Lead Retry Safety:
+      // Reuse caller-supplied idempotency key for intentional retries, or generate fresh RFC 4122 UUID v4.
+      const idempotencyKey = form.idempotencyKey
+        || (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function" ? crypto.randomUUID() : null);
+
+      const headers = { "Content-Type": "application/json" };
+      if (idempotencyKey) {
+        headers["Idempotency-Key"] = idempotencyKey;
+      }
+
       const res = await fetch(apiBase, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers,
         body: JSON.stringify(payload),
       });
 
       const data = await res.json().catch(() => ({}));
+
+      // Explicit HTTP 409 conflict detection for changed payload submitted under an active key
+      if (res.status === 409) {
+        const conflictErr = new Error(data.message || "This enquiry submission key conflicts with a previously submitted payload. Please submit as a new enquiry.");
+        conflictErr.code = "IDEMPOTENCY_KEY_CONFLICT";
+        conflictErr.status = 409;
+        throw conflictErr;
+      }
 
       if (!res.ok || data.success === false) {
         const errorMsg = data.message || data.error || `Backend submission failed with status ${res.status}`;
@@ -123,7 +141,9 @@ export async function submitEnquiry(form = {}) {
         id: data.data?.id || data.id,
         isDelivered: true,
         isDemo: false,
-        deliveryStatus: "delivered_to_backend"
+        deliveryStatus: "delivered_to_backend",
+        idempotent_replay: Boolean(data.idempotent_replay || res.headers?.get?.("Idempotency-Replayed") === "true"),
+        idempotencyKey,
       };
     }
 

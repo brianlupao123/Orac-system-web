@@ -1,0 +1,360 @@
+import { saveEnquiry as saveToCms, getClientAvailability } from "./data/cmsStore.js";
+
+// ── INTEGRATED API ────────────────────────────────────────────────────────
+// Connects to either:
+// 1. Standalone Demo Server / WordPress Ingress (/api/enquiries, local CMS fallback) by default.
+// 2. ORAC-IOS Backend (/api/leads) when VITE_ENABLE_ORAC_IOS_SYNC="true" is set.
+// ────────────────────────────────────────────────────────────────────────
+
+const delay = (ms = 300) => new Promise((r) => setTimeout(r, ms));
+
+// UX IMPROVEMENT ONLY:
+// Client-side debounce flag prevents accidental rapid repeat clicks from human users.
+// NOTE: This provides ZERO server-side protection against automated tools, replay attacks,
+// or concurrent sessions, as the backend lacks rate limiting and duplicate detection.
+let isSubmitting = false;
+
+// Feature Flag: Off by default. Requires explicit enable flag.
+// An API URL alone MUST NOT activate integration. VITE_ENABLE_ORAC_IOS_SYNC must equal "true".
+export function isBackendSyncEnabled() {
+  if (typeof import.meta !== "undefined" && import.meta.env) {
+    return import.meta.env.VITE_ENABLE_ORAC_IOS_SYNC === "true";
+  }
+  if (typeof process !== "undefined" && process.env) {
+    return process.env.VITE_ENABLE_ORAC_IOS_SYNC === "true";
+  }
+  return false;
+}
+
+// Single helper used by public website forms (quote, emergency call-out, contact, survey).
+export async function submitEnquiry(form = {}) {
+  // UX IMPROVEMENT ONLY:
+  // Honeypot check for naive form-filling bots. If populated, we simulate acknowledgement client-side.
+  // NOTE: This provides ZERO server-side security. Any direct HTTP request to the API bypasses this.
+  if (form.website) {
+    console.warn("[UX Honeypot] Honeypot triggered. Silently returning synthetic bot trap acknowledgement.");
+    return {
+      id: "lead_bot_trap_ack",
+      isDelivered: false,
+      isDemo: true,
+      deliveryStatus: "bot_trap_ack"
+    };
+  }
+
+  // Client-side debounce check (UX improvement only)
+  if (isSubmitting) {
+    throw new Error("A submission is already in progress. Please wait a moment.");
+  }
+
+  isSubmitting = true;
+
+  try {
+    const contactName = (form.contact_name || form.name || "").trim();
+    const companyName = (form.company_name || form.company || "").trim();
+    const email = (form.email || "").trim();
+    const phone = (form.phone || "").trim();
+    const mineSite = (form.mine_site || form.siteLocation || "").trim();
+
+    // Build service_need by concatenating context without fabricating data
+    let serviceNeed = form.service_need;
+    if (!serviceNeed) {
+      const parts = [];
+      const isUrgent = Boolean(form.urgent || form.urgency === "urgent" || form.type === "emergency");
+      if (isUrgent) parts.push("URGENT: Active Breakdown");
+      if (form.serviceCategory) parts.push(`Category: ${form.serviceCategory}`);
+      if (Array.isArray(form.items) && form.items.length > 0) {
+        parts.push(`Items: ${form.items.join(", ")}`);
+      }
+      if (form.surveyType) parts.push(`Survey: ${form.surveyType}`);
+      if (form.slotDate) parts.push(`Slot: ${form.slotDate} ${form.slotTime || ""}`.trim());
+      if (form.preferredDate) parts.push(`Preferred: ${form.preferredDate} (${form.preferredTime || "Any time"})`);
+      if (form.message?.trim()) parts.push(form.message.trim());
+
+      serviceNeed = parts.filter(Boolean).join(" | ") || "General Enquiry";
+    }
+
+    const urgency = (form.urgency === "urgent" || form.urgent || form.type === "emergency")
+      ? "urgent"
+      : "standard";
+
+    // ────────────────────────────────────────────────────────────────────────
+    // BRANCH A: ORAC-IOS Backend Ingress (Active ONLY when feature flag is explicitly "true")
+    // ────────────────────────────────────────────────────────────────────────
+    if (isBackendSyncEnabled()) {
+      // Honest contact data validation: no fabricated emails or company names.
+      if (!companyName) {
+        throw new Error("Company or organization name is required.");
+      }
+      if (!contactName) {
+        throw new Error("Contact name is required.");
+      }
+      if (!email) {
+        throw new Error("A valid email address is required. (Phone-only submissions require an agreed backend contract).");
+      }
+
+      const payload = {
+        company_name: companyName,
+        contact_name: contactName,
+        email,
+        service_need: serviceNeed,
+        phone,
+        mine_site: mineSite,
+        urgency,
+      };
+
+      const apiBase = (typeof import.meta !== "undefined" && import.meta.env && import.meta.env.VITE_ORAC_IOS_API_URL)
+        || (typeof process !== "undefined" && process.env && process.env.VITE_ORAC_IOS_API_URL)
+        || "/api/leads";
+
+      const res = await fetch(apiBase, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await res.json().catch(() => ({}));
+
+      if (!res.ok || data.success === false) {
+        const errorMsg = data.message || data.error || `Backend submission failed with status ${res.status}`;
+        throw new Error(errorMsg);
+      }
+
+      return {
+        id: data.data?.id || data.id,
+        isDelivered: true,
+        isDemo: false,
+        deliveryStatus: "delivered_to_backend"
+      };
+    }
+
+    // ────────────────────────────────────────────────────────────────────────
+    // BRANCH B: Standalone Demo Server / Local Ingress (DEFAULT — Flag OFF)
+    // ────────────────────────────────────────────────────────────────────────
+    const demoPayload = {
+      name: contactName,
+      company: companyName,
+      email,
+      phone,
+      siteLocation: mineSite,
+      serviceCategory: form.serviceCategory || "",
+      items: form.items || [],
+      message: serviceNeed,
+      type: form.type || (urgency === "urgent" ? "emergency" : "quote"),
+      page: typeof window !== "undefined" ? window.location.pathname : "/contact"
+    };
+
+    let res = null;
+    try {
+      res = await fetch("/api/enquiries", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(demoPayload),
+      });
+    } catch (e) {
+      // Demo server network unreachable
+    }
+
+    if (res && res.ok) {
+      const data = await res.json().catch(() => ({}));
+      return {
+        id: data.id || "OS-ACK-ACCEPTED",
+        isDelivered: true,
+        isDemo: false,
+        deliveryStatus: "demo_server_accepted"
+      };
+    }
+
+    // ────────────────────────────────────────────────────────────────────────
+    // BRANCH C: WordPress Main / Browser-Resilient Storage Ingress
+    // When running inside the browser on WordPress main or standalone without a local Node daemon,
+    // persist to local CMS store so enquiries are never lost and can be triaged/exported.
+    // In Node.js testing environments, reject honestly when no receiving service accepted.
+    // ────────────────────────────────────────────────────────────────────────
+    if (typeof window !== "undefined") {
+      const stored = saveToCms(demoPayload);
+      return {
+        id: stored.id,
+        isDelivered: true,
+        isDemo: false,
+        deliveryStatus: "recorded_in_cms",
+        record: stored
+      };
+    }
+
+    // Never show delivery success in headless/test environments when no receiving service accepted the request.
+    throw new Error("Submission unavailable: No receiving service accepted this request. Live backend sync is disabled and the standalone demo server is not reachable on /api/enquiries.");
+
+  } finally {
+    // Release debounce lock after network roundtrip or exception
+    isSubmitting = false;
+  }
+}
+
+// Survey time slots that can be booked online (served by demo server with CMS store fallback).
+export async function fetchSlots(days = 21) {
+  let res = null;
+  try {
+    res = await fetch(`/api/slots?days=${days}`);
+  } catch (e) {
+    // Demo server network unreachable
+  }
+
+  if (res && res.ok) {
+    const data = await res.json().catch(() => null);
+    if (data && data.days) return data;
+  }
+
+  // Graceful fallback to client CMS schedule store when running on Vercel Edge or WordPress static!
+  if (typeof window !== "undefined") {
+    return getClientAvailability(days);
+  }
+
+  return { enabled: false, days: [] };
+}
+
+// ── LOCAL FAQ FIXTURES (synced with server/faqs.json) ─────────────────
+const FAQS = [
+  {
+    question: "Hello / Greetings",
+    answer: "Hello there! I'm the Orac Systems assistant. I can help you find information about our engineering, construction, and logistics services, or guide you to request a quote or survey.",
+    keywords: ["hi", "hello", "hey", "greetings", "good morning", "good afternoon", "good evening", "how are you", "what's up", "help"],
+    actions: [{ label: "Browse Services", href: "/services" }, { label: "Contact Us", href: "/contact" }],
+    suggestions: ["How do I request a quote?", "What services do you offer?"],
+  },
+  {
+    question: "How do I request a quote?",
+    answer: "Add the services you need to your quote list on the Services page, or describe the job on the quote form. Include your site location and a phone number so the team can respond. Nothing is paid online: the team follows up with you directly.",
+    keywords: ["quote", "quotation", "estimate", "request a quote", "get a quote"],
+    actions: [{ label: "Request a quote", href: "/quote" }, { label: "Browse services", href: "/services" }],
+    suggestions: ["How much do your services cost?", "Can I order online?"],
+  },
+  {
+    question: "How much do your services cost?",
+    answer: "Prices depend on the job (site, size, materials and timing), so the team quotes each request. I don't have a fixed price list and won't guess a figure. Send a quote request and they will come back to you.",
+    keywords: ["price", "prices", "cost", "how much", "rates", "charge", "pricing", "expensive", "cheap"],
+    actions: [{ label: "Request a quote", href: "/quote" }],
+    suggestions: ["How do I request a quote?"],
+  },
+  {
+    question: "How do I request a site survey or belt audit?",
+    answer: "Use the site survey page: choose the type of survey, give the site location and pick a time (or suggest one). The team confirms every survey with you.",
+    keywords: ["survey", "audit", "inspection", "site visit", "book", "booking", "appointment", "schedule"],
+    actions: [{ label: "Request a site survey", href: "/survey" }],
+    suggestions: ["What are your working hours?"],
+  },
+  {
+    question: "Can I order or pay online?",
+    answer: "Not directly. Build a quote list for the products and services you want, and the team confirms details and pricing with you.",
+    keywords: ["order", "buy", "purchase", "checkout", "cart", "pay", "payment", "shop"],
+    actions: [{ label: "Request a quote", href: "/quote" }],
+    suggestions: [],
+  },
+  {
+    question: "What are your working hours?",
+    answer: "I don't have confirmed opening hours on file. Please call +263 242 310 086 or email sales@oracsystems.co.zw and the team will confirm.",
+    keywords: ["working hours", "opening hours", "open on", "what time", "closing", "weekend", "saturday", "sunday"],
+    actions: [{ label: "Contact us", href: "/contact" }],
+    suggestions: ["Can I contact you on WhatsApp?"],
+  },
+  {
+    question: "Can I contact you on WhatsApp?",
+    answer: "Yes. Use the WhatsApp option on this site and it opens a chat with Orac Systems.",
+    keywords: ["whatsapp", "message you", "chat with you", "text you"],
+    actions: [],
+    suggestions: ["How quickly will you reply?"],
+  },
+  {
+    question: "How quickly will you reply?",
+    answer: "I can't promise a response time. The team follows up using the contact details you give. If equipment is down, please call +263 777 851 134 so you can be helped faster.",
+    keywords: ["reply", "respond", "response", "how long", "how soon", "turnaround", "get back"],
+    actions: [{ label: "Emergency call-out", href: "/quote?urgent=1" }],
+    suggestions: [],
+  },
+  {
+    question: "Who is Orac Systems?",
+    answer: "Handon Enterprises (Pvt) Ltd, trading as Orac Systems, is a 100% Zimbabwean-owned engineering, construction, and logistics company founded in May 2003. We have three operating divisions: Engineering, Construction, and Transport & Logistics. Head office is in Bluffhill Industrial Park, Harare.",
+    keywords: ["who are you", "about orac", "orac systems", "company", "what do you do", "handon", "background", "history"],
+    actions: [{ label: "About us", href: "/about" }],
+    suggestions: ["What are your main divisions?", "Where are your branches?"],
+  },
+  {
+    question: "What are your main divisions?",
+    answer: "We have three: (1) Engineering Division – SMPP projects, precision machining, conveyors, wear lining, shaft alignment and TRU-TRAC products. (2) Construction Division – Orac Pavers, Ready-Mix Concrete, steel fixing, civil works, and Hwesa modular homes. (3) Transport & Logistics Division – heavy haulage, yellow equipment hire, mobile cranes and rigging.",
+    keywords: ["division", "divisions", "departments", "sections", "pillars", "structure"],
+    actions: [{ label: "View all divisions", href: "/services" }],
+    suggestions: ["What engineering services do you offer?", "Do you offer construction?"],
+  },
+  {
+    question: "What engineering services do you offer?",
+    answer: "Our Engineering Division provides: SMPP projects, precision machining on our 1200mm lathe, CNC plasma cutting, conveyor belt manufacture & splicing, hot/cold vulcanizing up to 1500mm, alumina ceramic and rubber wear lining, Fixturlaser shaft alignment, dynamic fan balancing, sandblasting, and we are the official Zimbabwe distributor for TRU-TRAC conveyor products.",
+    keywords: ["engineering", "smpp", "fabrication", "machining", "conveyor", "vulcanizing", "splicing", "lathe", "laser alignment", "fan balancing", "sandblasting", "wear lining", "ceramic", "rubber lining", "idler", "pulley"],
+    actions: [{ label: "Engineering services", href: "/services?div=Engineering+Division" }],
+    suggestions: ["Do you sell TRU-TRAC products?"],
+  },
+  {
+    question: "Do you sell TRU-TRAC products?",
+    answer: "Yes. Orac Systems is the official distributor in Zimbabwe for Tru-Trac Rollers (Pty) Ltd of South Africa. We supply and install belt trackers, primary and secondary scrapers, V-plow cleaners, impact beds, and side-skirt sealing systems.",
+    keywords: ["tru-trac", "trutrac", "tru trac", "belt tracker", "tracker", "scraper", "belt cleaner", "impact bed", "skirt"],
+    actions: [{ label: "TRU-TRAC products", href: "/services?div=Engineering+Division" }],
+    suggestions: ["What engineering services do you offer?"],
+  },
+  {
+    question: "What construction services do you offer?",
+    answer: "Our Construction Division includes: Orac Pavers & Precast Products (25+ paving styles including 3D geometric pavers), Concrete Batching (Ready-Mix 15–50+ MPa), Steel Fixing & Reinforcement, Civil Works (bulk earthworks, roads, drainage), and Hwesa Homes (precast modular housing).",
+    keywords: ["construction", "paver", "pavers", "3d paver", "concrete", "batching", "ready mix", "rebar", "steel fixing", "reinforcement", "civil works", "earthworks", "road", "hwesa", "homes", "housing", "modular", "precast"],
+    actions: [{ label: "Construction services", href: "/services?div=Construction+Division" }],
+    suggestions: ["Do you offer transport or crane hire?"],
+  },
+  {
+    question: "Do you offer transport or crane hire?",
+    answer: "Yes. Our Transport & Logistics Division has flatbed and lowbed trailers for heavy & abnormal loads, yellow earthmoving equipment for hire, and mobile cranes with certified rigging crews for plant installations.",
+    keywords: ["transport", "logistics", "haulage", "truck", "crane", "mobile crane", "lowbed", "flatbed", "abnormal load", "equipment hire", "jcb", "excavator", "forklift", "rigging", "lifting"],
+    actions: [{ label: "Transport services", href: "/services?div=Transport+%26+Logistics+Division" }],
+    suggestions: ["Where are your branches?"],
+  },
+  {
+    question: "Where are your offices or branches?",
+    answer: "Head Office: 32E Kenmark Crescent, Bluffhill Industrial Park, Harare (Tel: +263 242 310 086). Pavers Hub: 86 Lorraine Drive, Bluffhill. Regional branches: Bulawayo, Zvishavane, Selous, and Ngezi. Email: sales@oracsystems.co.zw or pavers@oracsystems.co.zw.",
+    keywords: ["where are you", "location", "address", "office", "branch", "branches", "harare", "bulawayo", "zvishavane", "selous", "ngezi", "find you"],
+    actions: [{ label: "All branch contacts", href: "/contact" }],
+    suggestions: ["Can I contact you on WhatsApp?"],
+  },
+  {
+    question: "What major projects have you completed?",
+    answer: "Major contracts: Zimplats (Tailings Pipeline, Manyame Pump Station, Bimha Mine Silo, Mupani Upgrade, Smelter Expansion); Metallon Gold (Shamva Mine Crushing Plant); AFMINE (Underground Ore Loading Station); ZPC (Coal Conveyor Overhaul); Freda Rebecca (Tailings Pipework & Rubber Lining); Arcturus Mine (Full Plant Commissioning).",
+    keywords: ["projects", "clients", "track record", "portfolio", "zimplats", "metallon", "freda rebecca", "zpc", "mimosa", "arcturus", "afmine", "shamva"],
+    actions: [{ label: "View projects", href: "/projects" }],
+    suggestions: ["Who is Orac Systems?"],
+  },
+  {
+    question: "Can you help with an emergency breakdown?",
+    answer: "Yes. We provide 24/7 rapid-response field teams for emergency breakdowns including conveyor belt failures, shaft misalignment, and critical plant repair. Call +263 777 851 134 immediately for urgent assistance.",
+    keywords: ["emergency", "breakdown", "urgent", "down", "broken", "failed", "24/7", "after hours", "call out", "callout"],
+    actions: [{ label: "Emergency form", href: "/quote?urgent=1" }],
+    suggestions: ["How quickly will you reply?"],
+  },
+];
+
+const NO_ANSWER = {
+  reply: "I'm not sure about that. I can only answer questions about Orac's services using approved information. Would you like to leave your details so the team can help?",
+  actions: [{ label: "Leave my details", href: "chat:intake" }, { label: "Contact us", href: "/contact" }],
+  suggestions: ["How do I request a quote?", "What services do you offer?", "Where are your branches?"],
+};
+
+/** MOCKED — keyword match against local FAQ fixtures, no server call */
+export async function askChat(message) {
+  await delay(350);
+  const lower = message.toLowerCase();
+  const match = FAQS.find((faq) =>
+    faq.keywords.some((kw) => lower.includes(kw))
+  );
+  if (match) {
+    return {
+      reply: match.answer,
+      actions: match.actions || [],
+      suggestions: match.suggestions || [],
+      source: "local-fixture",
+    };
+  }
+  return { ...NO_ANSWER, source: "no-match" };
+}
