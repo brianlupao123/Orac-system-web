@@ -138,7 +138,7 @@ export default function Header() {
           }}>
             {/* LOGO */}
             <Link to="/" style={{ display: "flex", alignItems: "center", textDecoration: "none", flexShrink: 0 }}>
-              <img src="https://oracsystems.co.zw/wp-content/uploads/2025/03/Orac-Systems.png" alt="Orac Systems"
+              <img src="/assets/real-images/Orac-Systems.png" alt="Orac Systems"
                 style={{ height: scrolled ? 36 : 48, objectFit: "contain", transition: "height 0.3s ease" }}
                 onError={(e) => { e.target.style.display = "none"; }}
               />
