@@ -105,7 +105,7 @@ export default function Survey() {
               </h2>
               
               <p style={{ fontSize: 16, margin: "0 0 8px" }}>
-                Official Reference: <strong style={{ color: "var(--color-primary)", fontSize: 18 }}>{status.id}</strong>
+                Enquiry reference: <strong style={{ color: "var(--color-primary)", fontSize: 18 }}>{status.id}</strong>
               </p>
               
               {status.slot && (
@@ -121,6 +121,9 @@ export default function Survey() {
                 {status.slot
                   ? "That time is being held for your facility. Our senior engineering crew will verify logistical requirements and confirm mobilization."
                   : "Thank you. Our engineering operations team will review your requested location and scope, then confirm technical crew availability."}
+              </p>
+              <p style={{ color: "var(--color-text-muted)", fontSize: 13.5, lineHeight: 1.6, maxWidth: 540, margin: "0 auto 24px" }}>
+                This acknowledgement records a survey enquiry only. It is not a quotation, work confirmation, or contract.
               </p>
               
               <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>

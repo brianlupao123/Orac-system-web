@@ -144,11 +144,11 @@ export default function Contact() {
                       <CheckCircle size={20} color="#70a309" /> Enquiry Registered Successfully
                     </div>
                     <p style={{ margin: 0, fontSize: 14.5, color: "var(--color-text)", lineHeight: 1.55 }}>
-                      Official Reference: <strong style={{ color: "var(--color-primary)", fontSize: 16 }}>{status.id}</strong>. Your message has been routed to our Harare Operations &amp; Engineering Desk at Bluffhill Industrial Park. A representative will contact you shortly.
+                      Enquiry reference: <strong style={{ color: "var(--color-primary)", fontSize: 16 }}>{status.id}</strong>. Your message has been routed to our Harare Operations &amp; Engineering Desk at Bluffhill Industrial Park. A representative will contact you shortly. This acknowledgement is not a quotation, work confirmation, or contract.
                     </p>
                     <div style={{ marginTop: 4, display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center" }}>
                       <a
-                        href={whatsappLink(`Hello Orac Systems Engineering, I have submitted an official enquiry under Ref: ${status.id}. Company: ${form.company || "Direct Client"}, Name: ${form.name || "Client"}. Message: ${form.message || ""}`, company.whatsapp)}
+                        href={whatsappLink(`Hello Orac Systems Engineering, I have submitted a technical enquiry under Ref: ${status.id}. Company: ${form.company || "Direct Client"}, Name: ${form.name || "Client"}. Message: ${form.message || ""}`, company.whatsapp)}
                         target="_blank"
                         rel="noopener noreferrer"
                         style={{
