@@ -110,29 +110,29 @@ export default function Contact() {
               <form onSubmit={onSubmit} style={{ display: "flex", flexDirection: "column", gap: 20 }}>
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 20 }}>
                   <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                    <label style={{ fontSize: 14, color: "var(--color-text-muted)", fontWeight: 600 }}>Your Name *</label>
-                    <input className="field" name="name" placeholder="Your Name" value={form.name} onChange={set} required style={{ borderRadius: 100, border: "1px solid var(--color-border)", padding: "14px 20px", background: "rgba(255,255,255,0.7)" }} />
+                    <label htmlFor="contact-name" style={{ fontSize: 14, color: "var(--color-text-muted)", fontWeight: 600 }}>Your Name *</label>
+                    <input id="contact-name" className="field" name="name" placeholder="Your Name" value={form.name} onChange={set} required style={{ borderRadius: 100, border: "1px solid var(--color-border)", padding: "14px 20px", background: "rgba(255,255,255,0.7)" }} />
                   </div>
                   <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                    <label style={{ fontSize: 14, color: "var(--color-text-muted)", fontWeight: 600 }}>Company / Organization *</label>
-                    <input className="field" name="company" placeholder="Company Name" value={form.company} onChange={set} required style={{ borderRadius: 100, border: "1px solid var(--color-border)", padding: "14px 20px", background: "rgba(255,255,255,0.7)" }} />
+                    <label htmlFor="contact-company" style={{ fontSize: 14, color: "var(--color-text-muted)", fontWeight: 600 }}>Company / Organization *</label>
+                    <input id="contact-company" className="field" name="company" placeholder="Company Name" value={form.company} onChange={set} required style={{ borderRadius: 100, border: "1px solid var(--color-border)", padding: "14px 20px", background: "rgba(255,255,255,0.7)" }} />
                   </div>
                 </div>
                 
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 20 }}>
                   <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                    <label style={{ fontSize: 14, color: "var(--color-text-muted)", fontWeight: 600 }}>Email</label>
-                    <input className="field" name="email" type="email" placeholder="Your Email" value={form.email} onChange={set} required style={{ borderRadius: 100, border: "1px solid var(--color-border)", padding: "14px 20px", background: "rgba(255,255,255,0.7)" }} />
+                    <label htmlFor="contact-email" style={{ fontSize: 14, color: "var(--color-text-muted)", fontWeight: 600 }}>Email</label>
+                    <input id="contact-email" className="field" name="email" type="email" placeholder="Your Email" value={form.email} onChange={set} required style={{ borderRadius: 100, border: "1px solid var(--color-border)", padding: "14px 20px", background: "rgba(255,255,255,0.7)" }} />
                   </div>
                   <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                    <label style={{ fontSize: 14, color: "var(--color-text-muted)", fontWeight: 600 }}>Phone</label>
-                    <input className="field" name="phone" placeholder="Your Phone" value={form.phone} onChange={set} style={{ borderRadius: 100, border: "1px solid var(--color-border)", padding: "14px 20px", background: "rgba(255,255,255,0.7)" }} />
+                    <label htmlFor="contact-phone" style={{ fontSize: 14, color: "var(--color-text-muted)", fontWeight: 600 }}>Phone</label>
+                    <input id="contact-phone" className="field" name="phone" placeholder="Your Phone" value={form.phone} onChange={set} style={{ borderRadius: 100, border: "1px solid var(--color-border)", padding: "14px 20px", background: "rgba(255,255,255,0.7)" }} />
                   </div>
                 </div>
 
                 <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                  <label style={{ fontSize: 14, color: "var(--color-text-muted)", fontWeight: 600 }}>Message</label>
-                  <textarea className="field" name="message" placeholder="How can we help?" rows={5} value={form.message} onChange={set} required style={{ borderRadius: 16, border: "1px solid var(--color-border)", padding: "16px 20px", resize: "vertical", background: "rgba(255,255,255,0.7)" }} />
+                  <label htmlFor="contact-message" style={{ fontSize: 14, color: "var(--color-text-muted)", fontWeight: 600 }}>Message</label>
+                  <textarea id="contact-message" className="field" name="message" placeholder="How can we help?" rows={5} value={form.message} onChange={set} required style={{ borderRadius: 16, border: "1px solid var(--color-border)", padding: "16px 20px", resize: "vertical", background: "rgba(255,255,255,0.7)" }} />
                 </div>
 
                 <input name="website" value={form.website} onChange={set} tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: "-9999px" }} />
