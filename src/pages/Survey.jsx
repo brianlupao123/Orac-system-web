@@ -179,14 +179,14 @@ export default function Survey() {
           <div className="glass" style={{ padding: "40px 32px", borderRadius: 16 }}>
             <h3 style={{ fontSize: 22, margin: "0 0 24px", fontWeight: 700 }}>Survey Details</h3>
             <form onSubmit={onSubmit} style={{ display: "grid", gap: 16 }}>
-              <input className="field" name="name" placeholder="Your name *" value={form.name} onChange={set} required style={{ borderRadius: 100, padding: "14px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)" }} />
-              <input className="field" name="company" placeholder="Company" value={form.company} onChange={set} style={{ borderRadius: 100, padding: "14px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)" }} />
+              <input className="field" name="name" aria-label="Your name" placeholder="Your name *" value={form.name} onChange={set} required style={{ borderRadius: 100, padding: "14px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)" }} />
+              <input className="field" name="company" aria-label="Company" placeholder="Company" value={form.company} onChange={set} style={{ borderRadius: 100, padding: "14px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)" }} />
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 16 }}>
-                <input className="field" name="phone" placeholder="Phone number" value={form.phone} onChange={set} style={{ borderRadius: 100, padding: "14px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)" }} />
-                <input className="field" name="email" type="email" placeholder="Email" value={form.email} onChange={set} style={{ borderRadius: 100, padding: "14px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)" }} />
+                <input className="field" name="phone" aria-label="Phone number" placeholder="Phone number" value={form.phone} onChange={set} style={{ borderRadius: 100, padding: "14px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)" }} />
+                <input className="field" name="email" type="email" aria-label="Email address" placeholder="Email" value={form.email} onChange={set} style={{ borderRadius: 100, padding: "14px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)" }} />
               </div>
-              <input className="field" name="siteLocation" placeholder="Site location (mine, plant, town) *" value={form.siteLocation} onChange={set} required style={{ borderRadius: 100, padding: "14px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)" }} />
-              <select className="field" name="surveyType" value={form.surveyType} onChange={set} required style={{ borderRadius: 100, padding: "14px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)" }}>
+              <input className="field" name="siteLocation" aria-label="Site location" placeholder="Site location (mine, plant, town) *" value={form.siteLocation} onChange={set} required style={{ borderRadius: 100, padding: "14px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)" }} />
+              <select className="field" name="surveyType" aria-label="Type of survey" value={form.surveyType} onChange={set} required style={{ borderRadius: 100, padding: "14px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)" }}>
                 <option value="">Type of survey *</option>
                 {SURVEY_TYPES.map((t) => (
                   <option key={t}>{t}</option>
@@ -218,7 +218,7 @@ export default function Survey() {
                 )
               )}
 
-              <textarea className="field" name="message" rows={4} placeholder="Anything we should know: access rules, equipment, safety induction" value={form.message} onChange={set} style={{ borderRadius: 16, padding: "16px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)", resize: "vertical" }} />
+              <textarea className="field" name="message" aria-label="Survey details" rows={4} placeholder="Anything we should know: access rules, equipment, safety induction" value={form.message} onChange={set} style={{ borderRadius: 16, padding: "16px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)", resize: "vertical" }} />
               <input name="website" value={form.website} onChange={set} tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: "-9999px" }} />
               <p style={{ fontSize: 13, color: "var(--color-text-muted)", margin: 0 }}>Please give a phone number or an email so we can confirm.</p>
               {status.state === "error" && <p className="alert" style={{ borderRadius: 8 }}>{status.message}</p>}
