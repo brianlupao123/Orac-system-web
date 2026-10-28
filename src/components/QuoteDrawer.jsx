@@ -105,7 +105,7 @@ export default function QuoteDrawer() {
               <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: "white" }}>
                 Technical enquiry basket
               </h3>
-              <span style={{ fontSize: 11, color: "rgba(255,255,255,0.75)" }}>
+              <span style={{ fontSize: 12, color: "rgba(255,255,255,0.75)" }}>
                 {items.length} capability {items.length === 1 ? "item" : "items"} selected
               </span>
             </div>
@@ -181,7 +181,7 @@ export default function QuoteDrawer() {
                     })
                   }
                   className="btn btn-glow"
-                  style={{ padding: "10px 18px", fontSize: 13, borderRadius: 100, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8 }}
+                  style={{ minHeight: 44, padding: "10px 18px", fontSize: 13, borderRadius: 100, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8 }}
                 >
                   <FileDown size={15} /> Download intake receipt (non-binding)
                 </button>}
@@ -201,6 +201,7 @@ export default function QuoteDrawer() {
                     window.open(whatsappLink(msg, targetNumber), "_blank");
                   }}
                   style={{
+                    minHeight: 44,
                     padding: "10px 18px",
                     fontSize: 13,
                     borderRadius: 100,
@@ -225,7 +226,7 @@ export default function QuoteDrawer() {
                     closeDrawer();
                   }}
                   className="btn-outline"
-                  style={{ padding: "10px 18px", fontSize: 13, borderRadius: 100 }}
+                  style={{ minHeight: 44, padding: "10px 18px", fontSize: 13, borderRadius: 100 }}
                 >
                   Close Drawer
                 </button>
@@ -237,12 +238,12 @@ export default function QuoteDrawer() {
               <div style={{ marginBottom: 20 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
                   <span style={{ fontSize: 12, fontWeight: 700, textTransform: "uppercase", color: "var(--color-text-muted)", letterSpacing: 0.5 }}>
-                    Selected Work Packages:
+                    Selected services
                   </span>
                   <button
                     type="button"
                     onClick={clear}
-                    style={{ background: "none", border: "none", color: "#b00020", fontSize: 11.5, fontWeight: 700, cursor: "pointer" }}
+                    style={{ minHeight: 44, padding: "0 8px", background: "none", border: "none", color: "#b00020", fontSize: 12, fontWeight: 700, cursor: "pointer" }}
                   >
                     Clear All
                   </button>
@@ -264,7 +265,7 @@ export default function QuoteDrawer() {
                       }}
                     >
                       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                        <span style={{ fontSize: 11, fontWeight: 800, color: "var(--color-primary)", background: "rgba(1, 70, 139, 0.1)", width: 20, height: 20, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                        <span style={{ fontSize: 12, fontWeight: 800, color: "var(--color-primary)", background: "rgba(1, 70, 139, 0.1)", width: 24, height: 24, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
                           {idx + 1}
                         </span>
                         <span style={{ fontSize: 13, fontWeight: 600 }}>{i.title}</span>
@@ -272,8 +273,9 @@ export default function QuoteDrawer() {
                       <button
                         type="button"
                         onClick={() => remove(i.id)}
+                        aria-label={`Remove ${i.title} from enquiry`}
                         title="Remove service"
-                        style={{ background: "none", border: "none", color: "#b00020", cursor: "pointer", padding: 4 }}
+                        style={{ minWidth: 44, minHeight: 44, display: "flex", alignItems: "center", justifyContent: "center", background: "none", border: "none", color: "#b00020", cursor: "pointer" }}
                       >
                         <Trash2 size={14} />
                       </button>
@@ -326,7 +328,7 @@ export default function QuoteDrawer() {
                     type="submit"
                     className="btn btn-glow"
                     disabled={submitStatus.state === "sending"}
-                    style={{ padding: "10px 16px", fontSize: 13, borderRadius: 6, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}
+                    style={{ minHeight: 44, padding: "10px 16px", fontSize: 13, borderRadius: 6, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}
                   >
                     <Send size={14} />
                     {submitStatus.state === "sending" ? "Sending..." : "Send technical enquiry"}
@@ -350,6 +352,7 @@ export default function QuoteDrawer() {
                   justifyContent: "center",
                   gap: 6,
                   marginTop: "auto",
+                  minHeight: 44,
                   padding: "8px 0",
                 }}
               >
@@ -369,8 +372,8 @@ export default function QuoteDrawer() {
               </p>
 
               <div style={{ textAlign: "left", marginBottom: 20 }}>
-                <span style={{ fontSize: 11, fontWeight: 800, textTransform: "uppercase", color: "var(--color-primary)", letterSpacing: 0.8, display: "block", marginBottom: 8 }}>
-                  1-Click Quick Add Packages:
+                <span style={{ fontSize: 12, fontWeight: 800, textTransform: "uppercase", color: "var(--color-primary)", letterSpacing: 0.8, display: "block", marginBottom: 8 }}>
+                  Add a service
                 </span>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                   {QUICK_SERVICES.map((s) => (
@@ -380,7 +383,8 @@ export default function QuoteDrawer() {
                       onClick={() => add({ id: s.id, title: s.title })}
                       style={{
                         fontSize: 12,
-                        padding: "6px 12px",
+                        minHeight: 44,
+                        padding: "8px 12px",
                         borderRadius: 100,
                         background: "var(--color-bg-alt)",
                         border: "1px solid var(--color-border)",
@@ -402,7 +406,7 @@ export default function QuoteDrawer() {
                 to="/services"
                 onClick={closeDrawer}
                 className="btn-outline"
-                style={{ padding: "10px 20px", fontSize: 13, borderRadius: 100, textDecoration: "none", display: "inline-block" }}
+                style={{ minHeight: 44, padding: "10px 20px", fontSize: 13, borderRadius: 100, textDecoration: "none", display: "inline-flex", alignItems: "center", justifyContent: "center" }}
               >
                 Browse All Services
               </Link>
