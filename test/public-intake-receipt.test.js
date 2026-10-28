@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { formatRfqWhatsApp } from "../src/utils/whatsapp.js";
+import { generateQuotePdf } from "../src/utils/generateQuotePdf.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -97,6 +98,32 @@ test("Public PDF intake receipt template satisfies all non-binding requirements"
   for (const pattern of forbiddenPatterns) {
     assert.doesNotMatch(sourceWithoutDisclaimer, pattern, `PDF source must not contain forbidden pattern: ${pattern}`);
   }
+});
+
+test("Intake receipt requires an accepted reference and prints only supplied client details", async () => {
+  await assert.rejects(generateQuotePdf({ form: { name: "Fictional Contact" } }), /server-accepted enquiry reference/);
+
+  const priorWindow = globalThis.window;
+  const priorFetch = globalThis.fetch;
+  let written = "";
+  globalThis.fetch = async () => ({ ok: true, arrayBuffer: async () => Uint8Array.from([137, 80, 78, 71]).buffer });
+  globalThis.window = {
+    location: { origin: "http://127.0.0.1:5185" },
+    open: () => ({ document: { open() {}, write(html) { written = html; }, close() {} } }),
+  };
+  try {
+    await generateQuotePdf({ referenceId: "FICTIONAL-ENQ-1", form: { name: "Fictional Contact", company: "Fictional Mine Ltd", message: "Inspect conveyor tracker" } });
+  } finally {
+    globalThis.window = priorWindow;
+    globalThis.fetch = priorFetch;
+  }
+  assert.match(written, /FICTIONAL-ENQ-1/);
+  assert.match(written, /data:image\/png;base64,/);
+  assert.match(written, /Fictional Mine Ltd/);
+  assert.match(written, /Inspect conveyor tracker/);
+  assert.match(written, /Site Location:<\/span> <strong[^>]*>Not specified<\/strong>/);
+  assert.match(written, /Reported Scope of Capabilities &amp; Services \(0\)/);
+  assert.doesNotMatch(written, /Harare Workshop \/ Regional Site|Direct Industrial Procurement|Est\. 2004/);
 });
 
 test("Quote.jsx preserves selected products and distinguishes accepted from local-only enquiries", () => {

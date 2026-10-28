@@ -1,35 +1,60 @@
 /**
  * generateQuotePdf.js
- * Generates an official, non-binding Enquiry & Technical Intake Receipt for Orac Systems.
+ * Generates a non-binding Enquiry & Technical Intake Receipt for Orac Systems.
  * Formatted for standard A4 / Letter PDF generation using the native browser engine.
- * Includes company letterhead, client intake dossier, reported scope table, and clear non-binding notices.
+ * Includes company letterhead, client details, reported scope, and clear non-binding notices.
  * Strictly excludes commercial pricing, statutory levies, currency totals, tenders, and approval language.
  */
 
-export function generateQuotePdf({
+export async function generateQuotePdf({
   items = [],
   form = {},
   urgent = false,
-  referenceId = null,
+  referenceId,
 } = {}) {
-  const ref = referenceId || `OS-ENQ-${new Date().getFullYear()}-${Math.floor(100000 + Math.random() * 900000)}`;
-  const dateStr = new Date().toLocaleDateString("en-GB", {
+  if (typeof referenceId !== "string" || !referenceId.trim()) {
+    throw new Error("A server-accepted enquiry reference is required for an intake receipt.");
+  }
+  const printWindow = window.open("", "_blank", "width=900,height=900,menubar=no,toolbar=no,status=no");
+  if (!printWindow) {
+    alert("Please allow popups to view and print the Orac Systems intake receipt.");
+    return;
+  }
+  const ref = escapeHtml(referenceId.trim());
+  const now = new Date();
+  const dateStr = now.toLocaleDateString("en-GB", {
     day: "numeric",
     month: "long",
     year: "numeric",
+    timeZone: "Africa/Harare",
   });
-  const timeStr = new Date().toLocaleTimeString("en-GB", {
+  const timeStr = now.toLocaleTimeString("en-GB", {
     hour: "2-digit",
     minute: "2-digit",
+    timeZone: "Africa/Harare",
   });
 
-  const clientName = form.name || "Client Representative";
-  const clientCompany = form.company || "Direct Industrial Procurement";
-  const clientLocation = form.siteLocation || "Harare Workshop / Regional Site";
+  const clientName = form.name || "Not specified";
+  const clientCompany = form.company || "Not specified";
+  const clientLocation = form.siteLocation || "Not specified";
   const clientPhone = form.phone || "Not specified";
   const clientEmail = form.email || "Not specified";
-  const clientCategory = form.serviceCategory || "General Engineering & SMPP";
-  const clientMessage = form.message || "Standard enquiry and technical site evaluation requested.";
+  const clientCategory = form.serviceCategory || "Not specified";
+  const clientMessage = form.message || "No additional scope notes supplied.";
+  const logoUrl = new URL("/assets/real-images/Orac-Systems.png", window.location.origin).href;
+  let logoSrc = logoUrl;
+  try {
+    const response = await fetch(logoUrl);
+    if (!response.ok) throw new Error("Logo unavailable");
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    let binary = "";
+    for (let i = 0; i < bytes.length; i += 8192) {
+      binary += String.fromCharCode(...bytes.subarray(i, i + 8192));
+    }
+    logoSrc = `data:image/png;base64,${btoa(binary)}`;
+  } catch {
+    // Keep the website asset URL as a fallback if the local image request fails.
+  }
 
   const itemsRows = items.length > 0
     ? items.map((item, idx) => {
@@ -46,9 +71,9 @@ export function generateQuotePdf({
     : `
       <tr>
         <td style="padding: 10px 14px; border: 1px solid #cbd5e1; font-weight: 700; color: #1F3B5B; text-align: center;">1</td>
-        <td style="padding: 10px 14px; border: 1px solid #cbd5e1; font-weight: 700; color: #0f172a;">${escapeHtml(clientCategory)}</td>
-        <td style="padding: 10px 14px; border: 1px solid #cbd5e1; color: #475569;">General Technical Scope</td>
-        <td style="padding: 10px 14px; border: 1px solid #cbd5e1; color: #1F3B5B; font-weight: 600; text-align: center;">Logged for Technical Review</td>
+        <td style="padding: 10px 14px; border: 1px solid #cbd5e1; font-weight: 700; color: #0f172a;">No product or service selected; see scope notes</td>
+        <td style="padding: 10px 14px; border: 1px solid #cbd5e1; color: #475569;">${escapeHtml(clientCategory)}</td>
+        <td style="padding: 10px 14px; border: 1px solid #cbd5e1; color: #1F3B5B; font-weight: 600; text-align: center;">See scope notes</td>
       </tr>
     `;
 
@@ -176,16 +201,11 @@ export function generateQuotePdf({
     <div style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #1F3B5B; padding-bottom: 18px; margin-bottom: 22px;">
       <div>
         <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 6px;">
-          <!-- SVG Logo Mark -->
-          <svg width="42" height="42" viewBox="0 0 48 48" fill="none">
-            <circle cx="24" cy="24" r="22" fill="#1F3B5B"/>
-            <circle cx="24" cy="24" r="16" fill="#3A86C0"/>
-            <path d="M12 24C12 24 18 18 24 24C30 30 36 24 36 24" stroke="white" stroke-width="3" stroke-linecap="round"/>
-          </svg>
+          <img src="${logoSrc}" alt="Orac Systems logo" width="48" height="48" style="object-fit: contain;" />
           <div>
             <h1 style="margin: 0; font-size: 22px; font-weight: 800; color: #1F3B5B; letter-spacing: -0.5px;">ORAC SYSTEMS</h1>
             <span style="font-size: 11px; font-weight: 700; color: #c99738; letter-spacing: 0.8px; text-transform: uppercase;">
-              Handon Enterprises (Pvt) Ltd — Est. 2004
+              Handon Enterprises (Pvt) Ltd
             </span>
           </div>
         </div>
@@ -202,9 +222,8 @@ export function generateQuotePdf({
         </span>
         <div style="font-size: 11.5px; color: #64748b; margin-top: 4px; line-height: 1.4;">
           Reference No: <strong style="color: #0f172a; font-size: 12.5px;">${ref}</strong><br>
-          Date Logged: <strong>${dateStr}</strong><br>
+          Receipt generated: <strong>${dateStr}</strong><br>
           Time: <strong>${timeStr} CAT</strong><br>
-          Intake Hub: <strong>Bluffhill, Harare</strong>
         </div>
       </div>
     </div>
@@ -222,7 +241,7 @@ export function generateQuotePdf({
     <!-- Client Dossier -->
     <div style="background: #f1f5f9; border-radius: 6px; padding: 14px 18px; margin-bottom: 20px; border: 1px solid #e2e8f0;">
       <h3 style="margin: 0 0 10px; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.8px; color: #1F3B5B; font-weight: 800;">
-        Client &amp; Operational Intake Dossier
+        Client and site details
       </h3>
       <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; font-size: 12.5px;">
         <div>
@@ -252,7 +271,7 @@ export function generateQuotePdf({
     <!-- Reported Scope Table -->
     <div style="margin-bottom: 20px;">
       <h3 style="margin: 0 0 8px; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.8px; color: #1F3B5B; font-weight: 800;">
-        Reported Scope of Capabilities &amp; Services (${items.length > 0 ? items.length : 1})
+        Reported Scope of Capabilities &amp; Services (${items.length})
       </h3>
       <table style="width: 100%; border-collapse: collapse; font-size: 12px; border: 1px solid #cbd5e1;">
         <thead>
@@ -283,7 +302,7 @@ export function generateQuotePdf({
       <ol style="margin: 6px 0 0; padding-left: 20px;">
         <li><strong>Scope Evaluation:</strong> Technical Sales and Engineering review your reported parameters at Bluffhill Industrial Park, Harare.</li>
         <li><strong>Scope Clarification:</strong> An engineer will contact you if technical drawings, measurements, or a site inspection are required.</li>
-        <li><strong>Controlled Quotation:</strong> An authoritative commercial quotation detailing work packages, Bill of Quantities (BOQ), verified lead times, and terms will be issued through ORAC-IOS.</li>
+        <li><strong>Controlled Quotation:</strong> If the scope can be quoted, Sales will prepare a separate controlled commercial quotation for review and approval.</li>
       </ol>
     </div>
 
@@ -301,24 +320,12 @@ export function generateQuotePdf({
     </div>
   </div>
 
-  <script>
-    window.onload = function() {
-      setTimeout(function() {
-        window.print();
-      }, 400);
-    };
-  </script>
 </body>
 </html>`;
 
-  const printWindow = window.open("", "_blank", "width=900,height=900,menubar=no,toolbar=no,status=no");
-  if (printWindow) {
-    printWindow.document.open();
-    printWindow.document.write(html);
-    printWindow.document.close();
-  } else {
-    alert("Please allow popups to view and print the Orac Systems intake receipt.");
-  }
+  printWindow.document.open();
+  printWindow.document.write(html);
+  printWindow.document.close();
 }
 
 function escapeHtml(str) {
