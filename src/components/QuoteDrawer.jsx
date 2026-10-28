@@ -22,30 +22,29 @@ export default function QuoteDrawer() {
   const navigate = useNavigate();
 
   const [urgent, setUrgent] = useState(false);
-  const [quickForm, setQuickForm] = useState({ name: "", contact: "", location: "", message: "" });
+  const [quickForm, setQuickForm] = useState({ name: "", company: "", email: "", phone: "", location: "", message: "" });
   const [submitStatus, setSubmitStatus] = useState({ state: "idle" }); // idle | sending | done | error
 
   if (!isDrawerOpen) return null;
 
   const handleQuickSubmit = async (e) => {
     e.preventDefault();
-    if (!quickForm.name || !quickForm.contact) return;
+    if (!quickForm.name.trim() || !quickForm.company.trim() || !quickForm.email.trim()) return;
     setSubmitStatus({ state: "sending" });
 
     try {
-      const isEmail = quickForm.contact.includes("@");
       const res = await submitEnquiry({
-        name: quickForm.name,
-        email: isEmail ? quickForm.contact : "",
-        phone: !isEmail ? quickForm.contact : "",
-        siteLocation: quickForm.location || "Harare / Site Location",
+        contact_name: quickForm.name.trim(),
+        company_name: quickForm.company.trim(),
+        email: quickForm.email.trim(),
+        phone: quickForm.phone.trim(),
+        mine_site: quickForm.location.trim(),
         type: urgent ? "emergency" : "quote",
-        serviceCategory: "Quick RFQ Drawer Dispatch",
-        message: quickForm.message || "Submitted via Quick Quote Drawer.",
+        message: quickForm.message.trim(),
         items: items.map((i) => i.title),
       });
 
-      setSubmitStatus({ state: "done", id: res.id, savedForm: { ...quickForm } });
+      setSubmitStatus({ state: "done", id: res.id, deliveryStatus: res.deliveryStatus, savedForm: { ...quickForm }, savedItems: [...items] });
       clear();
     } catch (err) {
       setSubmitStatus({ state: "error", message: err.message });
@@ -74,7 +73,7 @@ export default function QuoteDrawer() {
       {/* Drawer Panel */}
       <div
         role="dialog"
-        aria-label="Quote Cart Drawer"
+        aria-label="Technical enquiry basket"
         style={{
           position: "relative",
           zIndex: 10,
@@ -104,7 +103,7 @@ export default function QuoteDrawer() {
             <QuoteIcon size={28} />
             <div>
               <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: "white" }}>
-                RFQ Cart &amp; Scope
+                Technical enquiry basket
               </h3>
               <span style={{ fontSize: 11, color: "rgba(255,255,255,0.75)" }}>
                 {items.length} capability {items.length === 1 ? "item" : "items"} selected
@@ -120,8 +119,8 @@ export default function QuoteDrawer() {
               border: "none",
               color: "white",
               borderRadius: "50%",
-              width: 32,
-              height: 32,
+              width: 44,
+              height: 44,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -152,24 +151,28 @@ export default function QuoteDrawer() {
                 <CheckCircle size={32} />
               </div>
               <h4 style={{ margin: "0 0 8px", fontSize: 20, fontWeight: 700 }}>
-                RFQ Successfully Dispatched!
+                {submitStatus.deliveryStatus === "recorded_in_cms" ? "Enquiry saved on this device" : "Technical enquiry received"}
               </h4>
               <p style={{ fontSize: 14, color: "var(--color-text-muted)", margin: "0 0 6px" }}>
-                Reference: <strong style={{ color: "var(--color-primary)" }}>{submitStatus.id}</strong>
+                {submitStatus.deliveryStatus === "recorded_in_cms" ? "Local reference" : "Enquiry reference"}: <strong style={{ color: "var(--color-primary)" }}>{submitStatus.id}</strong>
               </p>
               <p style={{ fontSize: 13, color: "var(--color-text-muted)", margin: "0 0 24px", lineHeight: 1.5 }}>
-                Our Harare technical team will review your scope and provide a formal quotation within 24h SLAs.
+                {submitStatus.deliveryStatus === "recorded_in_cms"
+                  ? "This copy is saved in your browser. It has not been delivered to Sales. Please forward the details using WhatsApp below."
+                  : "Sales will review your technical scope. A quotation, price, or dispatch has not been approved by this acknowledgement."}
               </p>
 
               <div style={{ display: "grid", gap: 10 }}>
-                <button
+                {submitStatus.deliveryStatus !== "recorded_in_cms" && <button
                   type="button"
                   onClick={() =>
                     generateQuotePdf({
-                      items,
+                      items: submitStatus.savedItems,
                       form: {
                         name: submitStatus.savedForm?.name,
-                        phone: submitStatus.savedForm?.contact,
+                        company: submitStatus.savedForm?.company,
+                        email: submitStatus.savedForm?.email,
+                        phone: submitStatus.savedForm?.phone,
                         siteLocation: submitStatus.savedForm?.location,
                         message: submitStatus.savedForm?.message,
                       },
@@ -180,18 +183,18 @@ export default function QuoteDrawer() {
                   className="btn btn-glow"
                   style={{ padding: "10px 18px", fontSize: 13, borderRadius: 100, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8 }}
                 >
-                  <FileDown size={15} /> Download PDF RFQ Copy
-                </button>
+                  <FileDown size={15} /> Download intake receipt (non-binding)
+                </button>}
                 <button
                   type="button"
                   onClick={() => {
                     const msg = formatRfqWhatsApp({
                       ref: submitStatus.id,
                       name: submitStatus.savedForm?.name || "Client Representative",
-                      phone: submitStatus.savedForm?.contact || "",
-                      siteLocation: submitStatus.savedForm?.location || "Harare / Regional Site",
+                      phone: submitStatus.savedForm?.phone || "",
+                      siteLocation: submitStatus.savedForm?.location || "",
                       message: submitStatus.savedForm?.message || "",
-                      items,
+                      items: submitStatus.savedItems,
                       urgent,
                     });
                     const targetNumber = urgent ? company.emergencyPhone : company.whatsapp;
@@ -213,7 +216,7 @@ export default function QuoteDrawer() {
                     boxShadow: "0 2px 8px rgba(37, 211, 102, 0.25)"
                   }}
                 >
-                  <Send size={14} /> Forward to Engineering WhatsApp
+                  <Send size={14} /> Send details to Sales on WhatsApp
                 </button>
                 <button
                   type="button"
@@ -279,71 +282,31 @@ export default function QuoteDrawer() {
                 </div>
               </div>
 
-              {/* PDF Document Button */}
-              <button
-                type="button"
-                onClick={() =>
-                  generateQuotePdf({
-                    items,
-                    form: {
-                      name: quickForm.name,
-                      phone: quickForm.contact,
-                      siteLocation: quickForm.location,
-                      message: quickForm.message,
-                    },
-                    urgent,
-                  })
-                }
-                style={{
-                  background: "rgba(58, 134, 192, 0.08)",
-                  border: "1.5px solid rgba(58, 134, 192, 0.3)",
-                  color: "var(--color-primary)",
-                  padding: "10px 14px",
-                  borderRadius: 8,
-                  fontSize: 12.5,
-                  fontWeight: 700,
-                  cursor: "pointer",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: 8,
-                  marginBottom: 20,
-                  transition: "all 0.2s",
-                }}
-              >
-                <FileDown size={16} /> Download Branded PDF RFQ
-              </button>
-
-              {/* Quick RFQ Dispatch Form */}
+              {/* Technical enquiry form */}
               <div style={{ background: "var(--color-bg-alt)", padding: "16px 18px", borderRadius: 12, border: "1px solid var(--color-border)", marginBottom: 20 }}>
                 <h4 style={{ margin: "0 0 12px", fontSize: 13.5, fontWeight: 700, color: "var(--color-text)" }}>
-                  Quick Dispatch Form
+                  Send a technical enquiry
                 </h4>
 
                 <form onSubmit={handleQuickSubmit} style={{ display: "grid", gap: 10 }}>
-                  <input
-                    className="field"
-                    placeholder="Your Full Name *"
-                    value={quickForm.name}
-                    onChange={(e) => setQuickForm({ ...quickForm, name: e.target.value })}
-                    required
-                    style={{ fontSize: 13, padding: "10px 14px", borderRadius: 6, background: "white", border: "1px solid var(--color-border)" }}
-                  />
-                  <input
-                    className="field"
-                    placeholder="Phone or Email *"
-                    value={quickForm.contact}
-                    onChange={(e) => setQuickForm({ ...quickForm, contact: e.target.value })}
-                    required
-                    style={{ fontSize: 13, padding: "10px 14px", borderRadius: 6, background: "white", border: "1px solid var(--color-border)" }}
-                  />
-                  <input
-                    className="field"
-                    placeholder="Mine / Plant Location"
-                    value={quickForm.location}
-                    onChange={(e) => setQuickForm({ ...quickForm, location: e.target.value })}
-                    style={{ fontSize: 13, padding: "10px 14px", borderRadius: 6, background: "white", border: "1px solid var(--color-border)" }}
-                  />
+                  <label className="enquiry-field-label">Your name <span>(required)</span>
+                    <input className="field enquiry-field-control" value={quickForm.name} onChange={(e) => setQuickForm({ ...quickForm, name: e.target.value })} required autoComplete="name" />
+                  </label>
+                  <label className="enquiry-field-label">Company / organization <span>(required)</span>
+                    <input className="field enquiry-field-control" value={quickForm.company} onChange={(e) => setQuickForm({ ...quickForm, company: e.target.value })} required autoComplete="organization" />
+                  </label>
+                  <label className="enquiry-field-label">Work email <span>(required)</span>
+                    <input className="field enquiry-field-control" type="email" value={quickForm.email} onChange={(e) => setQuickForm({ ...quickForm, email: e.target.value })} required autoComplete="email" />
+                  </label>
+                  <label className="enquiry-field-label">Phone number {urgent && <span>(required for breakdown)</span>}
+                    <input className="field enquiry-field-control" type="tel" value={quickForm.phone} onChange={(e) => setQuickForm({ ...quickForm, phone: e.target.value })} required={urgent} autoComplete="tel" />
+                  </label>
+                  <label className="enquiry-field-label">Mine / plant location {urgent && <span>(required for breakdown)</span>}
+                    <input className="field enquiry-field-control" value={quickForm.location} onChange={(e) => setQuickForm({ ...quickForm, location: e.target.value })} required={urgent} />
+                  </label>
+                  <label className="enquiry-field-label">Technical scope <span>(optional)</span>
+                    <textarea className="field enquiry-field-control enquiry-field-message" value={quickForm.message} onChange={(e) => setQuickForm({ ...quickForm, message: e.target.value })} rows={3} />
+                  </label>
 
                   <label style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 12.5, fontWeight: 600, color: urgent ? "#b00020" : "var(--color-text)", cursor: "pointer" }}>
                     <input
@@ -352,7 +315,7 @@ export default function QuoteDrawer() {
                       onChange={(e) => setUrgent(e.target.checked)}
                       style={{ width: 14, height: 14 }}
                     />
-                    <span>Active Breakdown / Immediate Dispatch</span>
+                    <span>Active breakdown — urgent review requested</span>
                   </label>
 
                   {submitStatus.state === "error" && (
@@ -366,7 +329,7 @@ export default function QuoteDrawer() {
                     style={{ padding: "10px 16px", fontSize: 13, borderRadius: 6, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}
                   >
                     <Send size={14} />
-                    {submitStatus.state === "sending" ? "Dispatching..." : "Send Quick RFQ"}
+                    {submitStatus.state === "sending" ? "Sending..." : "Send technical enquiry"}
                   </button>
                 </form>
               </div>
@@ -390,7 +353,7 @@ export default function QuoteDrawer() {
                   padding: "8px 0",
                 }}
               >
-                Open Full Quote Page with BOQ Specifications <ArrowRight size={14} />
+                Open full enquiry page <ArrowRight size={14} />
               </button>
             </>
           ) : (

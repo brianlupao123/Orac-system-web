@@ -96,6 +96,7 @@ export default function Quote() {
         id: res.id,
         isDelivered: res.isDelivered,
         isDemo: res.isDemo,
+        deliveryStatus: res.deliveryStatus,
         savedForm: submittedForm,
         savedItems: submittedItems,
       });
@@ -106,6 +107,7 @@ export default function Quote() {
 
   if (status.state === "done") {
     const activeItems = status.savedItems || items;
+    const savedLocally = status.deliveryStatus === "recorded_in_cms";
     const rfqPayload = {
       ref: status.id,
       company: status.savedForm?.company || form.company || "Direct Industrial Procurement",
@@ -126,7 +128,7 @@ export default function Quote() {
 
     return (
       <>
-        <PageBanner title="Technical Enquiry Submitted" />
+        <PageBanner title={savedLocally ? "Enquiry saved on this device" : "Technical enquiry submitted"} />
         <section className="section">
           <div className="container" style={{ maxWidth: 740 }}>
             <div className="glass" style={{ padding: "44px 38px", borderRadius: 16, textAlign: "center", borderTop: "5px solid #1F3B5B" }}>
@@ -135,44 +137,46 @@ export default function Quote() {
               </div>
               
               <div style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "4px 14px", borderRadius: 100, background: "rgba(112, 163, 9, 0.12)", color: "#4d7306", fontSize: 12, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 12 }}>
-                <ShieldCheck size={14} /> Technical Enquiry Registered
+                <ShieldCheck size={14} /> {savedLocally ? "Local copy only" : "Technical enquiry received"}
               </div>
 
               <h2 style={{ fontSize: 26, margin: "0 0 10px", fontWeight: 700, color: "#1F3B5B" }}>
-                Technical Scope &amp; Enquiry Logged
+                {savedLocally ? "Enquiry saved in your browser" : "Technical enquiry received"}
               </h2>
               
               <p style={{ fontSize: 16, margin: "0 0 12px" }}>
-                Enquiry Reference: <strong style={{ color: "var(--color-primary)", fontSize: 19, letterSpacing: 0.5 }}>{status.id}</strong>
+                {savedLocally ? "Local reference" : "Enquiry reference"}: <strong style={{ color: "var(--color-primary)", fontSize: 19, letterSpacing: 0.5 }}>{status.id}</strong>
               </p>
               
               <p style={{ color: "var(--color-text-muted)", fontSize: 14.5, lineHeight: 1.65, maxWidth: 600, margin: "0 auto 20px" }}>
-                Thank you for contacting Orac Systems. Your technical enquiry and operational specifications have been formally received and logged in our client intake system. An Orac Systems Technical Sales Engineer will review your requirements and reach out in accordance with our 24-hour corporate turnaround SLA.
+                {savedLocally
+                  ? "This copy is saved in your browser and has not reached Sales. Please send the details using WhatsApp below."
+                  : "Thank you for contacting Orac Systems. Sales will review your technical scope and contact you about the next step."}
               </p>
 
               {/* Exact Mandatory Disclaimer Block */}
               <div style={{ background: "rgba(1, 70, 139, 0.05)", border: "1px solid rgba(1, 70, 139, 0.18)", borderRadius: 10, padding: "14px 18px", margin: "0 auto 24px", maxWidth: 640, fontSize: 12.5, lineHeight: 1.55, color: "#1F3B5B", textAlign: "left" }}>
-                <strong>Important Notice:</strong> This receipt confirms that Orac Systems received your technical enquiry. It is not a quotation, price offer, invoice, purchase order, contract, or approval. Final scope, pricing, tax treatment, timing, and commercial terms are subject to review by Orac Systems Sales and Engineering.
+                <strong>Important Notice:</strong> {savedLocally ? "This local copy does not confirm delivery to Orac Systems." : "This receipt confirms that Orac Systems received your technical enquiry."} It is not a quotation, price offer, invoice, purchase order, contract, or approval. Final scope, pricing, tax treatment, timing, and commercial terms are subject to review by Orac Systems Sales and Engineering.
               </div>
 
               {urgent && (
                 <div style={{ background: "rgba(176, 0, 32, 0.08)", border: "1px solid rgba(176, 0, 32, 0.25)", color: "#b00020", padding: "14px 20px", borderRadius: 10, fontSize: 13.5, lineHeight: 1.5, marginBottom: 28, textAlign: "left", display: "flex", gap: 12, alignItems: "center" }}>
                   <span style={{ fontSize: 22 }}>🚨</span>
                   <div>
-                    <strong>Priority Mining Breakdown Protocol Active:</strong> Our 24/7 Rapid Deployment Engineering Team has been notified for immediate field dispatch across the mining corridors (Zimplats, Unki, Mimosa, Hwange, RioZim).
+                    <strong>Urgent review requested:</strong> For an active breakdown, call Orac Systems directly. Field dispatch requires separate confirmation.
                   </div>
                 </div>
               )}
 
               <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap", marginBottom: 20 }}>
-                <button
+                {!savedLocally && <button
                   type="button"
                   onClick={() => generateQuotePdf({ items: activeItems, form: status.savedForm || form, urgent, referenceId: status.id })}
                   className="btn btn-glow"
                   style={{ padding: "12px 24px", fontSize: 13.5, borderRadius: 100, display: "inline-flex", alignItems: "center", gap: 8, fontWeight: 700 }}
                 >
-                  <FileDown size={16} /> Download Intake Receipt
-                </button>
+                  <FileDown size={16} /> Download intake receipt (non-binding)
+                </button>}
 
                 <button
                   type="button"
@@ -227,31 +231,6 @@ export default function Quote() {
           <div className="glass" style={{ padding: "36px 30px", borderRadius: 16 }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16, flexWrap: "wrap", gap: 10 }}>
               <h2 style={{ fontSize: 24, margin: 0, fontWeight: 700 }}>Your Selected Items</h2>
-              {items.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => generateQuotePdf({ items, form, urgent })}
-                  title="Generate printable intake receipt of current selection"
-                  style={{
-                    background: "rgba(58, 134, 192, 0.1)",
-                    color: "var(--color-primary)",
-                    border: "1px solid rgba(58, 134, 192, 0.3)",
-                    padding: "6px 14px",
-                    borderRadius: 100,
-                    fontSize: 12,
-                    fontWeight: 700,
-                    cursor: "pointer",
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: 6,
-                    transition: "all 0.2s"
-                  }}
-                  onMouseEnter={(e) => e.currentTarget.style.background = "rgba(58, 134, 192, 0.2)"}
-                  onMouseLeave={(e) => e.currentTarget.style.background = "rgba(58, 134, 192, 0.1)"}
-                >
-                  <FileDown size={14} /> Download Intake Receipt
-                </button>
-              )}
             </div>
             {items.length === 0 ? (
               <p style={{ color: "var(--color-text-muted)", fontSize: 14, lineHeight: 1.6 }}>

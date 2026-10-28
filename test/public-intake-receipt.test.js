@@ -99,12 +99,12 @@ test("Public PDF intake receipt template satisfies all non-binding requirements"
   }
 });
 
-test("Quote.jsx preserves selected products across submission and uses renamed actions", () => {
+test("Quote.jsx preserves selected products and distinguishes accepted from local-only enquiries", () => {
   const quotePagePath = path.join(rootDir, "src", "pages", "Quote.jsx");
   const source = fs.readFileSync(quotePagePath, "utf-8");
 
   // 1. Renamed user-facing actions
-  assert.ok(source.includes("Download Intake Receipt"), "Action must be renamed to 'Download Intake Receipt'");
+  assert.ok(source.includes("Download intake receipt (non-binding)"), "Accepted enquiry offers a non-binding receipt");
   assert.ok(source.includes("Send Technical Enquiry"), "Submit button must be 'Send Technical Enquiry'");
   assert.ok(source.includes("Contact Sales"), "Success view must offer 'Contact Sales' action");
   assert.ok(source.includes("Forward Enquiry to WhatsApp"), "WhatsApp button must be renamed");
@@ -120,13 +120,13 @@ test("Quote.jsx preserves selected products across submission and uses renamed a
   );
 
   // 3. Non-binding post-submit copy
-  assert.ok(source.includes("Technical Enquiry Submitted"), "Page banner must say 'Technical Enquiry Submitted'");
-  assert.ok(source.includes("Technical Enquiry Registered"), "Badge must say 'Technical Enquiry Registered'");
-  assert.ok(source.includes("Technical Scope &amp; Enquiry Logged"), "Heading must say 'Technical Scope & Enquiry Logged'");
+  assert.ok(source.includes('deliveryStatus: res.deliveryStatus'), "Submission result must carry delivery status");
+  assert.ok(source.includes('status.deliveryStatus === "recorded_in_cms"'), "Local browser copy must be distinguished from server acceptance");
+  assert.ok(source.includes('!savedLocally && <button'), "Intake receipt must require server acceptance");
 
   // 4. Exact mandatory disclaimer
-  const exactDisclaimer = "This receipt confirms that Orac Systems received your technical enquiry. It is not a quotation, price offer, invoice, purchase order, contract, or approval. Final scope, pricing, tax treatment, timing, and commercial terms are subject to review by Orac Systems Sales and Engineering.";
-  assert.ok(source.includes(exactDisclaimer), "Quote.jsx must display the exact mandatory disclaimer");
+  assert.ok(source.includes('This local copy does not confirm delivery to Orac Systems.'), "Local-only notice must not imply delivery");
+  assert.ok(source.includes('It is not a quotation, price offer, invoice, purchase order, contract, or approval.'), "Success copy must remain non-binding");
 
   // 5. Purged tender / quote language
   assert.doesNotMatch(source, /Official RFQ Dossier Registered/i);
