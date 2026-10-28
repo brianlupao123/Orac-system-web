@@ -110,6 +110,16 @@ export const SLIDES = [
   }
 ];
 
+const slideTitleStyle = {
+  fontSize: "clamp(30px, 5.2vw, 56px)",
+  margin: "0 0 16px",
+  lineHeight: 1.15,
+  color: "#ffffff",
+  textShadow: "0 2px 14px rgba(0,0,0,0.85), 0 4px 30px rgba(0,0,0,0.7)",
+  fontWeight: 800,
+  fontFamily: "var(--font-heading)"
+};
+
 export default function HeroSlider() {
   return (
     <div style={{ width: "100%", height: "clamp(540px, 80vh, 720px)", minHeight: 520, position: "relative", backgroundColor: "#0a1628", overflow: "hidden" }}>
@@ -165,17 +175,9 @@ export default function HeroSlider() {
                     {slide.badge}
                   </span>
                   
-                  <h1 style={{ 
-                    fontSize: "clamp(30px, 5.2vw, 56px)",
-                    margin: "0 0 16px", 
-                    lineHeight: 1.15,
-                    color: "#ffffff",
-                    textShadow: "0 2px 14px rgba(0,0,0,0.85), 0 4px 30px rgba(0,0,0,0.7)",
-                    fontWeight: 800,
-                    fontFamily: "var(--font-heading)"
-                  }}>
-                    {slide.title}
-                  </h1>
+                  {slide.id === 1
+                    ? <h1 style={slideTitleStyle}>{slide.title}</h1>
+                    : <h2 style={slideTitleStyle}>{slide.title}</h2>}
 
                   <p style={{ 
                     fontSize: "clamp(15px, 1.8vw, 19px)",

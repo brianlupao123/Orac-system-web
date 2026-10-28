@@ -26,7 +26,20 @@ export default function Services() {
     }
   }, [searchParams]);
 
-  // Smooth scroll to targeted service if URL has #hash
+  const shown = useMemo(() => {
+    return services.filter((s) => {
+      const matchDiv = division === "All" || s.division === division;
+      const matchInd = industry === "All" || s.industries.includes(industry);
+      const matchSearch =
+        !search ||
+        s.title.toLowerCase().includes(search.toLowerCase()) ||
+        s.text.toLowerCase().includes(search.toLowerCase()) ||
+        (s.specs && s.specs.some((sp) => sp.toLowerCase().includes(search.toLowerCase())));
+      return matchDiv && matchInd && matchSearch;
+    });
+  }, [division, industry, search]);
+
+  // Smooth scroll to targeted service if URL has #hash.
   useEffect(() => {
     if (typeof window !== "undefined" && window.location.hash) {
       const id = window.location.hash;
@@ -43,19 +56,6 @@ export default function Services() {
       }
     }
   }, [shown]);
-
-  const shown = useMemo(() => {
-    return services.filter((s) => {
-      const matchDiv = division === "All" || s.division === division;
-      const matchInd = industry === "All" || s.industries.includes(industry);
-      const matchSearch =
-        !search ||
-        s.title.toLowerCase().includes(search.toLowerCase()) ||
-        s.text.toLowerCase().includes(search.toLowerCase()) ||
-        (s.specs && s.specs.some((sp) => sp.toLowerCase().includes(search.toLowerCase())));
-      return matchDiv && matchInd && matchSearch;
-    });
-  }, [division, industry, search]);
 
   return (
     <>
@@ -84,7 +84,7 @@ export default function Services() {
               zIndex: 10
             }}
           >
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 16, alignItems: "center" }}>
+            <div className="services-filter-controls" style={{ display: "flex", flexWrap: "wrap", gap: 16, alignItems: "center" }}>
               <label style={{ fontSize: 14, fontWeight: 700, color: "var(--color-text)", display: "flex", alignItems: "center", gap: 8 }}>
                 Division:{" "}
                 <select
@@ -117,14 +117,17 @@ export default function Services() {
                 </select>
               </label>
 
-              <input
-                type="text"
-                className="field"
-                placeholder="Search capability..."
-                style={{ width: 220, padding: "10px 14px", borderRadius: 100, border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)" }}
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
+              <label style={{ fontSize: 14, fontWeight: 700, color: "var(--color-text)", display: "flex", alignItems: "center", gap: 8 }}>
+                Search:
+                <input
+                  type="search"
+                  className="field"
+                  placeholder="Search capability..."
+                  style={{ width: 220, padding: "10px 14px", borderRadius: 100, border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)" }}
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                />
+              </label>
             </div>
 
             <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
@@ -176,7 +179,7 @@ export default function Services() {
               </button>
             </div>
           ) : (
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(320px, 1fr))", gap: 28 }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 320px), 1fr))", gap: 28 }}>
               {shown.map((s) => {
                 const added = has(s.id);
                 const isEngineering = s.division.includes("Engineering");
@@ -293,7 +296,7 @@ export default function Services() {
                     )}
 
                     {/* Actions */}
-                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginTop: "auto", paddingTop: 14, borderTop: "1px solid rgba(0,0,0,0.06)" }}>
+                    <div className="service-card-actions" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginTop: "auto", paddingTop: 14, borderTop: "1px solid rgba(0,0,0,0.06)" }}>
                       <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                         <button
                           type="button"

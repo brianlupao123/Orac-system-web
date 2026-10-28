@@ -169,6 +169,35 @@ p { margin-top: 0; }
   font-size: 16px;
 }
 .enquiry-field-message { min-height: 112px; resize: vertical; }
+.service-card-actions { flex-wrap: wrap; }
+.service-card-actions > div { flex-wrap: wrap; }
+.service-card-actions > div > button,
+.service-card-actions > div > a,
+.service-card-actions > div > div > button {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (max-width: 600px) {
+  .services-filter-controls,
+  .services-filter-controls label {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch !important;
+  }
+  .services-filter-controls select,
+  .services-filter-controls input {
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 44px;
+  }
+  .service-card-actions > div {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
 .card {
   background: var(--color-bg-alt);
   padding: 20px;

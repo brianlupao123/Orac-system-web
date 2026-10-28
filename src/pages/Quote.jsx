@@ -223,7 +223,7 @@ export default function Quote() {
         image={PAGE_IMAGES.quote}
       />
       <section className="section" style={{ background: "var(--color-bg-alt)" }}>
-        <div className="container" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: 36, alignItems: "start" }}>
+        <div className="container" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 320px), 1fr))", gap: 36, alignItems: "start" }}>
           <div className="glass" style={{ padding: "36px 30px", borderRadius: 16 }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16, flexWrap: "wrap", gap: 10 }}>
               <h2 style={{ fontSize: 24, margin: 0, fontWeight: 700 }}>Your Selected Items</h2>
