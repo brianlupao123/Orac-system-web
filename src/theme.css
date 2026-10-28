@@ -148,6 +148,27 @@ p { margin-top: 0; }
   font: inherit;
   background: var(--color-bg);
 }
+.enquiry-field-label {
+  display: block;
+  min-width: 0;
+  color: var(--color-text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.enquiry-field-label span { color: var(--color-text-muted); font-weight: 400; }
+.enquiry-field-control {
+  display: block;
+  margin-top: 7px;
+  min-height: 44px;
+  padding: 10px 14px;
+  border-color: var(--color-border);
+  border-radius: 8px;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-size: 16px;
+}
+.enquiry-field-message { min-height: 112px; resize: vertical; }
 .card {
   background: var(--color-bg-alt);
   padding: 20px;

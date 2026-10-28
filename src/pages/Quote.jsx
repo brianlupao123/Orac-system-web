@@ -272,9 +272,9 @@ export default function Quote() {
           </div>
 
           <div className="glass" style={{ padding: "36px 30px", borderRadius: 16 }}>
-            <h3 style={{ fontSize: 22, margin: "0 0 20px", fontWeight: 700 }}>
+            <h2 style={{ fontSize: 22, margin: "0 0 20px", fontWeight: 700 }}>
               {urgent ? "Emergency Breakdown Call-Out" : "Technical Scope & Enquiry"}
-            </h3>
+            </h2>
             <p style={{ color: "var(--color-text-muted)", fontSize: 14, lineHeight: 1.6, margin: "-8px 0 20px" }}>
               Share the technical need and site context. Sales and Engineering review this information before any commercial quotation is prepared.
             </p>
@@ -284,40 +284,36 @@ export default function Quote() {
                 <span>Mark as Active Breakdown / 24-7 Rapid Dispatch</span>
               </label>
 
-              <input className="field" name="name" aria-label="Your name" placeholder="Your Name *" value={form.name} onChange={set} required style={{ borderRadius: 100, padding: "12px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)" }} />
-              <input className="field" name="company" aria-label="Company or organization" placeholder="Company / Organization *" value={form.company} onChange={set} required style={{ borderRadius: 100, padding: "12px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)" }} />
+              <label className="enquiry-field-label">Your name <span>(required)</span>
+                <input className="field enquiry-field-control" name="name" autoComplete="name" value={form.name} onChange={set} required />
+              </label>
+              <label className="enquiry-field-label">Company / organization <span>(required)</span>
+                <input className="field enquiry-field-control" name="company" autoComplete="organization" value={form.company} onChange={set} required />
+              </label>
               
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 12 }}>
-                <input className="field" name="phone" aria-label="Phone number" placeholder={urgent ? "Phone Number *" : "Phone Number"} value={form.phone} onChange={set} required={urgent} style={{ borderRadius: 100, padding: "12px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)" }} />
-                <input className="field" name="email" type="email" aria-label="Work email" placeholder="Work Email *" value={form.email} onChange={set} required style={{ borderRadius: 100, padding: "12px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)" }} />
+                <label className="enquiry-field-label">Phone number {urgent && <span>(required)</span>}
+                  <input className="field enquiry-field-control" name="phone" type="tel" autoComplete="tel" value={form.phone} onChange={set} required={urgent} />
+                </label>
+                <label className="enquiry-field-label">Work email <span>(required)</span>
+                  <input className="field enquiry-field-control" name="email" type="email" autoComplete="email" value={form.email} onChange={set} required />
+                </label>
               </div>
 
-              <input
-                className="field"
-                name="siteLocation"
-                aria-label="Site location"
-                placeholder={urgent ? "Site Location (Mine / Plant) *" : "Site Location (Mine, Plant, Town)"}
-                value={form.siteLocation}
-                onChange={set}
-                required={urgent}
-                style={{ borderRadius: 100, padding: "12px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)" }}
-              />
-              <select className="field" name="serviceCategory" aria-label="Service category" value={form.serviceCategory} onChange={set} style={{ borderRadius: 100, padding: "12px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)" }}>
-                <option value="">Service Category (optional)</option>
-                {CATEGORIES.map((c) => (
-                  <option key={c}>{c}</option>
-                ))}
-              </select>
-              <textarea
-                className="field"
-                name="message"
-                aria-label="Technical scope and requirements"
-                rows={4}
-                placeholder={urgent ? "What has failed? Equipment type, symptoms, operational impact..." : "Technical scope, dimensions, required quantities, specifications..."}
-                value={form.message}
-                onChange={set}
-                style={{ borderRadius: 16, padding: "14px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)", resize: "vertical" }}
-              />
+              <label className="enquiry-field-label">Site location {urgent && <span>(required)</span>}
+                <input className="field enquiry-field-control" name="siteLocation" placeholder="Mine, plant or town" value={form.siteLocation} onChange={set} required={urgent} />
+              </label>
+              <label className="enquiry-field-label">Service category <span>(optional)</span>
+                <select className="field enquiry-field-control" name="serviceCategory" value={form.serviceCategory} onChange={set}>
+                  <option value="">Select a service category</option>
+                  {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
+                </select>
+              </label>
+              <label className="enquiry-field-label">Technical scope and requirements
+                <textarea className="field enquiry-field-control enquiry-field-message" name="message" rows={4}
+                  placeholder={urgent ? "What has failed? Equipment type, symptoms, operational impact..." : "Technical scope, dimensions, required quantities, specifications..."}
+                  value={form.message} onChange={set} />
+              </label>
               {/* Honeypot */}
               <input name="website" value={form.website} onChange={set} tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: "-9999px" }} />
 
