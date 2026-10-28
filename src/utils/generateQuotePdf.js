@@ -243,7 +243,7 @@ export function generateQuotePdf({
         <div>
           <span style="color: #64748b;">Operational Priority:</span> 
           <strong style="color: ${urgent ? '#b00020' : '#1F3B5B'}; font-weight: 800;">
-            ${urgent ? 'Immediate 24-7 Rapid Dispatch Requested' : 'Standard Technical Evaluation (24h SLA)'}
+            ${urgent ? 'Urgent technical review requested' : 'Standard technical review requested'}
           </strong>
         </div>
       </div>

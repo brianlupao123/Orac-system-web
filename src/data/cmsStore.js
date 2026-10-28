@@ -390,7 +390,7 @@ export const DEFAULT_PAGES = [
     name: "Request a Quote",
     path: "/quote",
     title: "Request a Formal Quotation",
-    subtitle: "Fast engineering estimates, bill of quantities review, and fabrication quotes",
+    subtitle: "Share your technical scope and site details for Sales and Engineering review",
     heroBadge: "Commercial Directorate",
     leadText: "Submit your specifications or bill of quantities for rapid turnaround from our estimating team.",
     bannerImage: "https://oracsystems.co.zw/wp-content/uploads/2026/06/OSP004.jpg",

@@ -1,9 +1,6 @@
 import { useState, useEffect } from "react";
 
-/**
- * GDPR/POPIA-style cookie consent banner.
- * Remembers the user's choice in localStorage so it only shows once.
- */
+// A brief browser-storage notice. No optional analytics are loaded by this site.
 export default function CookieConsent() {
   const [visible, setVisible] = useState(false);
 
@@ -16,8 +13,8 @@ export default function CookieConsent() {
     }
   }, []);
 
-  const accept = () => {
-    localStorage.setItem("orac_cookie_consent", "accepted");
+  const dismiss = () => {
+    localStorage.setItem("orac_cookie_consent", "acknowledged");
     setVisible(false);
   };
 
@@ -25,42 +22,33 @@ export default function CookieConsent() {
 
   return (
     <div
+      role="status"
+      className="browser-storage-notice"
       style={{
         position: "fixed", bottom: 0, left: 0, right: 0, zIndex: 1500,
         background: "linear-gradient(135deg, #0a1628 0%, #1c2b42 100%)",
         color: "white",
-        padding: "18px 24px",
+        padding: "12px 20px",
         display: "flex", alignItems: "center", justifyContent: "center",
-        gap: 20, flexWrap: "wrap",
+        gap: 12, flexWrap: "wrap",
         boxShadow: "0 -4px 20px rgba(0,0,0,0.3)",
         animation: "slideUp 0.4s ease",
       }}
     >
-      <p style={{ margin: 0, fontSize: 14, opacity: 0.85, maxWidth: 600, lineHeight: 1.5 }}>
-        🍪 This website uses cookies to enhance your browsing experience and analyse site traffic. 
-        By continuing to use this site, you agree to our use of cookies.
+      <p style={{ margin: 0, fontSize: 14, opacity: 0.9, maxWidth: 720, lineHeight: 1.5 }}>
+        This site saves your preferences and may keep an enquiry copy in this browser if delivery is unavailable.
       </p>
       <div style={{ display: "flex", gap: 10 }}>
         <button
-          onClick={accept}
+          onClick={dismiss}
           style={{
-            padding: "10px 24px", borderRadius: 100, fontSize: 14, fontWeight: 700,
+            minHeight: 44, padding: "10px 24px", borderRadius: 100, fontSize: 14, fontWeight: 700,
             background: "var(--color-primary)", color: "white",
             border: "none", cursor: "pointer",
             boxShadow: "0 2px 10px rgba(58,134,192,0.4)",
           }}
         >
-          Accept All
-        </button>
-        <button
-          onClick={accept}
-          style={{
-            padding: "10px 24px", borderRadius: 100, fontSize: 14, fontWeight: 600,
-            background: "transparent", color: "rgba(255,255,255,0.7)",
-            border: "1px solid rgba(255,255,255,0.2)", cursor: "pointer",
-          }}
-        >
-          Essential Only
+          Got it
         </button>
       </div>
     </div>

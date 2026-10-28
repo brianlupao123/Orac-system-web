@@ -260,7 +260,7 @@ export default function Quote() {
             <form onSubmit={onSubmit} style={{ display: "grid", gap: 14 }}>
               <label style={{ display: "flex", gap: 10, alignItems: "center", fontWeight: 700, fontSize: 13.5, color: urgent ? "#b00020" : "var(--color-text)", cursor: "pointer", padding: "8px 14px", borderRadius: 8, background: urgent ? "rgba(176,0,32,0.08)" : "transparent", border: urgent ? "1px solid #b00020" : "1px solid var(--color-border)" }}>
                 <input type="checkbox" checked={urgent} onChange={(e) => setUrgent(e.target.checked)} style={{ width: 16, height: 16 }} />
-                <span>Mark as Active Breakdown / 24-7 Rapid Dispatch</span>
+                <span>Active breakdown — urgent review requested</span>
               </label>
 
               <label className="enquiry-field-label">Your name <span>(required)</span>
