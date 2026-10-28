@@ -21,7 +21,7 @@ export default function Contact() {
     // NOTE: This provides ZERO server-side protection. Automated bots calling POST /api/leads directly bypass this.
     if (form.website) {
       setForm(EMPTY);
-      setStatus({ state: "done", id: "lead_bot_trap_ack", isDelivered: false, isDemo: true });
+      setStatus({ state: "done", id: "lead_bot_trap_ack", deliveryStatus: "bot_trap_ack", savedForm: { ...form } });
       return;
     }
 
@@ -38,8 +38,8 @@ export default function Contact() {
         urgency: "standard",
         type: "contact",
       });
+      setStatus({ state: "done", id: res.id, deliveryStatus: res.deliveryStatus, savedForm: { ...form } });
       setForm(EMPTY);
-      setStatus({ state: "done", id: res.id, isDelivered: res.isDelivered, isDemo: res.isDemo });
     } catch (err) {
       setStatus({ state: "error", message: err.message });
     }
@@ -141,14 +141,14 @@ export default function Contact() {
                 {status.state === "done" && (
                   <div style={{ background: "rgba(1, 70, 139, 0.08)", border: "1px solid rgba(1, 70, 139, 0.2)", padding: "20px 24px", borderRadius: 12, display: "grid", gap: 10 }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 8, color: "var(--color-primary)", fontWeight: 700, fontSize: 16 }}>
-                      <CheckCircle size={20} color="#70a309" /> Enquiry Registered Successfully
+                      <CheckCircle size={20} color="#70a309" /> {status.deliveryStatus === "recorded_in_cms" ? "Enquiry saved on this device" : "Enquiry received"}
                     </div>
                     <p style={{ margin: 0, fontSize: 14.5, color: "var(--color-text)", lineHeight: 1.55 }}>
-                      Enquiry reference: <strong style={{ color: "var(--color-primary)", fontSize: 16 }}>{status.id}</strong>. Your message has been routed to our Harare Operations &amp; Engineering Desk at Bluffhill Industrial Park. A representative will contact you shortly. This acknowledgement is not a quotation, work confirmation, or contract.
+                      {status.deliveryStatus === "recorded_in_cms" ? "Local reference" : "Enquiry reference"}: <strong style={{ color: "var(--color-primary)", fontSize: 16 }}>{status.id}</strong>. {status.deliveryStatus === "recorded_in_cms" ? "This copy is saved in your browser and has not reached Orac Systems. Please send your details using WhatsApp below." : "Orac Systems received your message. A representative can review it and contact you."} This acknowledgement is not a quotation, work confirmation, or contract.
                     </p>
                     <div style={{ marginTop: 4, display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center" }}>
                       <a
-                        href={whatsappLink(`Hello Orac Systems Engineering, I have submitted a technical enquiry under Ref: ${status.id}. Company: ${form.company || "Direct Client"}, Name: ${form.name || "Client"}. Message: ${form.message || ""}`, company.whatsapp)}
+                        href={whatsappLink(`Hello Orac Systems Engineering, technical enquiry ref: ${status.id}. Company: ${status.savedForm?.company || "Direct Client"}, Name: ${status.savedForm?.name || "Client"}. Message: ${status.savedForm?.message || ""}`, company.whatsapp)}
                         target="_blank"
                         rel="noopener noreferrer"
                         style={{

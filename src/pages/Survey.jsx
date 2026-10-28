@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import PageBanner from "../components/PageBanner";
 import SlotPicker from "../components/SlotPicker";
-import { fetchSlots, submitEnquiry } from "../api";
+import { fetchSlots, isBackendSyncEnabled, submitEnquiry } from "../api";
 import { formatSlotDate } from "../utils/slots";
 import { formatSurveyWhatsApp, whatsappLink } from "../utils/whatsapp";
 import { company } from "../data/content";
@@ -45,7 +45,7 @@ export default function Survey() {
   }, [loadSlots]);
 
   const usable = slots.days.filter((d) => d.slots.some((s) => s.available));
-  const useSlots = slots.state === "ready" && slots.enabled && usable.length > 0;
+  const useSlots = !isBackendSyncEnabled() && slots.state === "ready" && slots.enabled && usable.length > 0;
   const set = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
   async function onSubmit(e) {
@@ -60,7 +60,7 @@ export default function Survey() {
         ? { ...form, type: "survey", preferredDate: "", preferredTime: "", slotDate: pick.date, slotTime: pick.time }
         : { ...form, type: "survey" };
       const res = await submitEnquiry(payload);
-      setStatus({ state: "done", id: res.id, slot: useSlots ? pick : null });
+      setStatus({ state: "done", id: res.id, deliveryStatus: res.deliveryStatus, slot: useSlots ? pick : null, savedForm: { ...form } });
       setForm(EMPTY);
       setPick({ date: "", time: "" });
     } catch (err) {
@@ -76,16 +76,16 @@ export default function Survey() {
     const handleSurveyWhatsApp = () => {
       const msg = formatSurveyWhatsApp({
         ref: status.id,
-        company: form.company,
-        name: form.name,
-        phone: form.phone,
-        siteLocation: form.siteLocation,
-        surveyType: form.surveyType,
+        company: status.savedForm?.company,
+        name: status.savedForm?.name,
+        phone: status.savedForm?.phone,
+        siteLocation: status.savedForm?.siteLocation,
+        surveyType: status.savedForm?.surveyType,
         slotDate: status.slot?.date,
         slotTime: status.slot?.time,
-        preferredDate: form.preferredDate,
-        preferredTime: form.preferredTime,
-        message: form.message,
+        preferredDate: status.savedForm?.preferredDate,
+        preferredTime: status.savedForm?.preferredTime,
+        message: status.savedForm?.message,
       });
       window.open(whatsappLink(msg, company.whatsapp), "_blank");
     };
@@ -101,26 +101,26 @@ export default function Survey() {
               </div>
               
               <h2 style={{ fontSize: 26, margin: "0 0 10px", fontWeight: 700, color: "#1F3B5B" }}>
-                Site Survey Request Registered
+                {status.deliveryStatus === "recorded_in_cms" ? "Survey request saved on this device" : "Site survey request received"}
               </h2>
               
               <p style={{ fontSize: 16, margin: "0 0 8px" }}>
-                Enquiry reference: <strong style={{ color: "var(--color-primary)", fontSize: 18 }}>{status.id}</strong>
+                {status.deliveryStatus === "recorded_in_cms" ? "Local reference" : "Enquiry reference"}: <strong style={{ color: "var(--color-primary)", fontSize: 18 }}>{status.id}</strong>
               </p>
               
               {status.slot && (
                 <div style={{ background: "rgba(58, 134, 192, 0.08)", padding: "12px 18px", borderRadius: 8, display: "inline-flex", alignItems: "center", gap: 8, margin: "10px 0 16px" }}>
                   <Calendar size={18} color="var(--color-primary)" />
                   <span style={{ fontSize: 14.5, fontWeight: 600 }}>
-                    Requested Window: {formatSlotDate(status.slot.date, true)}, {status.slot.time} ({slots.tz || "Harare Time, UTC+2"})
+                    Requested window: {formatSlotDate(status.slot.date, true)}, {status.slot.time} ({slots.tz || "Harare Time, UTC+2"})
                   </span>
                 </div>
               )}
               
               <p style={{ color: "var(--color-text-muted)", fontSize: 14.5, lineHeight: 1.6, maxWidth: 540, margin: "0 auto 24px" }}>
-                {status.slot
-                  ? "That time is being held for your facility. Our senior engineering crew will verify logistical requirements and confirm mobilization."
-                  : "Thank you. Our engineering operations team will review your requested location and scope, then confirm technical crew availability."}
+                {status.deliveryStatus === "recorded_in_cms"
+                  ? "This copy is saved in your browser and has not reached Orac Systems. Please send the request using WhatsApp below. No survey time has been held."
+                  : "Orac Systems received your request. The team will review your site and scope, then confirm any survey time and crew availability."}
               </p>
               <p style={{ color: "var(--color-text-muted)", fontSize: 13.5, lineHeight: 1.6, maxWidth: 540, margin: "0 auto 24px" }}>
                 This acknowledgement records a survey enquiry only. It is not a quotation, work confirmation, or contract.
@@ -167,7 +167,7 @@ export default function Survey() {
             <h2 style={{ fontSize: 28, margin: "0 0 16px", fontWeight: 700 }}>Planned work, not breakdowns</h2>
             <p style={{ color: "var(--color-text-muted)", fontSize: 15, lineHeight: 1.6, marginBottom: 20 }}>
               {useSlots
-                ? "Pick a free time and it is held for you straight away. The team then confirms it."
+                ? "Pick an available time to request. The team confirms the booking separately."
                 : "Use this form for surveys and audits you can schedule. Suggest a date and we will confirm it."}
             </p>
             <p style={{ color: "var(--color-text-muted)", fontSize: 15, lineHeight: 1.6, margin: 0 }}>
@@ -183,10 +183,10 @@ export default function Survey() {
             <h3 style={{ fontSize: 22, margin: "0 0 24px", fontWeight: 700 }}>Survey Details</h3>
             <form onSubmit={onSubmit} style={{ display: "grid", gap: 16 }}>
               <input className="field" name="name" aria-label="Your name" placeholder="Your name *" value={form.name} onChange={set} required style={{ borderRadius: 100, padding: "14px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)" }} />
-              <input className="field" name="company" aria-label="Company" placeholder="Company" value={form.company} onChange={set} style={{ borderRadius: 100, padding: "14px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)" }} />
+              <input className="field" name="company" aria-label="Company" placeholder="Company *" value={form.company} onChange={set} required style={{ borderRadius: 100, padding: "14px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)" }} />
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 16 }}>
                 <input className="field" name="phone" aria-label="Phone number" placeholder="Phone number" value={form.phone} onChange={set} style={{ borderRadius: 100, padding: "14px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)" }} />
-                <input className="field" name="email" type="email" aria-label="Email address" placeholder="Email" value={form.email} onChange={set} style={{ borderRadius: 100, padding: "14px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)" }} />
+                <input className="field" name="email" type="email" aria-label="Email address" placeholder="Email *" value={form.email} onChange={set} required style={{ borderRadius: 100, padding: "14px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)" }} />
               </div>
               <input className="field" name="siteLocation" aria-label="Site location" placeholder="Site location (mine, plant, town) *" value={form.siteLocation} onChange={set} required style={{ borderRadius: 100, padding: "14px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)" }} />
               <select className="field" name="surveyType" aria-label="Type of survey" value={form.surveyType} onChange={set} required style={{ borderRadius: 100, padding: "14px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)" }}>
@@ -206,7 +206,7 @@ export default function Survey() {
               ) : (
                 slots.state !== "loading" && (
                   <>
-                    {slots.state === "ready" && slots.enabled && (
+                    {slots.state === "ready" && slots.enabled && !isBackendSyncEnabled() && (
                       <p style={{ fontSize: 13, color: "var(--color-text-muted)", margin: 0 }}>No online times are free right now. Suggest one below and we will confirm it.</p>
                     )}
                     <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 16 }}>
@@ -223,7 +223,7 @@ export default function Survey() {
 
               <textarea className="field" name="message" aria-label="Survey details" rows={4} placeholder="Anything we should know: access rules, equipment, safety induction" value={form.message} onChange={set} style={{ borderRadius: 16, padding: "16px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)", resize: "vertical" }} />
               <input name="website" value={form.website} onChange={set} tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: "-9999px" }} />
-              <p style={{ fontSize: 13, color: "var(--color-text-muted)", margin: 0 }}>Please give a phone number or an email so we can confirm.</p>
+              <p style={{ fontSize: 13, color: "var(--color-text-muted)", margin: 0 }}>Your company and email help our team respond. A survey time is confirmed separately.</p>
               {status.state === "error" && <p className="alert" style={{ borderRadius: 8 }}>{status.message}</p>}
               <button type="submit" className="btn btn-glow" disabled={status.state === "sending" || slots.state === "loading"} style={{ padding: "16px 36px", fontSize: 15, borderRadius: 100, fontWeight: 700, width: "100%" }}>
                 {status.state === "sending" ? "Sending..." : useSlots ? "Book this time" : "Request survey"}

@@ -7,7 +7,7 @@ import { whatsappLink } from "../utils/whatsapp";
 // Two things in one widget:
 //  1. Ask a question: free text goes to /api/chat, which answers ONLY from Orac's own content and FAQ file,
 //     or says it doesn't know and offers a human route. No AI service is called.
-//  2. Leave your details: a fixed four-question intake that saves one enquiry (same backend as the forms).
+//  2. Leave your details: a short intake that uses the same backend as the forms.
 const NEEDS = [
   { label: "Request a quote", type: "quote" },
   { label: "Emergency breakdown", type: "emergency" },
@@ -19,6 +19,8 @@ const STEPS = [
   { key: "details", ask: "Briefly, what do you need? (equipment, service, size of job)" },
   { key: "siteLocation", ask: "Where is the site? (mine, plant or town)" },
   { key: "name", ask: "Your name?" },
+  { key: "company", ask: "Which company or organization is this for?" },
+  { key: "email", ask: "What work email can Sales use to reply?" },
   { key: "phone", ask: "Best phone number to reach you? (WhatsApp if possible)" },
 ];
 
@@ -106,6 +108,10 @@ export default function ChatWidget() {
 
     const value = input.trim();
     if (!value) return;
+    if (STEPS[step].key === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+      say("bot", "Please enter a valid email address so Sales can reply.");
+      return;
+    }
     say("user", value);
     setInput("");
 
@@ -122,13 +128,17 @@ export default function ChatWidget() {
     try {
       const res = await submitEnquiry({
         type: need.type,
-        name: next.name,
+        contact_name: next.name,
+        company_name: next.company,
+        email: next.email,
         phone: next.phone,
-        siteLocation: next.siteLocation,
+        mine_site: next.siteLocation,
         message: `[Chat] ${next.details}`,
         surveyType: need.type === "survey" ? "Site survey / audit (via chat)" : "",
       });
-      say("bot", `Thank you, ${next.name}. Your reference is ${res.id}. The team will contact you on ${next.phone}.`);
+      say("bot", res.deliveryStatus === "recorded_in_cms"
+        ? `Your enquiry is saved in this browser under local reference ${res.id}. It has not reached Sales. Please send the details using WhatsApp below.`
+        : `Thank you, ${next.name}. Orac Systems received your enquiry under reference ${res.id}. Sales can review it and reply to ${next.email}.`);
       setPhase("done");
     } catch (err) {
       say("bot", err.message);
@@ -136,7 +146,7 @@ export default function ChatWidget() {
     }
   }
 
-  const summary = `Hello Orac Systems, ${need ? need.label.toLowerCase() : "enquiry"}: ${answers.details || ""}. Site: ${answers.siteLocation || ""}. Name: ${answers.name || ""}.`;
+  const summary = `Hello Orac Systems, ${need ? need.label.toLowerCase() : "enquiry"}: ${answers.details || ""}. Site: ${answers.siteLocation || ""}. Company: ${answers.company || ""}. Name: ${answers.name || ""}. Email: ${answers.email || ""}. Phone: ${answers.phone || ""}.`;
   const lastBotIndex = msgs.map((m) => m.from).lastIndexOf("bot");
   const showInput = phase === "idle" || phase === "asking" || phase === "sending";
 
