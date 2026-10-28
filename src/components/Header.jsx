@@ -247,10 +247,11 @@ export default function Header() {
               <button
                 onClick={() => setSearchOpen(true)}
                 title="Search Site"
+                aria-label="Search site"
                 className="desktop-nav"
                 style={{
                   background: "transparent", border: "none", cursor: "pointer",
-                  color: "var(--color-text)", padding: "4px", display: "flex", alignItems: "center", justifyContent: "center",
+                  color: "var(--color-text)", width: 44, height: 44, display: "flex", alignItems: "center", justifyContent: "center",
                   transition: "color 0.2s"
                 }}
                 onMouseEnter={(e) => e.currentTarget.style.color = "var(--color-primary)"}
@@ -301,8 +302,8 @@ export default function Header() {
               <button
                 type="button"
                 onClick={toggleDrawer}
-                title={items.length > 0 ? `Quote Cart: ${items.length} item${items.length === 1 ? "" : "s"} selected — Click to open RFQ Drawer` : "Request a Quote / View RFQ Cart"}
-                aria-label="Toggle Quote Cart Drawer"
+                title={items.length > 0 ? `Technical enquiry basket: ${items.length} service${items.length === 1 ? "" : "s"} selected` : "Open technical enquiry basket"}
+                aria-label={items.length > 0 ? `Open technical enquiry basket, ${items.length} service${items.length === 1 ? "" : "s"} selected` : "Open technical enquiry basket"}
                 className="header-cta"
                 style={{
                   position: "relative",
@@ -310,7 +311,7 @@ export default function Header() {
                   alignItems: "center",
                   justifyContent: "center",
                   width: 44,
-                  height: 38,
+                  height: 44,
                   borderRadius: 8,
                   background: items.length > 0 ? "rgba(1, 70, 139, 0.08)" : "transparent",
                   border: "1.5px solid var(--color-border)",
@@ -363,7 +364,7 @@ export default function Header() {
 
               {/* Burger */}
               <button className="burger-btn" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? "Close menu" : "Open menu"} aria-expanded={menuOpen}
-                style={{ display: "none", background: "none", border: "none", cursor: "pointer", padding: 4, flexDirection: "column", gap: 5 }}
+                style={{ display: "none", background: "none", border: "none", cursor: "pointer", width: 44, height: 44, alignItems: "center", justifyContent: "center", flexDirection: "column", gap: 5 }}
               >
                 <span style={{ display: "block", width: 24, height: 2, background: "var(--color-text)", transition: "all 0.3s", transform: menuOpen ? "rotate(45deg) translate(5px, 5px)" : "none" }} />
                 <span style={{ display: "block", width: 24, height: 2, background: "var(--color-text)", transition: "all 0.3s", opacity: menuOpen ? 0 : 1 }} />
@@ -377,10 +378,10 @@ export default function Header() {
       {menuOpen && (
         <nav className="mobile-nav" style={{ background: "var(--color-bg)", borderTop: "1px solid var(--color-border)", padding: "20px 24px", display: "flex", flexDirection: "column", gap: 14 }}>
           {nav.map((item) => (
-            <Link key={item.path} to={item.path} className={`nav-link ${pathname === item.path ? "active" : ""}`} style={{ fontSize: 16, fontWeight: 600, padding: "6px 0" }}>{item.label}</Link>
+            <Link key={item.path} to={item.path} className={`nav-link ${pathname === item.path ? "active" : ""}`} aria-current={pathname === item.path ? "page" : undefined} style={{ fontSize: 16, fontWeight: 600, minHeight: 44, display: "flex", alignItems: "center", padding: "6px 0" }}>{item.label}</Link>
           ))}
           <div style={{ display: "flex", flexWrap: "wrap", gap: 10, paddingTop: 12, borderTop: "1px solid var(--color-border)", alignItems: "center" }}>
-            <Link to="/survey" className="btn-outline" style={{ padding: "8px 14px", fontSize: 12, fontWeight: 600, borderRadius: 4, display: "flex", alignItems: "center", gap: 6, textDecoration: "none" }}>
+            <Link to="/survey" className="btn-outline" style={{ minHeight: 44, padding: "8px 14px", fontSize: 14, fontWeight: 600, borderRadius: 4, display: "flex", alignItems: "center", gap: 6, textDecoration: "none" }}>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m9 16 2 2 4-4"/></svg>
               Book Survey
             </Link>
@@ -388,19 +389,19 @@ export default function Header() {
               type="button"
               onClick={() => { setMenuOpen(false); toggleDrawer(); }}
               className="btn"
-              style={{ padding: "8px 14px", fontSize: 12, fontWeight: 600, borderRadius: 4, display: "flex", alignItems: "center", gap: 6, cursor: "pointer", border: "none" }}
+              style={{ minHeight: 44, padding: "8px 14px", fontSize: 14, fontWeight: 600, borderRadius: 4, display: "flex", alignItems: "center", gap: 6, cursor: "pointer", border: "none" }}
             >
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="12" y2="17"/></svg>
-              Request Quote {items.length > 0 && `(${items.length})`}
+              Technical enquiry {items.length > 0 && `(${items.length})`}
             </button>
           </div>
           <div style={{ display: "flex", gap: 14, paddingTop: 10, alignItems: "center" }}>
-            <button onClick={toggleTheme} style={{ background: "var(--color-bg-alt)", border: "1px solid var(--color-border)", borderRadius: "50%", width: 36, height: 36, cursor: "pointer", fontSize: 16, display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <button onClick={toggleTheme} aria-label={`Switch to ${theme === "light" ? "dark" : "light"} mode`} style={{ background: "var(--color-bg-alt)", border: "1px solid var(--color-border)", borderRadius: "50%", width: 44, height: 44, cursor: "pointer", fontSize: 16, display: "flex", alignItems: "center", justifyContent: "center" }}>
               {theme === "light" ? "🌙" : "☀️"}
             </button>
             {SOCIAL_LINKS.map((s) => (
               <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label}
-                style={{ width: 32, height: 32, display: "flex", alignItems: "center", justifyContent: "center", textDecoration: "none" }}
+                style={{ width: 44, height: 44, display: "flex", alignItems: "center", justifyContent: "center", textDecoration: "none" }}
               >{s.icon}</a>
             ))}
           </div>
