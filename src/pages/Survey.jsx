@@ -182,19 +182,29 @@ export default function Survey() {
           <div className="glass" style={{ padding: "40px 32px", borderRadius: 16 }}>
             <h3 style={{ fontSize: 22, margin: "0 0 24px", fontWeight: 700 }}>Survey Details</h3>
             <form onSubmit={onSubmit} style={{ display: "grid", gap: 16 }}>
-              <input className="field" name="name" aria-label="Your name" placeholder="Your name *" value={form.name} onChange={set} required style={{ borderRadius: 100, padding: "14px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)" }} />
-              <input className="field" name="company" aria-label="Company" placeholder="Company *" value={form.company} onChange={set} required style={{ borderRadius: 100, padding: "14px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)" }} />
+              <label className="enquiry-field-label">Your name <span>(required)</span>
+                <input className="field enquiry-field-control" name="name" autoComplete="name" value={form.name} onChange={set} required />
+              </label>
+              <label className="enquiry-field-label">Company / organization <span>(required)</span>
+                <input className="field enquiry-field-control" name="company" autoComplete="organization" value={form.company} onChange={set} required />
+              </label>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 16 }}>
-                <input className="field" name="phone" aria-label="Phone number" placeholder="Phone number" value={form.phone} onChange={set} style={{ borderRadius: 100, padding: "14px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)" }} />
-                <input className="field" name="email" type="email" aria-label="Email address" placeholder="Email *" value={form.email} onChange={set} required style={{ borderRadius: 100, padding: "14px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)" }} />
+                <label className="enquiry-field-label">Phone number <span>(optional)</span>
+                  <input className="field enquiry-field-control" name="phone" type="tel" autoComplete="tel" value={form.phone} onChange={set} />
+                </label>
+                <label className="enquiry-field-label">Work email <span>(required)</span>
+                  <input className="field enquiry-field-control" name="email" type="email" autoComplete="email" value={form.email} onChange={set} required />
+                </label>
               </div>
-              <input className="field" name="siteLocation" aria-label="Site location" placeholder="Site location (mine, plant, town) *" value={form.siteLocation} onChange={set} required style={{ borderRadius: 100, padding: "14px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)" }} />
-              <select className="field" name="surveyType" aria-label="Type of survey" value={form.surveyType} onChange={set} required style={{ borderRadius: 100, padding: "14px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)" }}>
-                <option value="">Type of survey *</option>
-                {SURVEY_TYPES.map((t) => (
-                  <option key={t}>{t}</option>
-                ))}
-              </select>
+              <label className="enquiry-field-label">Site location <span>(required)</span>
+                <input className="field enquiry-field-control" name="siteLocation" value={form.siteLocation} onChange={set} required placeholder="Mine, plant or town" />
+              </label>
+              <label className="enquiry-field-label">Type of survey <span>(required)</span>
+                <select className="field enquiry-field-control" name="surveyType" value={form.surveyType} onChange={set} required>
+                  <option value="">Select a survey type</option>
+                  {SURVEY_TYPES.map((t) => <option key={t}>{t}</option>)}
+                </select>
+              </label>
 
               {slots.state === "loading" && <p style={{ color: "var(--color-text-muted)", margin: 0, fontSize: 14 }}>Checking available times...</p>}
 
@@ -210,18 +220,22 @@ export default function Survey() {
                       <p style={{ fontSize: 13, color: "var(--color-text-muted)", margin: 0 }}>No online times are free right now. Suggest one below and we will confirm it.</p>
                     )}
                     <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 16 }}>
-                      <input className="field" name="preferredDate" type="date" min={today} value={form.preferredDate} onChange={set} aria-label="Preferred date" style={{ borderRadius: 100, padding: "14px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)" }} />
-                      <select className="field" name="preferredTime" value={form.preferredTime} onChange={set} aria-label="Preferred time" style={{ borderRadius: 100, padding: "14px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)" }}>
-                        {TIMES.map((t) => (
-                          <option key={t}>{t}</option>
-                        ))}
-                      </select>
+                      <label className="enquiry-field-label">Preferred date <span>(optional)</span>
+                        <input className="field enquiry-field-control" name="preferredDate" type="date" min={today} value={form.preferredDate} onChange={set} />
+                      </label>
+                      <label className="enquiry-field-label">Preferred time <span>(optional)</span>
+                        <select className="field enquiry-field-control" name="preferredTime" value={form.preferredTime} onChange={set}>
+                          {TIMES.map((t) => <option key={t}>{t}</option>)}
+                        </select>
+                      </label>
                     </div>
                   </>
                 )
               )}
 
-              <textarea className="field" name="message" aria-label="Survey details" rows={4} placeholder="Anything we should know: access rules, equipment, safety induction" value={form.message} onChange={set} style={{ borderRadius: 16, padding: "16px 20px", border: "1px solid var(--color-border)", background: "rgba(255,255,255,0.7)", resize: "vertical" }} />
+              <label className="enquiry-field-label">Survey details <span>(optional)</span>
+                <textarea className="field enquiry-field-control enquiry-field-message" name="message" rows={4} placeholder="Access rules, equipment, safety induction" value={form.message} onChange={set} />
+              </label>
               <input name="website" value={form.website} onChange={set} tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: "-9999px" }} />
               <p style={{ fontSize: 13, color: "var(--color-text-muted)", margin: 0 }}>Your company and email help our team respond. A survey time is confirmed separately.</p>
               {status.state === "error" && <p className="alert" style={{ borderRadius: 8 }}>{status.message}</p>}
