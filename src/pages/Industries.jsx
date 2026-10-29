@@ -63,7 +63,17 @@ export default function Industries() {
 
       {/* ── INDUSTRY CARDS (RUIJIE INDUSTRIAL SPEC STYLE) ────────── */}
       <section className="section">
-        <div className="container" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(340px, 1fr))", gap: 28 }}>
+        <div className="container">
+          <div style={{ maxWidth: 800, marginBottom: 36 }}>
+            <span style={{ color: "var(--color-primary)", fontWeight: 700, fontSize: 13, textTransform: "uppercase" }}>
+              Tailored Engineering Solutions
+            </span>
+            <h2 style={{ fontSize: 28, margin: "6px 0 12px" }}>Industrial Sectors Supported</h2>
+            <p style={{ color: "var(--color-text-muted)", fontSize: 15, lineHeight: 1.6 }}>
+              Comprehensive engineering, structural fabrication, wear protection, and modern construction services adapted to Zimbabwe's demanding operational environments.
+            </p>
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(340px, 1fr))", gap: 28 }}>
           {industries.map((ind, idx) => {
             const list = services.filter((s) => s.industries.includes(ind));
             const img = INDUSTRY_IMAGES[ind];
@@ -194,6 +204,7 @@ export default function Industries() {
               </div>
             );
           })}
+          </div>
         </div>
       </section>
 

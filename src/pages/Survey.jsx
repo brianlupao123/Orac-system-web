@@ -182,25 +182,25 @@ export default function Survey() {
           <div className="glass" style={{ padding: "40px 32px", borderRadius: 16 }}>
             <h3 style={{ fontSize: 22, margin: "0 0 24px", fontWeight: 700 }}>Survey Details</h3>
             <form onSubmit={onSubmit} style={{ display: "grid", gap: 16 }}>
-              <label className="enquiry-field-label">Your name <span>(required)</span>
-                <input className="field enquiry-field-control" name="name" autoComplete="name" value={form.name} onChange={set} required />
+              <label htmlFor="survey-name" className="enquiry-field-label">Your name <span>(required)</span>
+                <input id="survey-name" className="field enquiry-field-control" name="name" autoComplete="name" value={form.name} onChange={set} required />
               </label>
-              <label className="enquiry-field-label">Company / organization <span>(required)</span>
-                <input className="field enquiry-field-control" name="company" autoComplete="organization" value={form.company} onChange={set} required />
+              <label htmlFor="survey-company" className="enquiry-field-label">Company / organization <span>(required)</span>
+                <input id="survey-company" className="field enquiry-field-control" name="company" autoComplete="organization" value={form.company} onChange={set} required />
               </label>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 16 }}>
-                <label className="enquiry-field-label">Phone number <span>(optional)</span>
-                  <input className="field enquiry-field-control" name="phone" type="tel" autoComplete="tel" value={form.phone} onChange={set} />
+                <label htmlFor="survey-phone" className="enquiry-field-label">Phone number <span>(optional)</span>
+                  <input id="survey-phone" className="field enquiry-field-control" name="phone" type="tel" autoComplete="tel" value={form.phone} onChange={set} />
                 </label>
-                <label className="enquiry-field-label">Work email <span>(required)</span>
-                  <input className="field enquiry-field-control" name="email" type="email" autoComplete="email" value={form.email} onChange={set} required />
+                <label htmlFor="survey-email" className="enquiry-field-label">Work email <span>(required)</span>
+                  <input id="survey-email" className="field enquiry-field-control" name="email" type="email" autoComplete="email" value={form.email} onChange={set} required />
                 </label>
               </div>
-              <label className="enquiry-field-label">Site location <span>(required)</span>
-                <input className="field enquiry-field-control" name="siteLocation" value={form.siteLocation} onChange={set} required placeholder="Mine, plant or town" />
+              <label htmlFor="survey-site-location" className="enquiry-field-label">Site location <span>(required)</span>
+                <input id="survey-site-location" className="field enquiry-field-control" name="siteLocation" value={form.siteLocation} onChange={set} required placeholder="Mine, plant or town" />
               </label>
-              <label className="enquiry-field-label">Type of survey <span>(required)</span>
-                <select className="field enquiry-field-control" name="surveyType" value={form.surveyType} onChange={set} required>
+              <label htmlFor="survey-type" className="enquiry-field-label">Type of survey <span>(required)</span>
+                <select id="survey-type" className="field enquiry-field-control" name="surveyType" value={form.surveyType} onChange={set} required>
                   <option value="">Select a survey type</option>
                   {SURVEY_TYPES.map((t) => <option key={t}>{t}</option>)}
                 </select>
@@ -220,11 +220,11 @@ export default function Survey() {
                       <p style={{ fontSize: 13, color: "var(--color-text-muted)", margin: 0 }}>No online times are free right now. Suggest one below and we will confirm it.</p>
                     )}
                     <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 16 }}>
-                      <label className="enquiry-field-label">Preferred date <span>(optional)</span>
-                        <input className="field enquiry-field-control" name="preferredDate" type="date" min={today} value={form.preferredDate} onChange={set} />
+                      <label htmlFor="survey-preferred-date" className="enquiry-field-label">Preferred date <span>(optional)</span>
+                        <input id="survey-preferred-date" className="field enquiry-field-control" name="preferredDate" type="date" min={today} value={form.preferredDate} onChange={set} />
                       </label>
-                      <label className="enquiry-field-label">Preferred time <span>(optional)</span>
-                        <select className="field enquiry-field-control" name="preferredTime" value={form.preferredTime} onChange={set}>
+                      <label htmlFor="survey-preferred-time" className="enquiry-field-label">Preferred time <span>(optional)</span>
+                        <select id="survey-preferred-time" className="field enquiry-field-control" name="preferredTime" value={form.preferredTime} onChange={set}>
                           {TIMES.map((t) => <option key={t}>{t}</option>)}
                         </select>
                       </label>
@@ -233,8 +233,8 @@ export default function Survey() {
                 )
               )}
 
-              <label className="enquiry-field-label">Survey details <span>(optional)</span>
-                <textarea className="field enquiry-field-control enquiry-field-message" name="message" rows={4} placeholder="Access rules, equipment, safety induction" value={form.message} onChange={set} />
+              <label htmlFor="survey-message" className="enquiry-field-label">Survey details <span>(optional)</span>
+                <textarea id="survey-message" className="field enquiry-field-control enquiry-field-message" name="message" rows={4} placeholder="Access rules, equipment, safety induction" value={form.message} onChange={set} />
               </label>
               <input name="website" value={form.website} onChange={set} tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: "-9999px" }} />
               <p style={{ fontSize: 13, color: "var(--color-text-muted)", margin: 0 }}>Your company and email help our team respond. A survey time is confirmed separately.</p>

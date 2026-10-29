@@ -258,38 +258,38 @@ export default function Quote() {
               Share the technical need and site context. Sales and Engineering review this information before any commercial quotation is prepared.
             </p>
             <form onSubmit={onSubmit} style={{ display: "grid", gap: 14 }}>
-              <label style={{ display: "flex", gap: 10, alignItems: "center", fontWeight: 700, fontSize: 13.5, color: urgent ? "#b00020" : "var(--color-text)", cursor: "pointer", padding: "8px 14px", borderRadius: 8, background: urgent ? "rgba(176,0,32,0.08)" : "transparent", border: urgent ? "1px solid #b00020" : "1px solid var(--color-border)" }}>
-                <input type="checkbox" checked={urgent} onChange={(e) => setUrgent(e.target.checked)} style={{ width: 16, height: 16 }} />
+              <label htmlFor="quote-urgent" style={{ display: "flex", gap: 10, alignItems: "center", fontWeight: 700, fontSize: 13.5, color: urgent ? "#b00020" : "var(--color-text)", cursor: "pointer", padding: "8px 14px", borderRadius: 8, background: urgent ? "rgba(176,0,32,0.08)" : "transparent", border: urgent ? "1px solid #b00020" : "1px solid var(--color-border)" }}>
+                <input id="quote-urgent" type="checkbox" checked={urgent} onChange={(e) => setUrgent(e.target.checked)} style={{ width: 16, height: 16 }} />
                 <span>Active breakdown — urgent review requested</span>
               </label>
 
-              <label className="enquiry-field-label">Your name <span>(required)</span>
-                <input className="field enquiry-field-control" name="name" autoComplete="name" value={form.name} onChange={set} required />
+              <label htmlFor="quote-name" className="enquiry-field-label">Your name <span>(required)</span>
+                <input id="quote-name" className="field enquiry-field-control" name="name" autoComplete="name" value={form.name} onChange={set} required />
               </label>
-              <label className="enquiry-field-label">Company / organization <span>(required)</span>
-                <input className="field enquiry-field-control" name="company" autoComplete="organization" value={form.company} onChange={set} required />
+              <label htmlFor="quote-company" className="enquiry-field-label">Company / organization <span>(required)</span>
+                <input id="quote-company" className="field enquiry-field-control" name="company" autoComplete="organization" value={form.company} onChange={set} required />
               </label>
               
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 12 }}>
-                <label className="enquiry-field-label">Phone number {urgent && <span>(required)</span>}
-                  <input className="field enquiry-field-control" name="phone" type="tel" autoComplete="tel" value={form.phone} onChange={set} required={urgent} />
+                <label htmlFor="quote-phone" className="enquiry-field-label">Phone number {urgent && <span>(required)</span>}
+                  <input id="quote-phone" className="field enquiry-field-control" name="phone" type="tel" autoComplete="tel" value={form.phone} onChange={set} required={urgent} />
                 </label>
-                <label className="enquiry-field-label">Work email <span>(required)</span>
-                  <input className="field enquiry-field-control" name="email" type="email" autoComplete="email" value={form.email} onChange={set} required />
+                <label htmlFor="quote-email" className="enquiry-field-label">Work email <span>(required)</span>
+                  <input id="quote-email" className="field enquiry-field-control" name="email" type="email" autoComplete="email" value={form.email} onChange={set} required />
                 </label>
               </div>
 
-              <label className="enquiry-field-label">Site location {urgent && <span>(required)</span>}
-                <input className="field enquiry-field-control" name="siteLocation" placeholder="Mine, plant or town" value={form.siteLocation} onChange={set} required={urgent} />
+              <label htmlFor="quote-site-location" className="enquiry-field-label">Site location {urgent && <span>(required)</span>}
+                <input id="quote-site-location" className="field enquiry-field-control" name="siteLocation" placeholder="Mine, plant or town" value={form.siteLocation} onChange={set} required={urgent} />
               </label>
-              <label className="enquiry-field-label">Service category <span>(optional)</span>
-                <select className="field enquiry-field-control" name="serviceCategory" value={form.serviceCategory} onChange={set}>
+              <label htmlFor="quote-service-category" className="enquiry-field-label">Service category <span>(optional)</span>
+                <select id="quote-service-category" className="field enquiry-field-control" name="serviceCategory" value={form.serviceCategory} onChange={set}>
                   <option value="">Select a service category</option>
                   {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
                 </select>
               </label>
-              <label className="enquiry-field-label">Technical scope and requirements
-                <textarea className="field enquiry-field-control enquiry-field-message" name="message" rows={4}
+              <label htmlFor="quote-message" className="enquiry-field-label">Technical scope and requirements
+                <textarea id="quote-message" className="field enquiry-field-control enquiry-field-message" name="message" rows={4}
                   placeholder={urgent ? "What has failed? Equipment type, symptoms, operational impact..." : "Technical scope, dimensions, required quantities, specifications..."}
                   value={form.message} onChange={set} />
               </label>

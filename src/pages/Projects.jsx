@@ -199,7 +199,7 @@ export default function Projects() {
             <div style={{ position: "absolute", top: "50%", left: "50%", width: "80%", height: "80%", transform: "translate(-50%, -50%)", background: "radial-gradient(circle, rgba(58,134,192,0.2) 0%, transparent 60%)", pointerEvents: "none" }}></div>
 
             <div style={{ position: "relative", zIndex: 10 }}>
-              <h3 style={{ fontSize: "clamp(24px, 3vw, 32px)", margin: "0 0 12px", fontWeight: 700, letterSpacing: -0.5 }}>Have a Turnkey Project or Shutdown Requirement?</h3>
+              <h2 style={{ fontSize: "clamp(24px, 3vw, 32px)", margin: "0 0 12px", fontWeight: 700, letterSpacing: -0.5 }}>Have a Turnkey Project or Shutdown Requirement?</h2>
               <p style={{ opacity: 0.85, fontSize: 16, maxWidth: 650, margin: "0 auto 32px", lineHeight: 1.6 }}>
                 Our engineering, construction, and heavy rigging teams are ready to mobilize to your site with complete in-house equipment and certified SHEQ compliance.
               </p>

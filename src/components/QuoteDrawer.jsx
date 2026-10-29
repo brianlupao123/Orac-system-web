@@ -291,27 +291,28 @@ export default function QuoteDrawer() {
                 </h4>
 
                 <form onSubmit={handleQuickSubmit} style={{ display: "grid", gap: 10 }}>
-                  <label className="enquiry-field-label">Your name <span>(required)</span>
-                    <input className="field enquiry-field-control" value={quickForm.name} onChange={(e) => setQuickForm({ ...quickForm, name: e.target.value })} required autoComplete="name" />
+                  <label htmlFor="drawer-name" className="enquiry-field-label">Your name <span>(required)</span>
+                    <input id="drawer-name" className="field enquiry-field-control" value={quickForm.name} onChange={(e) => setQuickForm({ ...quickForm, name: e.target.value })} required autoComplete="name" />
                   </label>
-                  <label className="enquiry-field-label">Company / organization <span>(required)</span>
-                    <input className="field enquiry-field-control" value={quickForm.company} onChange={(e) => setQuickForm({ ...quickForm, company: e.target.value })} required autoComplete="organization" />
+                  <label htmlFor="drawer-company" className="enquiry-field-label">Company / organization <span>(required)</span>
+                    <input id="drawer-company" className="field enquiry-field-control" value={quickForm.company} onChange={(e) => setQuickForm({ ...quickForm, company: e.target.value })} required autoComplete="organization" />
                   </label>
-                  <label className="enquiry-field-label">Work email <span>(required)</span>
-                    <input className="field enquiry-field-control" type="email" value={quickForm.email} onChange={(e) => setQuickForm({ ...quickForm, email: e.target.value })} required autoComplete="email" />
+                  <label htmlFor="drawer-email" className="enquiry-field-label">Work email <span>(required)</span>
+                    <input id="drawer-email" className="field enquiry-field-control" type="email" value={quickForm.email} onChange={(e) => setQuickForm({ ...quickForm, email: e.target.value })} required autoComplete="email" />
                   </label>
-                  <label className="enquiry-field-label">Phone number {urgent && <span>(required for breakdown)</span>}
-                    <input className="field enquiry-field-control" type="tel" value={quickForm.phone} onChange={(e) => setQuickForm({ ...quickForm, phone: e.target.value })} required={urgent} autoComplete="tel" />
+                  <label htmlFor="drawer-phone" className="enquiry-field-label">Phone number {urgent && <span>(required for breakdown)</span>}
+                    <input id="drawer-phone" className="field enquiry-field-control" type="tel" value={quickForm.phone} onChange={(e) => setQuickForm({ ...quickForm, phone: e.target.value })} required={urgent} autoComplete="tel" />
                   </label>
-                  <label className="enquiry-field-label">Mine / plant location {urgent && <span>(required for breakdown)</span>}
-                    <input className="field enquiry-field-control" value={quickForm.location} onChange={(e) => setQuickForm({ ...quickForm, location: e.target.value })} required={urgent} />
+                  <label htmlFor="drawer-location" className="enquiry-field-label">Mine / plant location {urgent && <span>(required for breakdown)</span>}
+                    <input id="drawer-location" className="field enquiry-field-control" value={quickForm.location} onChange={(e) => setQuickForm({ ...quickForm, location: e.target.value })} required={urgent} />
                   </label>
-                  <label className="enquiry-field-label">Technical scope <span>(optional)</span>
-                    <textarea className="field enquiry-field-control enquiry-field-message" value={quickForm.message} onChange={(e) => setQuickForm({ ...quickForm, message: e.target.value })} rows={3} />
+                  <label htmlFor="drawer-message" className="enquiry-field-label">Technical scope <span>(optional)</span>
+                    <textarea id="drawer-message" className="field enquiry-field-control enquiry-field-message" value={quickForm.message} onChange={(e) => setQuickForm({ ...quickForm, message: e.target.value })} rows={3} />
                   </label>
 
-                  <label style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 12.5, fontWeight: 600, color: urgent ? "#b00020" : "var(--color-text)", cursor: "pointer" }}>
+                  <label htmlFor="drawer-urgent" style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 12.5, fontWeight: 600, color: urgent ? "#b00020" : "var(--color-text)", cursor: "pointer" }}>
                     <input
+                      id="drawer-urgent"
                       type="checkbox"
                       checked={urgent}
                       onChange={(e) => setUrgent(e.target.checked)}
