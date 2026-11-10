@@ -47,6 +47,18 @@ export default function Footer() {
                 </Link>
               </li>
             ))}
+            <li style={{ marginTop: 14 }}>
+              <a
+                href="https://orac-industrial-service-portal.onrender.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ fontSize: 13, color: "#38bdf8", fontWeight: 600, textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 6 }}
+                onMouseEnter={(e) => e.currentTarget.style.color = "#ffffff"}
+                onMouseLeave={(e) => e.currentTarget.style.color = "#38bdf8"}
+              >
+                <span>Industrial Operations Portal &rarr;</span>
+              </a>
+            </li>
           </ul>
         </div>
 
@@ -112,7 +124,15 @@ export default function Footer() {
       {/* ── COPYRIGHT BAR — DEEP LOGO NAVY #162D4A ───────────── */}
       <div style={{ borderTop: "1px solid rgba(255,255,255,0.08)", padding: "20px 24px", textAlign: "center", background: "#162D4A" }}>
         <p style={{ margin: 0, fontSize: 13, color: "rgba(255,255,255,0.6)" }}>
-          &copy; {new Date().getFullYear()} {company.name} ({company.legalName}). All rights reserved. | {company.website}
+          &copy; {new Date().getFullYear()} {company.name} ({company.legalName}). All rights reserved. |{" "}
+          <a
+            href="https://orac-industrial-service-portal.onrender.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{ color: "#38bdf8", textDecoration: "none" }}
+          >
+            Staff & Client Portal Sign In
+          </a>
         </p>
       </div>
     </footer>
