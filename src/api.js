@@ -132,13 +132,14 @@ export async function submitEnquiry(form = {}) {
         throw conflictErr;
       }
 
-      if (!res.ok || data.success === false) {
+      const leadId = data.data?.id || data.id;
+      if (!res.ok || data.success !== true || typeof leadId !== "string" || !leadId.trim()) {
         const errorMsg = data.message || data.error || `Backend submission failed with status ${res.status}`;
         throw new Error(errorMsg);
       }
 
       return {
-        id: data.data?.id || data.id,
+        id: leadId,
         isDelivered: true,
         isDemo: false,
         deliveryStatus: "delivered_to_backend",
@@ -176,12 +177,14 @@ export async function submitEnquiry(form = {}) {
 
     if (res && res.ok) {
       const data = await res.json().catch(() => ({}));
-      return {
-        id: data.id || "OS-ACK-ACCEPTED",
-        isDelivered: true,
-        isDemo: false,
-        deliveryStatus: "demo_server_accepted"
-      };
+      if (data.ok === true && typeof data.id === "string" && data.id.trim() && data.id !== "OK") {
+        return {
+          id: data.id,
+          isDelivered: true,
+          isDemo: false,
+          deliveryStatus: "demo_server_accepted"
+        };
+      }
     }
 
     // ────────────────────────────────────────────────────────────────────────
@@ -194,7 +197,7 @@ export async function submitEnquiry(form = {}) {
       const stored = saveToCms(demoPayload);
       return {
         id: stored.id,
-        isDelivered: true,
+        isDelivered: false,
         isDemo: false,
         deliveryStatus: "recorded_in_cms",
         record: stored
