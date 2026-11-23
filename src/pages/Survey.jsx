@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import PageBanner from "../components/PageBanner";
 import SlotPicker from "../components/SlotPicker";
@@ -30,6 +30,7 @@ export default function Survey() {
   const [pick, setPick] = useState({ date: "", time: "" });
   const [slots, setSlots] = useState({ state: "loading", days: [] });
   const [status, setStatus] = useState({ state: "idle" });
+  const retry = useRef(null);
   const today = new Date().toISOString().slice(0, 10);
 
   const loadSlots = useCallback(async () => {
@@ -45,7 +46,7 @@ export default function Survey() {
   }, [loadSlots]);
 
   const usable = slots.days.filter((d) => d.slots.some((s) => s.available));
-  const useSlots = !isBackendSyncEnabled() && slots.state === "ready" && slots.enabled && usable.length > 0;
+  const useSlots = slots.state === "ready" && slots.enabled && usable.length > 0;
   const set = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
   async function onSubmit(e) {
@@ -59,8 +60,14 @@ export default function Survey() {
       const payload = useSlots
         ? { ...form, type: "survey", preferredDate: "", preferredTime: "", slotDate: pick.date, slotTime: pick.time }
         : { ...form, type: "survey" };
-      const res = await submitEnquiry(payload);
-      setStatus({ state: "done", id: res.id, deliveryStatus: res.deliveryStatus, slot: useSlots ? pick : null, savedForm: { ...form } });
+      const fingerprint = JSON.stringify(payload);
+      if (retry.current?.fingerprint !== fingerprint) {
+        retry.current = { fingerprint, key: globalThis.crypto?.randomUUID?.() };
+      }
+      const res = await submitEnquiry({ ...payload, idempotencyKey: retry.current.key });
+      retry.current = null;
+      const slot = isBackendSyncEnabled() ? res.slot : res.deliveryStatus !== "recorded_in_cms" && useSlots ? pick : null;
+      setStatus({ state: "done", id: res.id, deliveryStatus: res.deliveryStatus, slot, savedForm: { ...form } });
       setForm(EMPTY);
       setPick({ date: "", time: "" });
     } catch (err) {

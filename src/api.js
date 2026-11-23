@@ -27,6 +27,40 @@ export function isBackendSyncEnabled() {
 }
 
 // Single helper used by public website forms (quote, emergency call-out, contact, survey).
+function integratedBookingUrl(resource) {
+  const leadUrl = import.meta.env?.VITE_ORAC_IOS_API_URL ||
+    (typeof process !== "undefined" && process.env?.VITE_ORAC_IOS_API_URL) || "/api/leads";
+  if (!/\/leads\/?$/.test(leadUrl)) throw new Error("The ORAC website booking connection is unavailable.");
+  return leadUrl.replace(/\/leads\/?$/, "/public/" + resource);
+}
+
+async function submitIntegratedSurvey(form) {
+  const key = form.idempotencyKey || globalThis.crypto?.randomUUID?.();
+  if (!key) throw new Error("A secure submission session is required. Please reload the page.");
+  const response = await fetch(integratedBookingUrl("enquiries"), {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Idempotency-Key": key },
+    body: JSON.stringify({
+      type: "survey", name: form.name, company: form.company, email: form.email, phone: form.phone,
+      siteLocation: form.siteLocation, surveyType: form.surveyType, message: form.message,
+      preferredDate: form.preferredDate, preferredTime: form.preferredTime,
+      slotDate: form.slotDate, slotTime: form.slotTime, website: form.website
+    })
+  });
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok || body.success !== true || !body.data?.reference) {
+    throw Object.assign(new Error(body.message || "ORAC did not acknowledge the survey request."), {
+      slotTaken: response.status === 409 && body.slot_taken === true
+    });
+  }
+  const slot = body.data.slot;
+  if (form.slotDate && (slot?.date !== form.slotDate || slot?.time !== form.slotTime ||
+      !["requested", "confirmed"].includes(slot?.status))) {
+    throw new Error("ORAC did not acknowledge the selected time. Keep this form open and retry before selecting another time.");
+  }
+  return { id: body.data.reference, isDelivered: true, isDemo: false, deliveryStatus: "received_by_orac", slot };
+}
+
 export async function submitEnquiry(form = {}) {
   // UX IMPROVEMENT ONLY:
   // Honeypot check for naive form-filling bots. If populated, we simulate acknowledgement client-side.
@@ -81,6 +115,7 @@ export async function submitEnquiry(form = {}) {
     // BRANCH A: ORAC-IOS Backend Ingress (Active ONLY when feature flag is explicitly "true")
     // ────────────────────────────────────────────────────────────────────────
     if (isBackendSyncEnabled()) {
+      if (form.type === "survey") return await submitIntegratedSurvey(form);
       // Honest contact data validation: no fabricated emails or company names.
       if (!companyName) {
         throw new Error("Company or organization name is required.");
@@ -215,6 +250,14 @@ export async function submitEnquiry(form = {}) {
 
 // Survey time slots that can be booked online (served by demo server with CMS store fallback).
 export async function fetchSlots(days = 21) {
+  if (isBackendSyncEnabled()) {
+    const response = await fetch(`${integratedBookingUrl("slots")}?days=${encodeURIComponent(days)}`);
+    const body = await response.json();
+    if (!response.ok || body.success !== true || !Array.isArray(body.data?.days)) {
+      throw new Error("ORAC survey availability could not be verified.");
+    }
+    return body.data;
+  }
   let res = null;
   try {
     res = await fetch(`/api/slots?days=${days}`);
