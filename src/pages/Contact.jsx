@@ -1,5 +1,6 @@
 import { useState } from "react";
 import PageBanner from "../components/PageBanner";
+import PublicGoogleSignIn from "../components/PublicGoogleSignIn";
 import { PAGE_IMAGES } from "../components/HeroSlider";
 import { company } from "../data/content";
 import { submitEnquiry } from "../api";
@@ -108,6 +109,7 @@ export default function Contact() {
             <div className="glass" style={{ padding: "40px 32px", borderRadius: 16 }}>
               <h3 style={{ fontSize: 24, margin: "0 0 24px", color: "var(--color-text)", fontWeight: 700 }}>Send a Message</h3>
               <form onSubmit={onSubmit} style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+                <PublicGoogleSignIn setForm={setForm} />
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 20 }}>
                   <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                     <label htmlFor="contact-name" style={{ fontSize: 14, color: "var(--color-text-muted)", fontWeight: 600 }}>Your Name *</label>

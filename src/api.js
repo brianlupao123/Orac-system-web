@@ -34,6 +34,24 @@ function integratedBookingUrl(resource) {
   return leadUrl.replace(/\/leads\/?$/, "/public/" + resource);
 }
 
+export async function fetchPublicGoogleProfile(credential, signal) {
+  const response = await fetch(integratedBookingUrl("google-profile"), {
+    method: "POST",
+    credentials: "omit",
+    cache: "no-store",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ credential }),
+    signal
+  });
+  if (!response.ok) throw new Error("Google sign-in failed.");
+  const result = await response.json();
+  if (result.success !== true || typeof result.data?.name !== "string" || !result.data?.email
+    || typeof result.data.email !== "string") {
+    throw new Error("Google profile is unavailable.");
+  }
+  return { name: result.data.name, email: result.data.email };
+}
+
 async function submitIntegratedSurvey(form) {
   const key = form.idempotencyKey || globalThis.crypto?.randomUUID?.();
   if (!key) throw new Error("A secure submission session is required. Please reload the page.");

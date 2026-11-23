@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { submitEnquiry } from "../src/api.js";
+import { fetchPublicGoogleProfile, submitEnquiry } from "../src/api.js";
 
 const enquiry = {
   company_name: "Fictional Mine",
@@ -9,6 +9,26 @@ const enquiry = {
   service_need: "Inspect a conveyor",
   idempotencyKey: "test-public-lead-ack",
 };
+
+test("public Google prefill sends a credential only to the public API and returns contact fields", async (t) => {
+  const previousUrl = process.env.VITE_ORAC_IOS_API_URL;
+  process.env.VITE_ORAC_IOS_API_URL = "https://example.invalid/api/leads";
+  t.after(() => {
+    if (previousUrl === undefined) delete process.env.VITE_ORAC_IOS_API_URL;
+    else process.env.VITE_ORAC_IOS_API_URL = previousUrl;
+  });
+  const signal = new AbortController().signal;
+  t.mock.method(globalThis, "fetch", async (url, options) => {
+    assert.equal(url, "https://example.invalid/api/public/google-profile");
+    assert.equal(options.method, "POST");
+    assert.equal(options.credentials, "omit");
+    assert.equal(options.cache, "no-store");
+    assert.equal(options.signal, signal);
+    assert.deepEqual(JSON.parse(options.body), { credential: "synthetic-token" });
+    return Response.json({ success: true, data: { name: "Visitor", email: "visitor@example.invalid", role: "ignore" } });
+  });
+  assert.deepEqual(await fetchPublicGoogleProfile("synthetic-token", signal), { name: "Visitor", email: "visitor@example.invalid" });
+});
 
 async function withResponse({ sync, body, contentType = "application/json", browser = false }, run) {
   const previous = {

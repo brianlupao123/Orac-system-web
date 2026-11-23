@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import PageBanner from "../components/PageBanner";
+import PublicGoogleSignIn from "../components/PublicGoogleSignIn";
 import { PAGE_IMAGES } from "../components/HeroSlider";
 import { useQuote } from "../context/QuoteContext";
 import { submitEnquiry } from "../api";
@@ -258,6 +259,7 @@ export default function Quote() {
               Share the technical need and site context. Sales and Engineering review this information before any commercial quotation is prepared.
             </p>
             <form onSubmit={onSubmit} style={{ display: "grid", gap: 14 }}>
+              <PublicGoogleSignIn setForm={setForm} />
               <label htmlFor="quote-urgent" style={{ display: "flex", gap: 10, alignItems: "center", fontWeight: 700, fontSize: 13.5, color: urgent ? "#b00020" : "var(--color-text)", cursor: "pointer", padding: "8px 14px", borderRadius: 8, background: urgent ? "rgba(176,0,32,0.08)" : "transparent", border: urgent ? "1px solid #b00020" : "1px solid var(--color-border)" }}>
                 <input id="quote-urgent" type="checkbox" checked={urgent} onChange={(e) => setUrgent(e.target.checked)} style={{ width: 16, height: 16 }} />
                 <span>Active breakdown — urgent review requested</span>

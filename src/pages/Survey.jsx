@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import PageBanner from "../components/PageBanner";
+import PublicGoogleSignIn from "../components/PublicGoogleSignIn";
 import SlotPicker from "../components/SlotPicker";
 import { fetchSlots, isBackendSyncEnabled, submitEnquiry } from "../api";
 import { formatSlotDate } from "../utils/slots";
@@ -189,6 +190,7 @@ export default function Survey() {
           <div className="glass" style={{ padding: "40px 32px", borderRadius: 16 }}>
             <h3 style={{ fontSize: 22, margin: "0 0 24px", fontWeight: 700 }}>Survey Details</h3>
             <form onSubmit={onSubmit} style={{ display: "grid", gap: 16 }}>
+              <PublicGoogleSignIn setForm={setForm} />
               <label htmlFor="survey-name" className="enquiry-field-label">Your name <span>(required)</span>
                 <input id="survey-name" className="field enquiry-field-control" name="name" autoComplete="name" value={form.name} onChange={set} required />
               </label>
