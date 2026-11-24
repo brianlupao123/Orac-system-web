@@ -10,6 +10,7 @@ import Projects from "./pages/Projects";
 import Contact from "./pages/Contact";
 import Quote from "./pages/Quote";
 import Survey from "./pages/Survey";
+import Feedback from "./pages/Feedback";
 import Industries from "./pages/Industries";
 import Admin from "./pages/Admin";
 import NotFound from "./pages/NotFound";
@@ -58,6 +59,7 @@ export default function App() {
           <Route path="/contact" element={<Contact />} />
           <Route path="/quote" element={<Quote />} />
           <Route path="/survey" element={<Survey />} />
+          <Route path="/feedback" element={<Feedback />} />
           <Route path="/industries" element={<Industries />} />
           <Route path="*" element={<NotFound />} />
         </Routes>

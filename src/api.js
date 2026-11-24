@@ -79,6 +79,30 @@ async function submitIntegratedSurvey(form) {
   return { id: body.data.reference, isDelivered: true, isDemo: false, deliveryStatus: "received_by_orac", slot };
 }
 
+// Anonymous guest feedback (QR page): a 1-5 rating and an optional comment, nothing else.
+// Sends ONLY to the ORAC public API. There is deliberately no browser-only fallback: the form
+// must never say "received" unless ORAC accepted it. Pass the same idempotencyKey on a retry
+// so a lost response cannot save the feedback twice.
+export async function submitPublicFeedback(form = {}, signal) {
+  const key = form.idempotencyKey || globalThis.crypto?.randomUUID?.();
+  if (!key) throw new Error("A secure submission session is required. Please reload the page.");
+  const response = await fetch(integratedBookingUrl("feedback"), {
+    method: "POST",
+    credentials: "omit",
+    cache: "no-store",
+    headers: { "Content-Type": "application/json", "Idempotency-Key": key },
+    body: JSON.stringify({ rating_stars: form.rating_stars, comments: form.comments, website: form.website }),
+    signal
+  });
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok || body.success !== true || typeof body.data?.reference !== "string" || !body.data.reference) {
+    throw new Error(response.status === 429
+      ? "Too many submissions. Please try again later."
+      : (body.message || "ORAC did not acknowledge your feedback. Please try again."));
+  }
+  return { reference: body.data.reference };
+}
+
 export async function submitEnquiry(form = {}) {
   // UX IMPROVEMENT ONLY:
   // Honeypot check for naive form-filling bots. If populated, we simulate acknowledgement client-side.
