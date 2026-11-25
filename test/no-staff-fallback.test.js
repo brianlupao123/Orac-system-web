@@ -19,6 +19,7 @@ import { fileURLToPath } from "node:url";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ADMIN_API_SRC = readFileSync(resolve(__dirname, "../src/adminApi.js"), "utf8");
 const ADMIN_JSX_SRC = readFileSync(resolve(__dirname, "../src/pages/Admin.jsx"), "utf8");
+const DASH_SCHEDULE_SRC = readFileSync(resolve(__dirname, "../src/components/cms/DashSchedule.jsx"), "utf8");
 
 // ─── 1. No cmsStore import ───────────────────────────────────────────
 test("adminApi.js does not import from cmsStore", () => {
@@ -114,4 +115,27 @@ test("Admin.jsx Login component shows error message on failure", () => {
 test("Admin.jsx Dashboard shows error on fetchEnquiries failure", () => {
   // The Dashboard catch block should call setError, not render local data
   assert.ok(ADMIN_JSX_SRC.includes("setError(err.message)"), "Dashboard must display API error, not local data");
+});
+
+// ─── 11. DashSchedule.jsx does not import or use local cmsStore enquiries ────
+test("DashSchedule.jsx does not import from cmsStore", () => {
+  assert.ok(!DASH_SCHEDULE_SRC.includes("cmsStore"), "DashSchedule must not import from cmsStore");
+  assert.ok(!DASH_SCHEDULE_SRC.includes("getEnquiries"), "DashSchedule must not call getEnquiries from cmsStore");
+  assert.ok(!DASH_SCHEDULE_SRC.includes("updateStoredEnquiry"), "DashSchedule must not call updateStoredEnquiry from cmsStore");
+  assert.ok(!DASH_SCHEDULE_SRC.includes("getStoredSchedule"), "DashSchedule must not call getStoredSchedule from cmsStore");
+  assert.ok(!DASH_SCHEDULE_SRC.includes("saveStoredSchedule"), "DashSchedule must not call saveStoredSchedule from cmsStore");
+});
+
+// ─── 12. DashSchedule.jsx routes schedule & enquiries through adminApi ────────
+test("DashSchedule.jsx uses adminApi for schedule and enquiries", () => {
+  assert.ok(DASH_SCHEDULE_SRC.includes("fetchSchedule"), "DashSchedule must use fetchSchedule from adminApi");
+  assert.ok(DASH_SCHEDULE_SRC.includes("saveSchedule"), "DashSchedule must use saveSchedule from adminApi");
+  assert.ok(DASH_SCHEDULE_SRC.includes("fetchEnquiries"), "DashSchedule must use fetchEnquiries from adminApi");
+  assert.ok(DASH_SCHEDULE_SRC.includes("updateEnquiry"), "DashSchedule must use updateEnquiry from adminApi");
+});
+
+// ─── 13. DashSchedule.jsx displays neutral error on failure, no local data ────
+test("DashSchedule.jsx displays error state on failure", () => {
+  assert.ok(DASH_SCHEDULE_SRC.includes("setErrorMsg"), "DashSchedule must have error state handling");
+  assert.ok(DASH_SCHEDULE_SRC.includes("errorMsg &&"), "DashSchedule must render error message");
 });
