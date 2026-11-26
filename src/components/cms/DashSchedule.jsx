@@ -13,51 +13,96 @@ import {
   Users,
 } from "lucide-react";
 import {
-  getStoredSchedule,
-  saveStoredSchedule,
-  getEnquiries,
-  updateStoredEnquiry,
-} from "../../data/cmsStore";
+  fetchSchedule,
+  saveSchedule,
+  fetchEnquiries,
+  updateEnquiry,
+} from "../../adminApi";
 import { formatSlotDate } from "../../utils/slots";
 import { copyToClipboard } from "../../utils/socialShare";
 
 const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
+const DEFAULT_SCHEDULE_FALLBACK = {
+  enabled: false,
+  start: "08:00",
+  end: "16:00",
+  slotMinutes: 60,
+  capacity: 1,
+  leadHours: 24,
+  horizonDays: 30,
+  days: [1, 2, 3, 4, 5],
+  breaks: [],
+  blockedDates: [],
+};
+
 export default function DashSchedule() {
-  const [schedule, setSchedule] = useState(getStoredSchedule());
+  const [schedule, setSchedule] = useState(DEFAULT_SCHEDULE_FALLBACK);
   const [surveys, setSurveys] = useState([]);
   const [saveMsg, setSaveMsg] = useState("");
+  const [errorMsg, setErrorMsg] = useState("");
+  const [loading, setLoading] = useState(true);
   const [rosterDate, setRosterDate] = useState(new Date().toISOString().slice(0, 10));
   const [copiedRoster, setCopiedRoster] = useState(false);
 
   useEffect(() => {
-    loadSurveys();
+    loadData();
   }, []);
 
-  function loadSurveys() {
-    const all = getEnquiries();
-    const surveyList = all.filter((e) => e.type === "survey" || e.slotDate || e.preferredDate);
-    setSurveys(surveyList);
+  async function loadData() {
+    setLoading(true);
+    setErrorMsg("");
+    try {
+      const [schedData, enqData] = await Promise.all([
+        fetchSchedule(),
+        fetchEnquiries(),
+      ]);
+      if (schedData) setSchedule(schedData);
+      const items = (enqData && enqData.items) ? enqData.items : (Array.isArray(enqData) ? enqData : []);
+      const surveyList = items.filter((e) => e.type === "survey" || e.slotDate || e.preferredDate);
+      setSurveys(surveyList);
+    } catch (err) {
+      setErrorMsg(err.message || "Failed to load schedule from server.");
+      setSurveys([]);
+    } finally {
+      setLoading(false);
+    }
   }
 
-  const handleToggleEnabled = () => {
+  const handleToggleEnabled = async () => {
+    setErrorMsg("");
     const updated = { ...schedule, enabled: !schedule.enabled };
-    setSchedule(updated);
-    saveStoredSchedule(updated);
-    setSaveMsg("Scheduling status updated!");
-    setTimeout(() => setSaveMsg(""), 2500);
+    try {
+      const saved = await saveSchedule(updated);
+      setSchedule(saved || updated);
+      setSaveMsg("Scheduling status updated!");
+      setTimeout(() => setSaveMsg(""), 2500);
+    } catch (err) {
+      setErrorMsg(err.message || "Could not update scheduling status.");
+    }
   };
 
-  const handleSaveSettings = (e) => {
+  const handleSaveSettings = async (e) => {
     e.preventDefault();
-    saveStoredSchedule(schedule);
-    setSaveMsg("Working hours & capacity saved successfully!");
-    setTimeout(() => setSaveMsg(""), 3000);
+    setErrorMsg("");
+    try {
+      const saved = await saveSchedule(schedule);
+      setSchedule(saved || schedule);
+      setSaveMsg("Working hours & capacity saved successfully!");
+      setTimeout(() => setSaveMsg(""), 3000);
+    } catch (err) {
+      setErrorMsg(err.message || "Could not save schedule settings.");
+    }
   };
 
-  const handleStatusChange = (id, newStatus) => {
-    updateStoredEnquiry(id, { status: newStatus });
-    loadSurveys();
+  const handleStatusChange = async (id, newStatus) => {
+    setErrorMsg("");
+    try {
+      await updateEnquiry(id, { status: newStatus });
+      setSurveys((prev) => prev.map((s) => (s.id === id ? { ...s, status: newStatus } : s)));
+    } catch (err) {
+      setErrorMsg(err.message || "Could not update survey status.");
+    }
   };
 
   // Generate 1-Click WhatsApp Mobilization Roster
@@ -164,6 +209,9 @@ export default function DashSchedule() {
           </button>
         </div>
       </div>
+
+      {errorMsg && <p className="alert">{errorMsg}</p>}
+      {loading && <p style={{ color: "var(--color-text-muted)" }}>Loading schedule &amp; surveys from server...</p>}
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(360px, 1fr))", gap: 28 }}>
         {/* Left Column: Schedule Settings */}
