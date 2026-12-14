@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import PageBanner from "../components/PageBanner";
 import PublicGoogleSignIn from "../components/PublicGoogleSignIn";
 import { PAGE_IMAGES } from "../components/HeroSlider";
 import { useQuote } from "../context/QuoteContext";
 import { submitEnquiry } from "../api";
+import { nextRetryKey } from "../utils/enquiryRetryKey";
 import { generateQuotePdf } from "../utils/generateQuotePdf";
 import { formatRfqWhatsApp, whatsappLink } from "../utils/whatsapp";
 import { company } from "../data/content";
@@ -37,6 +38,8 @@ export default function Quote() {
   const [urgent, setUrgent] = useState(params.get("urgent") === "1");
   const [form, setForm] = useState(EMPTY);
   const [status, setStatus] = useState({ state: "idle" }); // idle | sending | done | error
+  // Same details -> same Idempotency-Key, so a retry after a lost reply cannot save the enquiry twice.
+  const retry = useRef(null);
 
   // Keep the toggle in sync if the user follows the emergency banner while already on this page.
   useEffect(() => {
@@ -68,7 +71,7 @@ export default function Quote() {
       const serviceNeed = parts.filter(Boolean).join(" | ") || "General Technical Enquiry";
 
       // Pass honest user-supplied values. No placeholder emails or fabricated company names.
-      const res = await submitEnquiry({
+      const enquiry = {
         contact_name: form.name.trim(),
         company_name: form.company.trim(),
         email: form.email.trim(),
@@ -77,7 +80,10 @@ export default function Quote() {
         mine_site: form.siteLocation?.trim() || "",
         urgency: urgent ? "urgent" : "standard",
         type: urgent ? "emergency" : "quote",
-      });
+      };
+      retry.current = nextRetryKey(retry.current, enquiry);
+      const res = await submitEnquiry({ ...enquiry, idempotencyKey: retry.current.key });
+      retry.current = null;
       const submittedForm = { ...form };
       const submittedItems = [...items];
       clear();
@@ -92,6 +98,7 @@ export default function Quote() {
         savedItems: submittedItems,
       });
     } catch (err) {
+      if (err.code === "IDEMPOTENCY_KEY_CONFLICT") retry.current = null;
       setStatus({ state: "error", message: err.message });
     }
   }
@@ -288,7 +295,7 @@ export default function Quote() {
               {/* Honeypot */}
               <input name="website" value={form.website} onChange={set} tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: "-9999px" }} />
 
-              {status.state === "error" && <p className="alert" style={{ borderRadius: 8 }}>{status.message}</p>}
+              {status.state === "error" && <p className="alert" role="alert" style={{ borderRadius: 8 }}>{status.message}</p>}
 
               <button type="submit" className="btn btn-glow" disabled={status.state === "sending"} style={{ padding: "14px 32px", fontSize: 14, borderRadius: 100, fontWeight: 700, width: "100%" }}>
                 {status.state === "sending" ? "Submitting..." : urgent ? "Send Emergency Call-Out" : "Send Technical Enquiry"}

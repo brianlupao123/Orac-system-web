@@ -65,7 +65,8 @@ async function withResponse({ sync, body, contentType = "application/json", brow
 
 test("integrated lead requires an accepted response with a real reference", async () => {
   for (const body of ["<html>Site fallback</html>", JSON.stringify({ success: true }), JSON.stringify({ success: false, data: { id: "x" } })]) {
-    await withResponse({ sync: true, body }, () => assert.rejects(submitEnquiry(enquiry), /Backend submission failed|submission failed/i));
+    // Never a receipt; the visitor is told it is unconfirmed and to retry (same key, so no duplicate).
+    await withResponse({ sync: true, body }, () => assert.rejects(submitEnquiry(enquiry), /could not confirm that Orac Systems received your enquiry/i));
   }
   await withResponse({ sync: true, body: JSON.stringify({ success: true, data: { id: "lead-123" } }) }, async () => {
     const result = await submitEnquiry(enquiry);

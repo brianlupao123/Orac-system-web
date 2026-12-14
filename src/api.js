@@ -14,6 +14,42 @@ const delay = (ms = 300) => new Promise((r) => setTimeout(r, ms));
 // or concurrent sessions, as the backend lacks rate limiting and duplicate detection.
 let isSubmitting = false;
 
+// How long the website waits for ORAC to confirm an enquiry before telling the visitor it is unconfirmed.
+export const ENQUIRY_TIMEOUT_MS = 20000;
+
+// Shown whenever the website cannot tell whether ORAC saved the enquiry (timeout, dropped connection, unreadable or
+// server-error reply). The form keeps the visitor's details and the same Idempotency-Key, so pressing Submit again
+// returns the original enquiry if it did arrive, and saves it once if it did not.
+export const ENQUIRY_UNCONFIRMED_MESSAGE =
+  "We could not confirm that Orac Systems received your enquiry. Your details are still in the form. " +
+  "Please press Submit again: if it already arrived, it will not be recorded twice. " +
+  "If this keeps happening, call or WhatsApp us.";
+
+export const ENQUIRY_RATE_LIMITED_MESSAGE =
+  "Too many enquiries were sent from this connection. Please wait a few minutes and try again, or call or WhatsApp us.";
+
+function unconfirmed(cause) {
+  return Object.assign(new Error(ENQUIRY_UNCONFIRMED_MESSAGE), { code: "ENQUIRY_UNCONFIRMED", cause });
+}
+
+// POST JSON and read the reply, giving up after timeoutMs. A network failure, a timeout or a reply that cannot be
+// read all mean "not confirmed": they never count as received.
+async function postJsonWithTimeout(url, { headers, body }, timeoutMs = ENQUIRY_TIMEOUT_MS) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, { method: "POST", headers, body, signal: controller.signal });
+    let data;
+    try { data = await res.json(); } catch (cause) { data = undefined; if (res.ok) throw unconfirmed(cause); }
+    return { res, data: data || {} };
+  } catch (cause) {
+    if (cause?.code === "ENQUIRY_UNCONFIRMED") throw cause;
+    throw unconfirmed(cause);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 // Feature Flag: Off by default. Requires explicit enable flag.
 // An API URL alone MUST NOT activate integration. VITE_ENABLE_ORAC_IOS_SYNC must equal "true".
 export function isBackendSyncEnabled() {
@@ -52,11 +88,10 @@ export async function fetchPublicGoogleProfile(credential, signal) {
   return { name: result.data.name, email: result.data.email };
 }
 
-async function submitIntegratedSurvey(form) {
+async function submitIntegratedSurvey(form, timeoutMs) {
   const key = form.idempotencyKey || globalThis.crypto?.randomUUID?.();
   if (!key) throw new Error("A secure submission session is required. Please reload the page.");
-  const response = await fetch(integratedBookingUrl("enquiries"), {
-    method: "POST",
+  const { res: response, data: body } = await postJsonWithTimeout(integratedBookingUrl("enquiries"), {
     headers: { "Content-Type": "application/json", "Idempotency-Key": key },
     body: JSON.stringify({
       type: "survey", name: form.name, company: form.company, email: form.email, phone: form.phone,
@@ -64,8 +99,9 @@ async function submitIntegratedSurvey(form) {
       preferredDate: form.preferredDate, preferredTime: form.preferredTime,
       slotDate: form.slotDate, slotTime: form.slotTime, website: form.website
     })
-  });
-  const body = await response.json().catch(() => ({}));
+  }, timeoutMs);
+  if (response.status >= 500) throw unconfirmed();
+  if (response.status === 429) throw new Error(ENQUIRY_RATE_LIMITED_MESSAGE);
   if (!response.ok || body.success !== true || !body.data?.reference) {
     throw Object.assign(new Error(body.message || "ORAC did not acknowledge the survey request."), {
       slotTaken: response.status === 409 && body.slot_taken === true
@@ -103,7 +139,7 @@ export async function submitPublicFeedback(form = {}, signal) {
   return { reference: body.data.reference };
 }
 
-export async function submitEnquiry(form = {}) {
+export async function submitEnquiry(form = {}, { timeoutMs = ENQUIRY_TIMEOUT_MS } = {}) {
   // UX IMPROVEMENT ONLY:
   // Honeypot check for naive form-filling bots. If populated, we simulate acknowledgement client-side.
   // NOTE: This provides ZERO server-side security. Any direct HTTP request to the API bypasses this.
@@ -157,7 +193,7 @@ export async function submitEnquiry(form = {}) {
     // BRANCH A: ORAC-IOS Backend Ingress (Active ONLY when feature flag is explicitly "true")
     // ────────────────────────────────────────────────────────────────────────
     if (isBackendSyncEnabled()) {
-      if (form.type === "survey") return await submitIntegratedSurvey(form);
+      if (form.type === "survey") return await submitIntegratedSurvey(form, timeoutMs);
       // Honest contact data validation: no fabricated emails or company names.
       if (!companyName) {
         throw new Error("Company or organization name is required.");
@@ -193,13 +229,7 @@ export async function submitEnquiry(form = {}) {
         headers["Idempotency-Key"] = idempotencyKey;
       }
 
-      const res = await fetch(apiBase, {
-        method: "POST",
-        headers,
-        body: JSON.stringify(payload),
-      });
-
-      const data = await res.json().catch(() => ({}));
+      const { res, data } = await postJsonWithTimeout(apiBase, { headers, body: JSON.stringify(payload) }, timeoutMs);
 
       // Explicit HTTP 409 conflict detection for changed payload submitted under an active key
       if (res.status === 409) {
@@ -209,11 +239,15 @@ export async function submitEnquiry(form = {}) {
         throw conflictErr;
       }
 
+      if (res.status === 429) throw new Error(ENQUIRY_RATE_LIMITED_MESSAGE);
+      // A server or gateway error may come after ORAC saved the enquiry, so it is "not confirmed", never "failed".
+      if (res.status >= 500) throw unconfirmed();
       const leadId = data.data?.id || data.id;
-      if (!res.ok || data.success !== true || typeof leadId !== "string" || !leadId.trim()) {
-        const errorMsg = data.message || data.error || `Backend submission failed with status ${res.status}`;
-        throw new Error(errorMsg);
+      if (!res.ok) {
+        // 4xx: ORAC refused these details (for example an invalid email) and saved nothing. Show its reason.
+        throw new Error(data.message || data.error || "Orac Systems could not accept these details. Please check the form and try again.");
       }
+      if (data.success !== true || typeof leadId !== "string" || !leadId.trim()) throw unconfirmed();
 
       return {
         id: leadId,

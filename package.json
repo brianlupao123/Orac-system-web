@@ -10,7 +10,7 @@
     "preview": "vite preview",
     "server": "node server/index.js",
     "start": "node server/index.js",
-    "test": "node --test server/test/auth.test.js server/test/enquiries.test.js server/test/mailer.test.js server/test/schedule.test.js test/public-lead-ack.test.js test/public-feedback.test.js",
+    "test": "node --test server/test/auth.test.js server/test/enquiries.test.js server/test/mailer.test.js server/test/schedule.test.js test/public-lead-ack.test.js test/public-feedback.test.js test/public-intake-receipt.test.js test/public-enquiry-retry.test.js",
     "test:leads": "node test/test-lead-integration.mjs"
   },
   "dependencies": {

@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import PageBanner from "../components/PageBanner";
 import PublicGoogleSignIn from "../components/PublicGoogleSignIn";
 import { PAGE_IMAGES } from "../components/HeroSlider";
 import { company } from "../data/content";
 import { submitEnquiry } from "../api";
+import { nextRetryKey } from "../utils/enquiryRetryKey";
 import { whatsappLink } from "../utils/whatsapp";
 import { SOCIAL_LINKS } from "../data/social";
 import { Smartphone, Phone, Mail, MapPin, AlertTriangle, CheckCircle, Send } from "lucide-react";
@@ -13,6 +14,8 @@ const EMPTY = { name: "", company: "", email: "", phone: "", message: "", websit
 export default function Contact() {
   const [form, setForm] = useState(EMPTY);
   const [status, setStatus] = useState({ state: "idle" });
+  // Same details -> same Idempotency-Key, so a retry after a lost reply cannot save the enquiry twice.
+  const retry = useRef(null);
   const set = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
   async function onSubmit(e) {
@@ -29,7 +32,7 @@ export default function Contact() {
     setStatus({ state: "sending" });
     try {
       // Map Contact fields directly to backend schema without fabricating placeholder values
-      const res = await submitEnquiry({
+      const enquiry = {
         contact_name: form.name.trim(),
         company_name: form.company.trim(),
         email: form.email.trim(),
@@ -38,10 +41,14 @@ export default function Contact() {
         mine_site: "",
         urgency: "standard",
         type: "contact",
-      });
+      };
+      retry.current = nextRetryKey(retry.current, enquiry);
+      const res = await submitEnquiry({ ...enquiry, idempotencyKey: retry.current.key });
+      retry.current = null;
       setStatus({ state: "done", id: res.id, deliveryStatus: res.deliveryStatus, savedForm: { ...form } });
       setForm(EMPTY);
     } catch (err) {
+      if (err.code === "IDEMPOTENCY_KEY_CONFLICT") retry.current = null;
       setStatus({ state: "error", message: err.message });
     }
   }
@@ -141,7 +148,7 @@ export default function Contact() {
 
                 <input name="website" value={form.website} onChange={set} tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: "-9999px" }} />
 
-                {status.state === "error" && <p className="alert" style={{ borderRadius: 8 }}>{status.message}</p>}
+                {status.state === "error" && <p className="alert" role="alert" style={{ borderRadius: 8 }}>{status.message}</p>}
                 {status.state === "done" && (
                   <div role="status" aria-live="polite" style={{ background: savedLocally ? "rgba(255, 193, 7, 0.12)" : "rgba(1, 70, 139, 0.08)", border: `1px solid ${savedLocally ? "rgba(168, 91, 0, 0.35)" : "rgba(1, 70, 139, 0.2)"}`, padding: "20px 24px", borderRadius: 12, display: "grid", gap: 10 }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 8, color: savedLocally ? "#805300" : "var(--color-primary)", fontWeight: 700, fontSize: 16 }}>
