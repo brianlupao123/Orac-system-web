@@ -134,7 +134,7 @@ test("Quote.jsx preserves selected products and distinguishes accepted from loca
   assert.ok(source.includes("Download intake receipt (non-binding)"), "Accepted enquiry offers a non-binding receipt");
   assert.ok(source.includes("Send Technical Enquiry"), "Submit button must be 'Send Technical Enquiry'");
   assert.ok(source.includes("Contact Sales"), "Success view must offer 'Contact Sales' action");
-  assert.ok(source.includes("Forward Enquiry to WhatsApp"), "WhatsApp button must be renamed");
+  assert.ok(source.includes("Open WhatsApp to send"), "WhatsApp action must make clear that the visitor still sends the message");
 
   // 2. State preservation fix
   assert.ok(
@@ -161,4 +161,31 @@ test("Quote.jsx preserves selected products and distinguishes accepted from loca
   assert.doesNotMatch(source, /Request Formal Quote/i);
   assert.doesNotMatch(source, /Download Official PDF RFQ/i);
   assert.doesNotMatch(source, /Download PDF RFQ/i);
+});
+
+test("contact and quotation forms clearly distinguish local copies from received enquiries", () => {
+  const contactSource = fs.readFileSync(path.join(rootDir, "src", "pages", "Contact.jsx"), "utf-8");
+  const quoteSource = fs.readFileSync(path.join(rootDir, "src", "pages", "Quote.jsx"), "utf-8");
+
+  assert.ok(contactSource.includes('savedLocally ? "Not sent to Orac Systems" : "Enquiry received"'));
+  assert.ok(contactSource.includes("Orac Systems cannot see it, and it will not be sent automatically."));
+  assert.ok(contactSource.includes("Open WhatsApp to send"));
+  assert.ok(contactSource.includes("savedLocally ? <AlertTriangle size={20}"));
+  assert.ok(quoteSource.includes('savedLocally ? "Not sent — local copy only" : "Technical enquiry received"'));
+  assert.ok(quoteSource.includes("Sales cannot see it, and it will not be sent automatically."));
+  assert.ok(quoteSource.includes('title={savedLocally ? "Not sent to Orac Systems" : "Technical enquiry submitted"}'));
+  assert.ok(quoteSource.includes("Open WhatsApp to send"));
+  assert.ok(quoteSource.includes("{savedLocally ? <AlertTriangle size={38} /> : <CheckCircle size={38} />}"));
+});
+
+test("honeypot form submissions do not clear user data or show false success", () => {
+  const contactSource = fs.readFileSync(path.join(rootDir, "src", "pages", "Contact.jsx"), "utf-8");
+  const quoteSource = fs.readFileSync(path.join(rootDir, "src", "pages", "Quote.jsx"), "utf-8");
+
+  assert.ok(contactSource.includes('setStatus({ state: "error", message: "We couldn\'t submit this message. Please try again." });'));
+  assert.ok(quoteSource.includes('setStatus({ state: "error", message: "We couldn\'t submit this enquiry. Please try again." });'));
+  assert.ok(contactSource.includes('setForm((current) => ({ ...current, website: "" }));'));
+  assert.ok(quoteSource.includes('setForm((current) => ({ ...current, website: "" }));'));
+  assert.doesNotMatch(contactSource, /lead_bot_trap_ack/);
+  assert.doesNotMatch(quoteSource, /enq_bot_trap_ack/);
 });

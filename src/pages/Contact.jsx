@@ -6,7 +6,7 @@ import { company } from "../data/content";
 import { submitEnquiry } from "../api";
 import { whatsappLink } from "../utils/whatsapp";
 import { SOCIAL_LINKS } from "../data/social";
-import { Smartphone, Phone, Mail, MapPin, CheckCircle, Send } from "lucide-react";
+import { Smartphone, Phone, Mail, MapPin, AlertTriangle, CheckCircle, Send } from "lucide-react";
 
 const EMPTY = { name: "", company: "", email: "", phone: "", message: "", website: "" };
 
@@ -21,8 +21,8 @@ export default function Contact() {
     // UX IMPROVEMENT ONLY: Client-side honeypot bot trap.
     // NOTE: This provides ZERO server-side protection. Automated bots calling POST /api/leads directly bypass this.
     if (form.website) {
-      setForm(EMPTY);
-      setStatus({ state: "done", id: "lead_bot_trap_ack", deliveryStatus: "bot_trap_ack", savedForm: { ...form } });
+      setForm((current) => ({ ...current, website: "" }));
+      setStatus({ state: "error", message: "We couldn't submit this message. Please try again." });
       return;
     }
 
@@ -45,6 +45,8 @@ export default function Contact() {
       setStatus({ state: "error", message: err.message });
     }
   }
+
+  const savedLocally = status.deliveryStatus === "recorded_in_cms";
 
   return (
     <>
@@ -141,12 +143,12 @@ export default function Contact() {
 
                 {status.state === "error" && <p className="alert" style={{ borderRadius: 8 }}>{status.message}</p>}
                 {status.state === "done" && (
-                  <div style={{ background: "rgba(1, 70, 139, 0.08)", border: "1px solid rgba(1, 70, 139, 0.2)", padding: "20px 24px", borderRadius: 12, display: "grid", gap: 10 }}>
-                    <div style={{ display: "flex", alignItems: "center", gap: 8, color: "var(--color-primary)", fontWeight: 700, fontSize: 16 }}>
-                      <CheckCircle size={20} color="#70a309" /> {status.deliveryStatus === "recorded_in_cms" ? "Enquiry saved on this device" : "Enquiry received"}
+                  <div role="status" aria-live="polite" style={{ background: savedLocally ? "rgba(255, 193, 7, 0.12)" : "rgba(1, 70, 139, 0.08)", border: `1px solid ${savedLocally ? "rgba(168, 91, 0, 0.35)" : "rgba(1, 70, 139, 0.2)"}`, padding: "20px 24px", borderRadius: 12, display: "grid", gap: 10 }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 8, color: savedLocally ? "#805300" : "var(--color-primary)", fontWeight: 700, fontSize: 16 }}>
+                      {savedLocally ? <AlertTriangle size={20} color="#a85b00" /> : <CheckCircle size={20} color="#70a309" />} {savedLocally ? "Not sent to Orac Systems" : "Enquiry received"}
                     </div>
                     <p style={{ margin: 0, fontSize: 14.5, color: "var(--color-text)", lineHeight: 1.55 }}>
-                      {status.deliveryStatus === "recorded_in_cms" ? "Local reference" : "Enquiry reference"}: <strong style={{ color: "var(--color-primary)", fontSize: 16 }}>{status.id}</strong>. {status.deliveryStatus === "recorded_in_cms" ? "This copy is saved in your browser and has not reached Orac Systems. Please send your details using WhatsApp below." : "Orac Systems received your message. A representative can review it and contact you."} This acknowledgement is not a quotation, work confirmation, or contract.
+                      {savedLocally ? "Local reference" : "Enquiry reference"}: <strong style={{ color: "var(--color-primary)", fontSize: 16 }}>{status.id}</strong>. {savedLocally ? "This enquiry is stored only in this browser. Orac Systems cannot see it, and it will not be sent automatically. Use WhatsApp below and press Send, or retry when the website connection is available." : "Orac Systems received your message. A representative can review it and contact you."} This acknowledgement is not a quotation, work confirmation, or contract.
                     </p>
                     <div style={{ marginTop: 4, display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center" }}>
                       <a
@@ -167,7 +169,7 @@ export default function Contact() {
                           boxShadow: "0 2px 8px rgba(37, 211, 102, 0.25)"
                         }}
                       >
-                        <Send size={14} /> Forward to WhatsApp Desk
+                        <Send size={14} /> Open WhatsApp to send
                       </a>
                     </div>
                   </div>

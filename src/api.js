@@ -265,9 +265,9 @@ export async function submitEnquiry(form = {}) {
     }
 
     // ────────────────────────────────────────────────────────────────────────
-    // BRANCH C: WordPress Main / Browser-Resilient Storage Ingress
-    // When running inside the browser on WordPress main or standalone without a local Node daemon,
-    // persist to local CMS store so enquiries are never lost and can be triaged/exported.
+    // BRANCH C: Browser-only recovery copy
+    // This localStorage record is available only in this visitor's browser. It is not delivered
+    // to ORAC staff, cannot be treated as a submitted enquiry, and must be labelled undelivered.
     // In Node.js testing environments, reject honestly when no receiving service accepted.
     // ────────────────────────────────────────────────────────────────────────
     if (typeof window !== "undefined") {

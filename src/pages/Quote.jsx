@@ -8,7 +8,7 @@ import { submitEnquiry } from "../api";
 import { generateQuotePdf } from "../utils/generateQuotePdf";
 import { formatRfqWhatsApp, whatsappLink } from "../utils/whatsapp";
 import { company } from "../data/content";
-import { FileDown, Printer, CheckCircle, Send, ShieldCheck, ArrowRight } from "lucide-react";
+import { FileDown, Printer, AlertTriangle, CheckCircle, Send, ShieldCheck, ArrowRight } from "lucide-react";
 
 const EMPTY = { name: "", company: "", email: "", phone: "", siteLocation: "", serviceCategory: "", message: "", website: "" };
 
@@ -51,18 +51,8 @@ export default function Quote() {
     // UX IMPROVEMENT ONLY: Client-side honeypot bot trap.
     // NOTE: This provides ZERO server-side protection. Automated bots calling POST /api/leads directly bypass this.
     if (form.website) {
-      const submittedForm = { ...form };
-      const submittedItems = [...items];
-      clear();
-      setForm(EMPTY);
-      setStatus({
-        state: "done",
-        id: "enq_bot_trap_ack",
-        isDelivered: false,
-        isDemo: true,
-        savedForm: submittedForm,
-        savedItems: submittedItems,
-      });
+      setForm((current) => ({ ...current, website: "" }));
+      setStatus({ state: "error", message: "We couldn't submit this enquiry. Please try again." });
       return;
     }
 
@@ -129,16 +119,16 @@ export default function Quote() {
 
     return (
       <>
-        <PageBanner title={savedLocally ? "Enquiry saved on this device" : "Technical enquiry submitted"} />
+        <PageBanner title={savedLocally ? "Not sent to Orac Systems" : "Technical enquiry submitted"} />
         <section className="section">
           <div className="container" style={{ maxWidth: 740 }}>
             <div className="glass" style={{ padding: "44px 38px", borderRadius: 16, textAlign: "center", borderTop: "5px solid #1F3B5B" }}>
-              <div style={{ width: 68, height: 68, borderRadius: "50%", background: "rgba(1, 70, 139, 0.12)", color: "var(--color-primary)", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 20px" }}>
-                <CheckCircle size={38} />
+              <div style={{ width: 68, height: 68, borderRadius: "50%", background: savedLocally ? "rgba(255, 193, 7, 0.18)" : "rgba(1, 70, 139, 0.12)", color: savedLocally ? "#a85b00" : "var(--color-primary)", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 20px" }}>
+                {savedLocally ? <AlertTriangle size={38} /> : <CheckCircle size={38} />}
               </div>
               
-              <div style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "4px 14px", borderRadius: 100, background: "rgba(112, 163, 9, 0.12)", color: "#4d7306", fontSize: 12, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 12 }}>
-                <ShieldCheck size={14} /> {savedLocally ? "Local copy only" : "Technical enquiry received"}
+              <div style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "4px 14px", borderRadius: 100, background: savedLocally ? "rgba(255, 193, 7, 0.18)" : "rgba(112, 163, 9, 0.12)", color: savedLocally ? "#805300" : "#4d7306", fontSize: 12, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 12 }}>
+                {savedLocally ? <AlertTriangle size={14} /> : <ShieldCheck size={14} />} {savedLocally ? "Not sent — local copy only" : "Technical enquiry received"}
               </div>
 
               <h2 style={{ fontSize: 26, margin: "0 0 10px", fontWeight: 700, color: "#1F3B5B" }}>
@@ -151,7 +141,7 @@ export default function Quote() {
               
               <p style={{ color: "var(--color-text-muted)", fontSize: 14.5, lineHeight: 1.65, maxWidth: 600, margin: "0 auto 20px" }}>
                 {savedLocally
-                  ? "This copy is saved in your browser and has not reached Sales. Please send the details using WhatsApp below."
+                  ? "This copy is stored only in this browser. It has not been sent, Sales cannot see it, and it will not be sent automatically. Use WhatsApp below and press Send, or retry when the website connection is available."
                   : "Thank you for contacting Orac Systems. Sales will review your technical scope and contact you about the next step."}
               </p>
 
@@ -197,7 +187,7 @@ export default function Quote() {
                     boxShadow: "0 4px 12px rgba(37, 211, 102, 0.25)"
                   }}
                 >
-                  <Send size={15} /> Forward Enquiry to WhatsApp
+                  <Send size={15} /> Open WhatsApp to send
                 </button>
 
                 <Link to="/contact" className="btn-outline" style={{ padding: "12px 24px", fontSize: 13.5, borderRadius: 100, fontWeight: 600 }}>
