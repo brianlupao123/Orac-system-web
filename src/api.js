@@ -1,4 +1,4 @@
-import { saveEnquiry as saveToCms, getClientAvailability } from "./data/cmsStore.js";
+import { getClientAvailability } from "./data/cmsStore.js";
 
 // ── INTEGRATED API ────────────────────────────────────────────────────────
 // Connects to either:
@@ -299,23 +299,8 @@ export async function submitEnquiry(form = {}, { timeoutMs = ENQUIRY_TIMEOUT_MS 
     }
 
     // ────────────────────────────────────────────────────────────────────────
-    // BRANCH C: Browser-only recovery copy
-    // This localStorage record is available only in this visitor's browser. It is not delivered
-    // to ORAC staff, cannot be treated as a submitted enquiry, and must be labelled undelivered.
-    // In Node.js testing environments, reject honestly when no receiving service accepted.
+    // No receiving service accepted the enquiry. Keep the form available for retry.
     // ────────────────────────────────────────────────────────────────────────
-    if (typeof window !== "undefined") {
-      const stored = saveToCms(demoPayload);
-      return {
-        id: stored.id,
-        isDelivered: false,
-        isDemo: false,
-        deliveryStatus: "recorded_in_cms",
-        record: stored
-      };
-    }
-
-    // Never show delivery success in headless/test environments when no receiving service accepted the request.
     throw new Error("Submission unavailable: No receiving service accepted this request. Live backend sync is disabled and the standalone demo server is not reachable on /api/enquiries.");
 
   } finally {

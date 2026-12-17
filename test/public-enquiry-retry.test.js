@@ -104,7 +104,7 @@ test("one key per enquiry: the same details keep their key, changed details get 
 
 test("Contact and Quote send the retry key, keep it until ORAC confirms, and drop it after success or a key conflict", () => {
   for (const page of ["Contact.jsx", "Quote.jsx"]) {
-    const src = readFileSync(new URL(`../src/pages/${page}`, import.meta.url), "utf8");
+    const src = readFileSync(new URL(`../src/pages/${page}`, import.meta.url), "utf8").replace(/\r\n/g, "\n");
     assert.match(src, /retry\.current = nextRetryKey\(retry\.current, enquiry\);/, page);
     assert.match(src, /submitEnquiry\(\{ \.\.\.enquiry, idempotencyKey: retry\.current\.key \}\)/, page);
     assert.match(src, /idempotencyKey: retry\.current\.key \}\);\n\s+retry\.current = null;/, `${page}: cleared only after success`);

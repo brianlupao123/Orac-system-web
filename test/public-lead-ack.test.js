@@ -86,11 +86,8 @@ test("standalone endpoint does not accept HTML, missing IDs, or honeypot acknowl
   });
 });
 
-test("browser-only saved copy is labelled undelivered", async () => {
+test("browser-only failure is never saved as an enquiry or presented as delivered", async () => {
   await withResponse({ sync: false, body: "<html>Site fallback</html>", browser: true }, async () => {
-    const result = await submitEnquiry(enquiry);
-    assert.equal(result.deliveryStatus, "recorded_in_cms");
-    assert.equal(result.isDelivered, false);
-    assert.ok(result.id);
+    await assert.rejects(submitEnquiry(enquiry), /No receiving service accepted/);
   });
 });
