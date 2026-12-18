@@ -1,0 +1,7 @@
+{
+  "rewrites": [
+    { "source": "/api/leads", "destination": "https://orac-staging-api.example.invalid/api/leads" },
+    { "source": "/api/public/:path*", "destination": "https://orac-staging-api.example.invalid/api/public/:path*" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}

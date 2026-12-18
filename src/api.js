@@ -1,4 +1,5 @@
 import { getClientAvailability } from "./data/cmsStore.js";
+import { forgetRetryKey } from "./utils/enquiryRetryKey.js";
 
 // ── INTEGRATED API ────────────────────────────────────────────────────────
 // Connects to either:
@@ -233,6 +234,7 @@ export async function submitEnquiry(form = {}, { timeoutMs = ENQUIRY_TIMEOUT_MS 
 
       // Explicit HTTP 409 conflict detection for changed payload submitted under an active key
       if (res.status === 409) {
+        forgetRetryKey(idempotencyKey);
         const conflictErr = new Error(data.message || "This enquiry submission key conflicts with a previously submitted payload. Please submit as a new enquiry.");
         conflictErr.code = "IDEMPOTENCY_KEY_CONFLICT";
         conflictErr.status = 409;
@@ -249,6 +251,8 @@ export async function submitEnquiry(form = {}, { timeoutMs = ENQUIRY_TIMEOUT_MS 
       }
       if (data.success !== true || typeof leadId !== "string" || !leadId.trim()) throw unconfirmed();
 
+      // ORAC answered for this key (saved now, or replayed the original): the next enquiry must not reuse it.
+      forgetRetryKey(idempotencyKey);
       return {
         id: leadId,
         isDelivered: true,

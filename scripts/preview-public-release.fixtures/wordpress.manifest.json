@@ -1,0 +1,7 @@
+{ "label": "wordpress-fictional", "origin": "https://www.orac-public-site.example.invalid", "capturedAt": "2026-12-18",
+  "pages": [
+    { "path": "/", "status": 200, "title": "Orac Systems | Conveyor Solutions" },
+    { "path": "/contact", "status": 200, "title": "Contact Orac Systems", "enquiryTarget": "POST /wp-json/fictional/v1/enquiry" },
+    { "path": "/quote", "status": 200, "title": "Request a Quote", "enquiryTarget": "POST /wp-json/fictional/v1/enquiry" },
+    { "path": "/services/conveyor-idlers", "status": 200, "title": "Conveyor Idlers" }
+  ] }

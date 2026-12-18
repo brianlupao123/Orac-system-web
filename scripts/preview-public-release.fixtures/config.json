@@ -1,0 +1,5 @@
+{
+  "previewOrigins": ["https://orac-website-preview.example.invalid"],
+  "allowedApiOrigins": ["https://orac-staging-api.example.invalid"],
+  "forbiddenOrigins": ["https://orac-production-api.example.invalid", "https://www.orac-public-site.example.invalid"]
+}

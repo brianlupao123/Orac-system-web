@@ -1,0 +1,7 @@
+{ "label": "vercel-preview-fictional", "origin": "https://orac-website-preview.example.invalid", "capturedAt": "2026-12-18",
+  "pages": [
+    { "path": "/", "status": 200, "title": "Orac Systems | Conveyor Solutions" },
+    { "path": "/contact", "status": 200, "title": "Contact Orac Systems", "enquiryTarget": "POST /api/leads" },
+    { "path": "/quote", "status": 200, "title": "Request a Quote", "enquiryTarget": "POST /api/leads" },
+    { "path": "/survey", "status": 200, "title": "Book a Site Survey", "enquiryTarget": "POST /api/public/enquiries" }
+  ] }

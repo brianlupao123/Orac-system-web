@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { company } from "../data/content";
-import { askChat, submitEnquiry } from "../api";
+import { askChat, isBackendSyncEnabled, submitEnquiry } from "../api";
 import { whatsappLink } from "../utils/whatsapp";
+import { nextRetryKey } from "../utils/enquiryRetryKey";
 
 // Two things in one widget:
 //  1. Ask a question: free text goes to /api/chat, which answers ONLY from Orac's own content and FAQ file,
@@ -39,6 +40,8 @@ export default function ChatWidget() {
   const [busy, setBusy] = useState(false);
   const [phase, setPhase] = useState("idle"); // idle | asking | sending | done | error
   const endRef = useRef(null);
+  const retry = useRef(null);
+  const sending = useRef(false);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -47,6 +50,8 @@ export default function ChatWidget() {
   const say = (from, text, extra = {}) => setMsgs((m) => [...m, { from, text, ...extra }]);
 
   function reset() {
+    if (sending.current) return;
+    retry.current = null;
     setMsgs([{ from: "bot", text: GREETING }]);
     setNeed(null);
     setStep(0);
@@ -105,6 +110,7 @@ export default function ChatWidget() {
   async function onSubmit(e) {
     e.preventDefault();
     if (phase === "idle") return ask(input);
+    if (phase !== "asking" || sending.current) return;
 
     const value = input.trim();
     if (!value) return;
@@ -124,25 +130,37 @@ export default function ChatWidget() {
       return;
     }
 
+    await sendIntake(need, next);
+  }
+
+  async function sendIntake(intake, details) {
+    if (!intake || sending.current) return;
+    sending.current = true;
+    const enquiry = {
+      type: intake.type,
+      contact_name: details.name,
+      company_name: details.company,
+      email: details.email,
+      phone: details.phone,
+      mine_site: details.siteLocation,
+      message: `[Chat] ${details.details}`,
+      surveyType: intake.type === "survey" ? "Site survey / audit (via chat)" : "",
+    };
     setPhase("sending");
     try {
-      const res = await submitEnquiry({
-        type: need.type,
-        contact_name: next.name,
-        company_name: next.company,
-        email: next.email,
-        phone: next.phone,
-        mine_site: next.siteLocation,
-        message: `[Chat] ${next.details}`,
-        surveyType: need.type === "survey" ? "Site survey / audit (via chat)" : "",
-      });
-      say("bot", res.deliveryStatus === "recorded_in_cms"
-        ? `Your enquiry is saved in this browser under local reference ${res.id}. It has not reached Sales. Please send the details using WhatsApp below.`
-        : `Thank you, ${next.name}. Orac Systems received your enquiry under reference ${res.id}. Sales can review it and reply to ${next.email}.`);
+      if (isBackendSyncEnabled()) retry.current = nextRetryKey(retry.current, enquiry);
+      const res = await submitEnquiry({ ...enquiry, idempotencyKey: retry.current?.key });
+      retry.current = null;
+      say("bot", res.deliveryStatus === "demo_server_accepted"
+        ? `The demonstration intake saved your enquiry under reference ${res.id}. Contact Sales directly for follow-up.`
+        : `Thank you, ${details.name}. Orac Systems received your enquiry under reference ${res.id}. Sales can review it and reply to ${details.email}.`);
       setPhase("done");
     } catch (err) {
+      if (err.code === "IDEMPOTENCY_KEY_CONFLICT") retry.current = null;
       say("bot", err.message);
       setPhase("error");
+    } finally {
+      sending.current = false;
     }
   }
 
@@ -263,6 +281,11 @@ export default function ChatWidget() {
                 <a className="btn-outline" style={smallBtn} href={whatsappLink(summary)} target="_blank" rel="noopener noreferrer">
                   Continue on WhatsApp
                 </a>
+                {phase === "error" && retry.current && (
+                  <button type="button" className="btn" style={smallBtn} onClick={() => sendIntake(need, answers)}>
+                    Retry same enquiry
+                  </button>
+                )}
                 <button className="btn-outline" style={smallBtn} onClick={reset}>
                   Start again
                 </button>

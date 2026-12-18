@@ -112,3 +112,122 @@ test("Contact and Quote send the retry key, keep it until ORAC confirms, and dro
     assert.match(src, /className="alert" role="alert"/, `${page}: the failure is announced`);
   }
 });
+
+// ── Reload safety (patch 04) ──────────────────────────────────────────────────────────────────────────────────────
+// The key used to live only in a React ref, so a reload after a lost reply started a NEW enquiry and ORAC saved it twice.
+import * as retryKeys from "../src/utils/enquiryRetryKey.js";
+
+class MemoryStorage {
+  constructor() { this.map = new Map(); }
+  get length() { return this.map.size; }
+  key(i) { return [...this.map.keys()][i] ?? null; }
+  getItem(k) { return this.map.has(k) ? this.map.get(k) : null; }
+  setItem(k, v) { this.map.set(k, String(v)); }
+  removeItem(k) { this.map.delete(k); }
+  retryRecords() { return [...this.map].filter(([k]) => k.startsWith("orac.enquiry.retry.")); }
+}
+
+function useTabStorage(t, storage = new MemoryStorage()) {
+  const previous = Object.getOwnPropertyDescriptor(globalThis, "sessionStorage");
+  Object.defineProperty(globalThis, "sessionStorage", { value: storage, configurable: true, writable: true });
+  t.after(() => { if (previous) Object.defineProperty(globalThis, "sessionStorage", previous); else delete globalThis.sessionStorage; });
+  return storage;
+}
+
+// A fresh page: no React ref, no module state. Only sessionStorage survives a reload.
+const freshPage = (n) => { let i = 0; return (payload) => retryKeys.nextRetryKey(null, payload, () => `page${n}-key-${++i}-aaaa`); };
+
+// ORAC that also refuses a known key reused with different details (HTTP 409), as orac-backend/src/idempotency.js does.
+function strictOrac() {
+  const orac = fakeOrac(); const bodies = new Map();
+  return Object.assign(orac, {
+    handle(options) {
+      const key = options.headers["Idempotency-Key"];
+      if (bodies.has(key) && bodies.get(key) !== options.body) return { status: 409, body: { success: false, message: "Idempotency-Key reused with a different request" } };
+      bodies.set(key, options.body);
+      return { status: 200, body: orac.save(options).body };
+    }
+  });
+}
+
+test("a reply lost after ORAC saved, then a page reload: the retry reuses the key and ORAC holds one enquiry", async (t) => {
+  useIntegratedSite(t); const storage = useTabStorage(t);
+  const orac = strictOrac(); let call = 0;
+  t.mock.method(globalThis, "fetch", async (url, options) => {
+    const { status, body } = orac.handle(options); call += 1;
+    if (call === 1) throw new TypeError("Failed to fetch"); // saved, then the connection dropped
+    return Response.json(body, { status });
+  });
+  const before = freshPage(1)(enquiry);
+  await assert.rejects(submitEnquiry({ ...enquiry, idempotencyKey: before.key }), (err) => err.code === "ENQUIRY_UNCONFIRMED");
+  assert.equal(storage.retryRecords().length, 1, "the key is kept while ORAC has not confirmed");
+
+  const after = freshPage(2)({ ...enquiry }); // reload: visitor types the same details again
+  assert.equal(after.key, before.key, "same details after a reload reuse the key");
+  const receipt = await submitEnquiry({ ...enquiry, idempotencyKey: after.key });
+  assert.equal(receipt.id, "lead_fict_1");
+  assert.equal(receipt.idempotent_replay, true);
+  assert.equal(orac.leads.length, 1, "ORAC saved the enquiry once");
+  assert.deepEqual(orac.seenKeys, [before.key, before.key]);
+  assert.equal(storage.retryRecords().length, 0, "a confirmed receipt drops the stored key");
+  assert.notEqual(freshPage(3)(enquiry).key, before.key, "a new, deliberate enquiry with the same details gets its own key");
+});
+
+test("changed details rotate the key, before and after a reload; a stale key is refused by ORAC and then dropped", async (t) => {
+  useIntegratedSite(t); const storage = useTabStorage(t);
+  const orac = strictOrac();
+  t.mock.method(globalThis, "fetch", async (url, options) => { const { status, body } = orac.handle(options); return Response.json(body, { status }); });
+  const first = freshPage(1)(enquiry);
+  const edited = { ...enquiry, service_need: "Fictional rehearsal: quote conveyor idlers AND pulleys" };
+  const second = freshPage(2)(edited);
+  assert.notEqual(second.key, first.key, "different details are a different enquiry");
+  assert.equal(retryKeys.nextRetryKey(first, { ...enquiry, phone: "+263 77 000 0000" }, () => "unused-key-000").key, "unused-key-000", "in the same page too");
+  assert.equal(freshPage(3)(enquiry).key, first.key, "the first details still map to their own key after a reload");
+
+  // Reusing the first key for edited details is a 409: the key is dropped and the next try uses a new one.
+  await submitEnquiry({ ...enquiry, idempotencyKey: first.key });
+  await assert.rejects(submitEnquiry({ ...edited, idempotencyKey: first.key }), (err) => err.code === "IDEMPOTENCY_KEY_CONFLICT");
+  assert.equal(orac.leads.length, 1, "the conflicting request saved nothing");
+  const staleSlot = storage.retryRecords().filter(([, v]) => v.includes(first.key));
+  assert.equal(staleSlot.length, 0, "the conflicting key is no longer stored");
+});
+
+test("stored keys expire before ORAC forgets them, ignore tampering, store no visitor details, and stay bounded", () => {
+  const storage = new MemoryStorage(); let n = 0; const make = () => `bound-key-${++n}-aaaa`; let clock = 1_000_000;
+  const opts = () => ({ storage, now: () => clock });
+  const first = retryKeys.nextRetryKey(null, enquiry, make, opts());
+  assert.equal(retryKeys.nextRetryKey(null, enquiry, make, opts()).key, first.key);
+  const dump = JSON.stringify([...storage.map]);
+  for (const detail of ["Rudo", "example.invalid", "conveyor", "Fictional Mining"]) assert.ok(!dump.includes(detail), `${detail} is not stored`);
+  clock += retryKeys.RETRY_KEY_TTL_MS - 1;
+  assert.equal(retryKeys.nextRetryKey(null, enquiry, make, opts()).key, first.key, "still valid just inside the window");
+  clock += 2;
+  assert.notEqual(retryKeys.nextRetryKey(null, enquiry, make, opts()).key, first.key, "expired: a new key");
+  assert.ok(retryKeys.RETRY_KEY_TTL_MS < 24 * 60 * 60 * 1000);
+  const [slot] = [...storage.map.keys()];
+  storage.setItem(slot, JSON.stringify({ v: 1, key: "bad key\r\nX-Injected: 1", at: clock }));
+  assert.ok(!/\s/.test(retryKeys.nextRetryKey(null, enquiry, make, opts()).key), "a tampered record is ignored");
+  for (let i = 0; i < 12; i += 1) retryKeys.nextRetryKey(null, { ...enquiry, phone: `+263000000${i}` }, make, opts());
+  assert.ok(storage.map.size <= 5, "no more than five pending enquiries are kept");
+});
+
+test("blocked or broken storage falls back to the in-page key and never throws", () => {
+  const broken = { get length() { throw new Error("SecurityError"); }, key() { throw new Error("x"); }, getItem() { throw new Error("x"); }, setItem() { throw new Error("QuotaExceeded"); }, removeItem() { throw new Error("x"); } };
+  let n = 0; const make = () => `mem-key-${++n}-aaaa`;
+  const first = retryKeys.nextRetryKey(null, enquiry, make, { storage: broken });
+  assert.equal(retryKeys.nextRetryKey(first, enquiry, make, { storage: broken }), first, "same details in the same page still reuse the key");
+  assert.doesNotThrow(() => retryKeys.forgetRetryKey(first.key, { storage: broken }));
+  assert.equal(retryKeys.nextRetryKey(null, enquiry, make, { storage: null }).key, "mem-key-2-aaaa");
+});
+
+test("public chat retries the same details and acknowledges only a confirmed response", () => {
+  const chat = readFileSync(new URL("../src/components/ChatWidget.jsx", import.meta.url), "utf8");
+  assert.ok(chat.includes("if (isBackendSyncEnabled()) retry.current = nextRetryKey(retry.current, enquiry)"));
+  assert.ok(chat.includes("await submitEnquiry({ ...enquiry, idempotencyKey: retry.current?.key })"));
+  assert.ok(chat.includes("onClick={() => sendIntake(need, answers)}"));
+  assert.ok(chat.includes('if (err.code === "IDEMPOTENCY_KEY_CONFLICT") retry.current = null'));
+  assert.match(chat, /if \(!intake \|\| sending\.current\) return;\s*sending\.current = true/);
+  assert.match(chat, /phase === "error" && retry\.current/);
+  assert.match(chat, /demo_server_accepted/);
+  assert.doesNotMatch(chat, /recorded_in_cms/);
+});
