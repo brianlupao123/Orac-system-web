@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import PageBanner from "../components/PageBanner";
+import { PAGE_IMAGES } from "../components/HeroSlider";
 import PublicGoogleSignIn from "../components/PublicGoogleSignIn";
 import SlotPicker from "../components/SlotPicker";
 import { fetchSlots, isBackendSyncEnabled, submitEnquiry } from "../api";
@@ -168,9 +169,13 @@ export default function Survey() {
 
   return (
     <>
-      <PageBanner pageId="survey" title="Request a Site Survey" />
+      <PageBanner
+        title="Request a Site Survey"
+        subtitle="On-site mechanical audits, Fixturlaser shaft alignment, and conveyor inspections"
+        image={PAGE_IMAGES.survey}
+      />
       <section className="section" style={{ background: "var(--color-bg-alt)" }}>
-        <div className="container" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 48 }}>
+        <div className="container" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 300px), 1fr))", gap: 48 }}>
           <div className="glass" style={{ padding: "40px 32px", borderRadius: 16, alignSelf: "start" }}>
             <h2 style={{ fontSize: 28, margin: "0 0 16px", fontWeight: 700 }}>Planned work, not breakdowns</h2>
             <p style={{ color: "var(--color-text-muted)", fontSize: 15, lineHeight: 1.6, marginBottom: 20 }}>
@@ -249,7 +254,7 @@ export default function Survey() {
               <p style={{ fontSize: 13, color: "var(--color-text-muted)", margin: 0 }}>Your company and email help our team respond. A survey time is confirmed separately.</p>
               {status.state === "error" && <p className="alert" style={{ borderRadius: 8 }}>{status.message}</p>}
               <button type="submit" className="btn btn-glow" disabled={status.state === "sending" || slots.state === "loading"} style={{ padding: "16px 36px", fontSize: 15, borderRadius: 100, fontWeight: 700, width: "100%" }}>
-                {status.state === "sending" ? "Sending..." : useSlots ? "Book this time" : "Request survey"}
+                {status.state === "sending" ? "Sending..." : useSlots ? "Request this time" : "Request survey"}
               </button>
             </form>
           </div>

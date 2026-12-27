@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuote } from "../context/QuoteContext";
 import ShareButton from "./cms/ShareButton";
@@ -8,6 +8,13 @@ import { Copy, Check, Calendar, Plus, CheckCircle } from "lucide-react";
 export default function ServiceDetailModal({ service, onClose }) {
   const { add, remove, has } = useQuote();
   const [copiedPitch, setCopiedPitch] = useState(false);
+
+  useEffect(() => {
+    if (!service) return undefined;
+    const onKeyDown = (e) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [service, onClose]);
 
   if (!service) return null;
   const added = has(service.id);
@@ -45,6 +52,9 @@ export default function ServiceDetailModal({ service, onClose }) {
     >
       <div
         className="glass"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="service-detail-title"
         style={{
           width: "100%",
           maxWidth: 720,
@@ -68,6 +78,8 @@ export default function ServiceDetailModal({ service, onClose }) {
               style={{ width: "100%", height: "100%", objectFit: "cover" }}
             />
             <button
+              type="button"
+              aria-label="Close service details"
               onClick={onClose}
               style={{
                 position: "absolute",
@@ -130,10 +142,12 @@ export default function ServiceDetailModal({ service, onClose }) {
         )}
 
         {/* Content */}
-        <div style={{ padding: "28px 32px" }}>
+        <div style={{ padding: "clamp(20px, 5vw, 32px)" }}>
           {!service.image && (
             <div style={{ display: "flex", justifyContent: "flex-end" }}>
               <button
+                type="button"
+                aria-label="Close service details"
                 onClick={onClose}
                 style={{
                   background: "none",
@@ -149,7 +163,7 @@ export default function ServiceDetailModal({ service, onClose }) {
           )}
 
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12, marginBottom: 12 }}>
-            <h2 style={{ fontSize: 24, margin: 0, fontWeight: 700, color: "var(--color-text)", lineHeight: 1.3 }}>
+            <h2 id="service-detail-title" style={{ fontSize: 24, margin: 0, fontWeight: 700, color: "var(--color-text)", lineHeight: 1.3 }}>
               {service.title}
             </h2>
             <ShareButton

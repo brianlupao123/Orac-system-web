@@ -53,7 +53,7 @@ export default function Header() {
         }}>
           {/* Left: Phone + Email + Emergency Pill */}
           <div style={{ display: "flex", gap: 16, alignItems: "center", fontWeight: 500, letterSpacing: "0.2px" }}>
-            <a href={`tel:${company.headOffice.tel.replace(/\s/g, "")}`} style={{ color: "inherit", textDecoration: "none", display: "flex", alignItems: "center", gap: 6, transition: "color 0.2s" }}
+            <a href={`tel:${company.phones[0].replace(/\s/g, "")}`} style={{ color: "inherit", textDecoration: "none", display: "flex", alignItems: "center", gap: 6, transition: "color 0.2s" }}
               onMouseEnter={(e) => e.currentTarget.style.color = "var(--color-gear-blue, #3895da)"}
               onMouseLeave={(e) => e.currentTarget.style.color = "inherit"}
             >
@@ -98,7 +98,7 @@ export default function Header() {
           {/* Right: Regional Footprint + Socials */}
           <div style={{ display: "flex", gap: 14, alignItems: "center" }}>
             <span className="hide-mobile" style={{ fontSize: 11, color: "rgba(255,255,255,0.65)", letterSpacing: "0.3px" }}>
-              Harare • Kwekwe • Bulawayo
+              Harare • Bulawayo • Zvishavane
             </span>
             <span className="hide-mobile" style={{ color: "rgba(255,255,255,0.22)" }}>|</span>
             <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
@@ -152,7 +152,7 @@ export default function Header() {
                 const isNews = item.path === "/news";
                 const isProjects = item.path === "/projects";
                 const isContact = item.path === "/contact";
-                const hasDropdown = item.path !== "/";
+                const hasDropdown = isServices || isContact;
 
                 return (
                   <div key={item.path} style={{ position: "relative" }} className="nav-item-group" onMouseEnter={(e) => {
@@ -192,46 +192,22 @@ export default function Header() {
                         boxShadow: "0 12px 32px rgba(1, 70, 139, 0.12)", opacity: 0, visibility: "hidden",
                         transform: "translateY(10px)", transition: "all 0.2s ease", padding: "10px 0", zIndex: 100
                       }}>
-                        {isServices && ["Engineering Division", "Construction Division", "Transport & Logistics"].map(sub => (
-                          <Link key={sub} to={`/services?div=${encodeURIComponent(sub)}`} style={{ display: "block", padding: "10px 20px", color: "var(--color-text)", fontSize: 14, fontWeight: 500, textDecoration: "none" }}
-                            onMouseEnter={(e) => { e.currentTarget.style.color = "var(--color-gear-blue, #3895da)"; e.currentTarget.style.background = "rgba(56, 149, 218, 0.08)"; }}
-                            onMouseLeave={(e) => { e.currentTarget.style.color = "var(--color-text)"; e.currentTarget.style.background = "transparent"; }}
-                          >{sub}</Link>
-                        ))}
-                        {isAbout && ["Company Profile", "Our History", "Leadership Team"].map(sub => (
-                          <Link key={sub} to="/about" style={{ display: "block", padding: "10px 20px", color: "var(--color-text)", fontSize: 14, fontWeight: 500, textDecoration: "none" }}
-                            onMouseEnter={(e) => { e.currentTarget.style.color = "var(--color-gear-blue, #3895da)"; e.currentTarget.style.background = "rgba(56, 149, 218, 0.08)"; }}
-                            onMouseLeave={(e) => { e.currentTarget.style.color = "var(--color-text)"; e.currentTarget.style.background = "transparent"; }}
-                          >{sub}</Link>
-                        ))}
-                        {isNews && ["Company News", "Industry Insights", "Announcements"].map(sub => (
-                          <Link key={sub} to="/news" style={{ display: "block", padding: "10px 20px", color: "var(--color-text)", fontSize: 14, fontWeight: 500, textDecoration: "none" }}
-                            onMouseEnter={(e) => { e.currentTarget.style.color = "var(--color-gear-blue, #3895da)"; e.currentTarget.style.background = "rgba(56, 149, 218, 0.08)"; }}
-                            onMouseLeave={(e) => { e.currentTarget.style.color = "var(--color-text)"; e.currentTarget.style.background = "transparent"; }}
-                          >{sub}</Link>
-                        ))}
-                        {isProjects && ["Ongoing Projects", "Completed Work", "Case Studies"].map(sub => (
-                          <Link key={sub} to="/projects" style={{ display: "block", padding: "10px 20px", color: "var(--color-text)", fontSize: 14, fontWeight: 500, textDecoration: "none" }}
-                            onMouseEnter={(e) => { e.currentTarget.style.color = "var(--color-gear-blue, #3895da)"; e.currentTarget.style.background = "rgba(56, 149, 218, 0.08)"; }}
-                            onMouseLeave={(e) => { e.currentTarget.style.color = "var(--color-text)"; e.currentTarget.style.background = "transparent"; }}
-                          >{sub}</Link>
-                        ))}
-                        {isContact && [
-                          { label: "Head Office & Contacts", path: "/contact" },
-                          { label: "Book Site Survey", path: "/survey", badge: "AUDIT" },
-                          { label: "Support & Emergency", path: "/contact" },
+                        {(isServices ? [
+                          { label: "Engineering Division", path: "/services?div=Engineering%20Division" },
+                          { label: "Construction Division", path: "/services?div=Construction%20Division" },
+                          { label: "Transport & Logistics Division", path: "/services?div=Transport%20%26%20Logistics%20Division" },
+                          { label: "Industries We Serve", path: "/industries" },
+                        ] : [
+                          { label: "Offices & Branches", path: "/contact" },
                           { label: "Request a Quote", path: "/quote" },
-                        ].map(sub => (
-                          <Link key={sub.label} to={sub.path} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "10px 20px", color: "var(--color-text)", fontSize: 14, fontWeight: sub.badge ? 600 : 500, textDecoration: "none" }}
+                          { label: "Request a Site Survey", path: "/survey" },
+                          { label: "Emergency Call-out", path: "/quote?urgent=1" },
+                        ]).map(sub => (
+                          <Link key={sub.label} to={sub.path} style={{ display: "block", padding: "10px 20px", color: "var(--color-text)", fontSize: 14, fontWeight: 500, textDecoration: "none" }}
                             onMouseEnter={(e) => { e.currentTarget.style.color = "var(--color-gear-blue, #3895da)"; e.currentTarget.style.background = "rgba(56, 149, 218, 0.08)"; }}
                             onMouseLeave={(e) => { e.currentTarget.style.color = "var(--color-text)"; e.currentTarget.style.background = "transparent"; }}
                           >
-                            <span>{sub.label}</span>
-                            {sub.badge && (
-                              <span style={{ fontSize: 10, background: "rgba(56,149,218,0.15)", color: "var(--color-gear-blue, #3895da)", padding: "2px 7px", borderRadius: 100, fontWeight: 700, letterSpacing: 0.5 }}>
-                                {sub.badge}
-                              </span>
-                            )}
+                            {sub.label}
                           </Link>
                         ))}
                       </div>

@@ -22,6 +22,7 @@ export default function ShareButton({
 }) {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [menuLeft, setMenuLeft] = useState(0);
   const menuRef = useRef(null);
 
   const defaultPath = path || (type === "project" ? `/projects#${targetId}` : `/news#${targetId}`);
@@ -41,6 +42,17 @@ export default function ShareButton({
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, [open]);
+
+  // Open the menu next to the button, moved sideways when it would run off a small screen.
+  const toggleMenu = (e) => {
+    e.stopPropagation();
+    if (!open && menuRef.current) {
+      const { left } = menuRef.current.getBoundingClientRect();
+      const lastFit = document.documentElement.clientWidth - MENU_WIDTH - 8;
+      setMenuLeft(Math.max(8, Math.min(left, lastFit)) - left);
+    }
+    setOpen(!open);
+  };
 
   const handleCopy = async (e) => {
     e.stopPropagation();
@@ -86,12 +98,9 @@ export default function ShareButton({
       {variant === "pill" ? (
         <button
           type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            setOpen(!open);
-          }}
+          onClick={toggleMenu}
           aria-expanded={open}
-          aria-label="Share this publication"
+          aria-label="Share this"
           style={{
             display: "inline-flex",
             alignItems: "center",
@@ -127,10 +136,8 @@ export default function ShareButton({
       ) : (
         <button
           type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            setOpen(!open);
-          }}
+          onClick={toggleMenu}
+          aria-expanded={open}
           style={{
             background: "none",
             border: "none",
@@ -151,13 +158,13 @@ export default function ShareButton({
       {/* Dropdown Menu */}
       {open && (
         <div
-          role="menu"
+          className="share-menu"
           style={{
             position: "absolute",
             bottom: "calc(100% + 8px)",
-            right: 0,
+            left: menuLeft,
             zIndex: 1000,
-            minWidth: 230,
+            width: MENU_WIDTH,
             background: "var(--color-bg)",
             borderRadius: 14,
             border: "1px solid var(--color-border)",
@@ -184,7 +191,7 @@ export default function ShareButton({
                 color: "var(--color-text-muted)",
               }}
             >
-              Share Capability / Post
+              Share
             </span>
           </div>
 
@@ -299,13 +306,15 @@ export default function ShareButton({
             >
               {copied ? <Check size={12} /> : <Copy size={12} />}
             </span>
-            <span>{copied ? "Link Copied to Clipboard!" : "Copy Link with Tracking"}</span>
+            <span>{copied ? "Link copied" : "Copy link"}</span>
           </button>
         </div>
       )}
     </div>
   );
 }
+
+const MENU_WIDTH = 230;
 
 const menuItemStyle = {
   width: "100%",

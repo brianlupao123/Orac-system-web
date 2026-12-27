@@ -16,8 +16,11 @@ export function getShareableUrl(path = "", hash = "", utmMedium = "social") {
     origin = window.location.origin.includes("localhost") ? FALLBACK_SITE_URL : window.location.origin;
   }
   
-  const cleanPath = path.startsWith("/") ? path : `/${path}`;
-  const cleanHash = hash ? (hash.startsWith("#") ? hash : `#${hash}`) : "";
+  // Anything after "#" must stay at the very end of the address, or the link no longer opens the right card.
+  const [pagePath, pathHash = ""] = path.split("#");
+  const cleanPath = pagePath.startsWith("/") ? pagePath : `/${pagePath}`;
+  const anchor = (hash || pathHash).replace(/^#/, "");
+  const cleanHash = anchor ? `#${anchor}` : "";
   const utm = `utm_source=social_share&utm_medium=${encodeURIComponent(utmMedium)}&utm_campaign=orac_b2b_marketing`;
   
   const separator = cleanPath.includes("?") ? "&" : "?";
@@ -75,7 +78,7 @@ export function shareToWhatsApp({ url, title, summary, client }) {
   const headline = title ? `*${title}*` : "*Orac Systems Zimbabwe | Engineering & Infrastructure*";
   const clientTag = client ? `\n🏢 Client / Contract: ${client}` : "";
   const summaryText = summary ? `\n\n${summary}` : "";
-  const message = `⚙️ ${headline}${clientTag}${summaryText}\n\n🔗 View full technical case study & engineering specs:\n${url}`;
+  const message = `⚙️ ${headline}${clientTag}${summaryText}\n\n🔗 Read more:\n${url}`;
   
   const shareUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(message)}`;
   window.open(shareUrl, "_blank", "noopener,noreferrer");
@@ -104,7 +107,7 @@ export function shareToFacebook({ url }) {
  */
 export function shareViaEmail({ title, summary, client, url }) {
   const subject = `Engineering Project Brief: ${title} [Orac Systems Handon Enterprises]`;
-  const body = `Dear Colleague / Procurement Committee,\n\nPlease review the following industrial case study and engineering capability brief from Orac Systems (Handon Enterprises Pvt Ltd):\n\nProject: ${title}\nClient/Site: ${client || "Industrial Client"}\n\nSummary:\n${summary}\n\nFull specifications and verified delivery outcome:\n${url}\n\nRegards,\nShared via Orac Systems Operational Portal`;
+  const body = `Dear Colleague / Procurement Committee,\n\nPlease review the following industrial case study and engineering capability brief from Orac Systems (Handon Enterprises Pvt Ltd):\n\nProject: ${title}\nClient/Site: ${client || "Industrial Client"}\n\nSummary:\n${summary}\n\nFull details:\n${url}\n\nRegards,\nShared from the Orac Systems website`;
   
   const mailtoUrl = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   window.location.href = mailtoUrl;

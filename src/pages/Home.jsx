@@ -1,8 +1,8 @@
 import { Link } from "react-router-dom";
-import { company, stats, keyClients, newsPosts, testimonials, valueProps } from "../data/content";
+import { IMG, stats, keyClients, newsPosts, valueProps } from "../data/content";
 import CountUp from "../components/CountUp";
 import HeroSlider from "../components/HeroSlider";
-import { ArrowRight, ShieldCheck, Wrench, Truck, Building2, Clock, Factory, Award } from "lucide-react";
+import { ShieldCheck, Wrench, Truck, Building2, Clock, Factory, Award } from "lucide-react";
 
 export default function Home() {
   const divisions = [
@@ -11,7 +11,7 @@ export default function Home() {
       title: "Heavy Engineering & Fabrication",
       subtitle: "Turnkey SMPP, Precision Machining & Conveyor Solutions",
       desc: "When your plant stops, we move. 24/7 emergency machining, SMPP fabrication and conveyor reliability built for mining uptime. All done in-country.",
-      image: "https://oracsystems.co.zw/wp-content/uploads/2026/06/ChatGPT-Image-Jun-1-2026-12_53_51-PM-min.jpg",
+      image: IMG.workshop,
       link: "/services?div=Engineering%20Division",
       cta: "Explore Engineering →",
       icon: <Wrench size={18} color="var(--color-primary)" />,
@@ -21,7 +21,7 @@ export default function Home() {
       title: "Modern Construction & Concrete",
       subtitle: "Pavers, Ready-Mix Concrete, Steel Fixing & Civil Works",
       desc: "From 25+ designer paver ranges to 50MPa Ready-Mix and precast Hwesa Homes. We deliver strength, finish and speed from Bluffhill to your site.",
-      image: "https://oracsystems.co.zw/wp-content/uploads/2025/03/pavers.jpg",
+      image: IMG.pavers,
       link: "/services?div=Construction%20Division",
       cta: "Discover Construction →",
       icon: <Building2 size={18} color="#c99738" />,
@@ -31,7 +31,7 @@ export default function Home() {
       title: "Heavy Haulage & Lifting Logistics",
       subtitle: "Abnormal Loads, Yellow Equipment & Mobile Crane Hire",
       desc: "Abnormal loads, yellow equipment and high-capacity cranes. One call, we lift, haul and deliver. No third parties, no logistics delays.",
-      image: "https://oracsystems.co.zw/wp-content/uploads/2026/06/convyor2-min.jpg",
+      image: IMG.logistics,
       link: "/services?div=Transport%20%26%20Logistics%20Division",
       cta: "View Logistics Fleet →",
       icon: <Truck size={18} color="#2d3748" />,
@@ -210,7 +210,7 @@ export default function Home() {
                 Engineered For Mining Reliability &amp; Rapid Project Turnaround
               </h2>
               <p style={{ color: "var(--color-text-muted)", fontSize: 15, lineHeight: 1.6, margin: "0 0 24px" }}>
-                We operate modern 1,500m² fabrication facilities in Bluffhill, Harare, supported by mobile emergency breakdown crews and official distributorships for industry-standard TRU-TRAC conveyor hardware.
+                We run our own fabrication workshop in Bluffhill, Harare, backed by mobile breakdown crews, and we are the official Zimbabwe distributor for TRU-TRAC conveyor products.
               </p>
               <div style={{ display: "flex", gap: 14, flexWrap: "wrap" }}>
                 <Link to="/about" className="btn btn-glow" style={{ padding: "12px 26px", fontSize: 14, borderRadius: 100 }}>
@@ -332,31 +332,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ── CLIENT TESTIMONIALS ─────────────────────────────────── */}
-      <section style={{ padding: "60px 0", background: "var(--color-bg)" }}>
-        <div className="container">
-          <div style={{ textAlign: "center", marginBottom: 36 }}>
-            <span style={{ color: "var(--color-primary)", fontWeight: 700, fontSize: 12, textTransform: "uppercase", letterSpacing: 1 }}>
-              Client Success
-            </span>
-            <h2 style={{ fontSize: 26, margin: "6px 0 0", fontWeight: 700 }}>What Our Mining Partners Say</h2>
-          </div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 24 }}>
-            {testimonials.map((t, i) => (
-              <div key={i} className="glass" style={{ padding: "28px 24px", borderRadius: 16 }}>
-                <p style={{ fontSize: 14, color: "var(--color-text-muted)", fontStyle: "italic", lineHeight: 1.6, marginBottom: 20 }}>
-                  "{t.quote}"
-                </p>
-                <div style={{ borderTop: "1px solid rgba(0,0,0,0.06)", paddingTop: 14 }}>
-                  <strong style={{ display: "block", fontSize: 15, color: "var(--color-text)", fontWeight: 700 }}>{t.client}</strong>
-                  <span style={{ fontSize: 12, color: "var(--color-primary)", fontWeight: 600 }}>{t.role}</span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* ── LATEST OPERATIONAL DEVELOPMENTS ──────────────────────── */}
       <section style={{ padding: "60px 0", background: "var(--color-bg-alt)", borderTop: "1px solid var(--color-border)" }}>
         <div className="container">
@@ -433,7 +408,7 @@ export default function Home() {
           >
             Direct Turnkey Contracting
           </span>
-          <h2 style={{ fontSize: "clamp(26px, 4vw, 36px)", margin: "0 0 16px", fontWeight: 700, letterSpacing: -0.5 }}>
+          <h2 style={{ fontSize: "clamp(26px, 4vw, 36px)", margin: "0 0 16px", fontWeight: 700, letterSpacing: -0.5, color: "white" }}>
             Ready to Plan Your Next Engineering, Paving, or Infrastructure Project?
           </h2>
           <p style={{ opacity: 0.88, fontSize: 15, margin: "0 auto 32px", maxWidth: 620, lineHeight: 1.6 }}>

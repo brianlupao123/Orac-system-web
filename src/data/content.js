@@ -1,39 +1,43 @@
 // ==========================================================================
-// ORAC SYSTEMS â€” MASTER SITE CONTENT
+// ORAC SYSTEMS — MASTER SITE CONTENT
 // Sourced directly from official Company Profile & Catalogue (Orac Finale)
 // and live WordPress production snapshot (oracsystems.co.zw).
 // ==========================================================================
 
-// â”€â”€ CDN IMAGE LIBRARY (from oracsystems.co.zw WordPress media library) â”€â”€
-const CDN = "https://oracsystems.co.zw/wp-content/uploads";
+// ── IMAGE LIBRARY ──
+// Copies of the WordPress media library, served by this site from public/assets/real-images,
+// so pages do not depend on the WordPress server being up or clean.
+const LOCAL = "/assets/real-images";
 export const IMG = {
   // Core branding
-  logo:            `${CDN}/2025/03/Orac-Systems.png`,
-  logoSmall:       `${CDN}/2025/05/Orac-Systems2-150x150.png`,
+  logo:            `${LOCAL}/Orac-Systems.png`,
   // Engineering Division
-  shaftAlignment:  `${CDN}/2025/03/Shaft-Laser-Alignment-Services-1.jpg`,
-  idlerRollers:    `${CDN}/2025/03/Manufacturing-Of-Idler-Rollers-And-Frames.jpg`,
-  conveyorSystems: `${CDN}/2025/03/Conveyor-Systems-Design-Manufacture-Installations-And-Maintenance-Services.jpg`,
-  plantMaint:      `${CDN}/2025/03/Plant-Maintenance-Service.jpg`,
-  hotSplice:       `${CDN}/2026/06/hot-splce-min-768x654.jpg`,
+  shaftAlignment:  `${LOCAL}/Shaft-Laser-Alignment-Services-1.jpg`,
+  idlerRollers:    `${LOCAL}/Manufacturing-Of-Idler-Rollers-And-Frames.jpg`,
+  conveyorSystems: `${LOCAL}/Conveyor-Systems-Design-Manufacture-Installations-And-Maintenance-Services.jpg`,
+  plantMaint:      `${LOCAL}/Plant-Maintenance-Service.jpg`,
+  hotSplice:       `${LOCAL}/hot-splce-min-768x654.jpg`,
+  // Still on the WordPress server: no copy of this photo is in the repository yet.
+  pavers:          "https://oracsystems.co.zw/wp-content/uploads/2025/03/pavers.jpg",
   // Project site photos
-  projectOSP004:   `${CDN}/2026/06/OSP004.jpg`,
-  projectOSP008:   `${CDN}/2026/06/OSP008.jpg`,
-  sitePhoto1:      `${CDN}/2026/06/IMG_0984-min-768x432.jpg`,
-  sitePhoto2:      `${CDN}/2026/06/WhatsApp-Image-2026-05-14-at-11.06.10-768x576.jpeg`,
-  sitePhoto3:      `${CDN}/2026/06/fcb720e7-e93d-48de-b8c5-ee8267006298-min-768x512.jpg`,
+  projectOSP004:   `${LOCAL}/OSP004.jpg`,
+  projectOSP008:   `${LOCAL}/OSP008.jpg`,
+  sitePhoto1:      `${LOCAL}/IMG_0984-min-768x432.jpg`,
+  sitePhoto2:      `${LOCAL}/WhatsApp-Image-2026-05-14-at-11.06.10-768x576.jpeg`,
+  sitePhoto3:      `${LOCAL}/fcb720e7-e93d-48de-b8c5-ee8267006298-min-768x512.jpg`,
   // Construction & General
-  constructionA:   `${CDN}/2026/06/1fd37be9-b7e7-4bff-9dd6-7ffe1b37c342-min.jpg`,
-  constructionB:   `${CDN}/2026/06/3ee8c7eb-ca32-43ca-9de6-aa235830e1a7-min.jpg`,
-  logistics:       `${CDN}/2026/06/903b1b8f-8144-41c5-83b3-717f21c1c99a-min.jpg`,
-  workshop:        `${CDN}/2026/06/10a928f3-d347-44a5-af68-ec53bfee620b-min.jpg`,
+  constructionA:   `${LOCAL}/1fd37be9-b7e7-4bff-9dd6-7ffe1b37c342-min.jpg`,
+  constructionB:   `${LOCAL}/3ee8c7eb-ca32-43ca-9de6-aa235830e1a7-min.jpg`,
+  metalCutting:    `${LOCAL}/903b1b8f-8144-41c5-83b3-717f21c1c99a-min.jpg`,
+  workshop:        `${LOCAL}/10a928f3-d347-44a5-af68-ec53bfee620b-min.jpg`,
   // Rendered/Marketing visuals
-  renderA:         `${CDN}/2026/06/ChatGPT-Image-Jun-1-2026-03_59_40-PM-min-768x1116.jpg`,
-  renderB:         `${CDN}/2026/06/ChatGPT-Image-Jun-1-2026-04_09_18-PM-min-768x417.jpg`,
-  renderC:         `${CDN}/2026/06/ChatGPT-Image-Jun-1-2026-12_53_51-PM-min.jpg`,
-  renderD:         `${CDN}/2026/06/ChatGPT-Image-May-27-2026-08_51_23-AM-768x511.png`,
-  renderE:         `${CDN}/2026/06/ChatGPT-Image-May-27-2026-08_53_09-AM-min.jpg`,
-  renderF:         `${CDN}/2026/06/ChatGPT-Image-May-27-2026-08_55_45-AM-min-768x615.jpg`,
+  renderA:         `${LOCAL}/ChatGPT-Image-Jun-1-2026-03_59_40-PM-min-768x1116.jpg`,
+  renderB:         `${LOCAL}/ChatGPT-Image-Jun-1-2026-04_09_18-PM-min-768x417.jpg`,
+  // Top: lifting a belt roll on site. Bottom: an Orac truck being loaded.
+  logistics:       `${LOCAL}/ChatGPT-Image-Jun-1-2026-12_53_51-PM-min.jpg`,
+  renderD:         `${LOCAL}/ChatGPT-Image-May-27-2026-08_51_23-AM-768x511.png`,
+  renderE:         `${LOCAL}/ChatGPT-Image-May-27-2026-08_53_09-AM-min.jpg`,
+  renderF:         `${LOCAL}/ChatGPT-Image-May-27-2026-08_55_45-AM-min-768x615.jpg`,
 };
 
 export const nav = [
@@ -121,7 +125,6 @@ export const company = {
   ],
   emails: ["sales@oracsystems.co.zw", "pavers@oracsystems.co.zw"],
   whatsapp: "263789020622",
-  emergencyPhone: "+263777851134",
   website: "www.oracsystems.co.zw",
 };
 
@@ -178,11 +181,10 @@ export const divisions = [
   },
   {
     id: "construction",
-    image: IMG.constructionA,
     title: "Construction Division",
     subtitle: "Orac Pavers & Precast, Concrete Batching, Steel Fixing, Civil Works & Hwesa Homes",
     image: IMG.constructionA,
-    text: "Pioneering modern architectural and structural concrete solutions. Operating dedicated production hubs in Bluffhill, the division delivers over 25 varieties of high-durability 3D geometric and industrial pavers, automated Ready-Mix Concrete (15 MPa to 50+ MPa), high-yield steel reinforcement cutting and bending (Y10â€“Y32), bulk civil infrastructure, and Hwesa Homes turnkey modular precast housing.",
+    text: "Pioneering modern architectural and structural concrete solutions. Operating dedicated production hubs in Bluffhill, the division delivers over 25 varieties of high-durability 3D geometric and industrial pavers, automated Ready-Mix Concrete (15 MPa to 50+ MPa), high-yield steel reinforcement cutting and bending (Y10–Y32), bulk civil infrastructure, and Hwesa Homes turnkey modular precast housing.",
     highlights: [
       "Orac 3D Geometric Pavers (25+ styles, ceramic-tile finish)",
       "Ready-Mix Concrete batching plant (15 MPa to 50+ MPa)",
@@ -211,7 +213,7 @@ export const valueProps = [
   { title: "20+ Years Proven Delivery", desc: "Trusted by Zimbabwe's tier-one mining and industrial operators since 2003.", icon: "shield" },
   { title: "Local Value Addition", desc: "Harare fabrication hubs and plants reduce foreign currency and import delays.", icon: "cogs" },
   { title: "24/7 Rapid Response", desc: "Dedicated mobile emergency repair teams available around the clock.", icon: "clock" },
-  { title: "SHEQ & Safety Certified", desc: "Rigorous occupational health, safety, environmental, and engineering standards.", icon: "badge" },
+  { title: "SHEQ & Safety Compliance", desc: "SHEQ representatives on site to manage safety, health, environment and quality.", icon: "badge" },
 ];
 
 // Division IDs
@@ -220,7 +222,7 @@ const CON = "Construction Division";
 const LOG = "Transport & Logistics Division";
 
 export const services = [
-  // â”€â”€ 01. ENGINEERING DIVISION â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── 01. ENGINEERING DIVISION ──────────────────────────────────────────
   {
     id: "smpp-projects",
     division: ENG,
@@ -237,7 +239,7 @@ export const services = [
     category: "Machining & Fabrication",
     industries: ["Mining & Mineral Processing", "Heavy Manufacturing", "Agriculture & Agro-processing"],
     title: "Precision Machining & Heavy Fabrication",
-    image: IMG.renderC,
+    image: IMG.metalCutting,
     text: "Heavy-duty manufacturing anchored by our 1200mm swing x 4m bed lathe for precision shaft turning, component refurbishment, rollers, bushes, pins, and couplings. Features high-performance plasma profile cutting up to 30mm plate thickness and heavy plate rolling up to 20mm for cylindrical and curved sections.",
     specs: ["1200mm swing x 4m lathe", "Plasma cutting up to 30mm", "Plate rolling up to 20mm", "Conveyor drive & tail pulleys"],
   },
@@ -286,7 +288,7 @@ export const services = [
     division: ENG,
     category: "Wear Protection",
     industries: ["Mining & Mineral Processing", "Heavy Manufacturing", "Power Generation"],
-    title: "Wear-Resistant Lining â€“ Alumina Ceramic",
+    title: "Wear-Resistant Lining – Alumina Ceramic",
     image: IMG.renderD,
     text: "High-purity alpha aluminium oxide ceramic tiles offering superior resistance to extreme friction, corrosive slurries, chemical attack, and high operating temperatures. Ideal for lining chutes, hoppers, classifier cones, cyclones, and transfer launders.",
     specs: ["High-purity alumina tiles", "Chutes, hoppers & cyclones", "Slurry & abrasion defense"],
@@ -296,7 +298,7 @@ export const services = [
     division: ENG,
     category: "Wear Protection",
     industries: ["Mining & Mineral Processing", "Heavy Manufacturing", "Agriculture & Agro-processing"],
-    title: "Wear-Resistant Lining â€“ Industrial Rubber",
+    title: "Wear-Resistant Lining – Industrial Rubber",
     image: IMG.renderE,
     text: "Durable elastomeric rubber lining providing high-impact absorption against rock, sand, and abrasive slurry. Serves as a dual corrosion and wear barrier in plant tanks, ball mills, pipe spools, and fan casings while substantially dampening operating noise and vibration.",
     specs: ["Impact & slurry absorption", "Mill & tank linings", "Acoustic & vibration dampening"],
@@ -348,7 +350,7 @@ export const services = [
     industries: ["Mining & Mineral Processing", "Civil & Public Infrastructure", "Heavy Manufacturing"],
     title: "Plant & Structural Engineering Design (3D CAD)",
     image: IMG.renderB,
-    text: "Integrated 3D CAD modeling, shop detailing, and certified structural calculations. Directly links our engineering design office to our Harare manufacturing floor to optimize process plant layout, accelerate timelines, and ensure flawless on-site fitment.",
+    text: "Integrated 3D CAD modeling, shop detailing, and certified structural calculations. Directly links our engineering design office to our Harare manufacturing floor to optimize process plant layout, accelerate timelines, and improve on-site fitment.",
     specs: ["3D CAD modeling", "Fabrication-ready shop drawings", "Structural load calculations"],
   },
   {
@@ -358,11 +360,11 @@ export const services = [
     industries: ["Mining & Mineral Processing", "Heavy Manufacturing", "Power Generation"],
     title: "Plant Maintenance & Specialized Manpower Supply",
     image: IMG.plantMaint,
-    text: "Turnkey plant shutdown management, turnaround project execution, and supply of certified artisans including boilermakers, coded welders, millwrights, riggers, and SHEQ compliance officers to solve critical skills shortages and ensure zero-accident project delivery.",
+    text: "Turnkey plant shutdown management, turnaround project execution, and supply of certified artisans including boilermakers, coded welders, millwrights, riggers, and SHEQ compliance officers to cover critical skills shortages and support safe project delivery.",
     specs: ["Shutdown management", "Coded welders & boilermakers", "Millwrights & certified riggers", "SHEQ compliance"],
   },
 
-  // â”€â”€ 02. CONSTRUCTION DIVISION â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── 02. CONSTRUCTION DIVISION ─────────────────────────────────────────
   {
     id: "orac-pavers-precast",
     division: CON,
@@ -389,7 +391,7 @@ export const services = [
     industries: ["Civil & Public Infrastructure", "Commercial & Residential Construction"],
     title: "Steel Fixing & Concrete Reinforcement",
     image: IMG.projectOSP004,
-    text: "Certified supplier and specialist subcontractor handling the complete rebar lifecycle. High-yield deformed bars (Y10, Y12, Y16, Y20, Y25, Y32) cut and bent strictly to Bar Bending Schedules (BBS), structural welded fabric wire mesh (Ref 193, 245, 395), and pre-assembled foundational cages.",
+    text: "Material supplier and specialist subcontractor handling the complete rebar lifecycle. High-yield deformed bars (Y10, Y12, Y16, Y20, Y25, Y32) cut and bent strictly to Bar Bending Schedules (BBS), structural welded fabric wire mesh (Ref 193, 245, 395), and pre-assembled foundational cages.",
     specs: ["High-yield rebar Y10 to Y32", "Ref welded mesh (193/245/395)", "Cutting & bending to BBS schedules", "Pre-fabricated rebar cages"],
   },
   {
@@ -413,7 +415,7 @@ export const services = [
     specs: ["Rapid on-site assembly in days", "Zero weather delays (factory precast)", "Under 2% material waste", "Superior thermal mass & acoustic dampening"],
   },
 
-  // â”€â”€ 03. TRANSPORT & LOGISTICS DIVISION â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── 03. TRANSPORT & LOGISTICS DIVISION ────────────────────────────────
   {
     id: "heavy-haulage-freight",
     division: LOG,
@@ -464,8 +466,6 @@ export const caseStudies = [
       "Mupani Mine 3.6 MtPa Underground Expansion",
       "Smelter Expansion & SO2 Abatement Project",
     ],
-    result:
-      "Consistent execution beyond client benchmarks; ongoing provision of rubber lining, plant, and conveyor belt maintenance.",
   },
   {
     id: "metallon-shamva-crushing",
@@ -482,8 +482,6 @@ export const caseStudies = [
       "Vibrating screen and hopper refurbishment",
       "Conveyor feed structural upgrade",
     ],
-    result:
-      "Restored continuous crushing throughput, minimized downtime, and significantly improved operating safety.",
   },
   {
     id: "afmine-underground-loading",
@@ -499,8 +497,6 @@ export const caseStudies = [
       "Hydraulic discharge gate structure assembly",
       "17-Level shaft steelwork replacement under tight shutdown windows",
     ],
-    result:
-      "Flawlessly commissioned within scheduled shutdown, restoring critical ore hoisting rates to surface.",
   },
   {
     id: "zpc-power-station",
@@ -516,8 +512,6 @@ export const caseStudies = [
       "Hot vulcanized conveyor splicing across coal feeding lines",
       "Structural rehabilitation of conveyor galleries and transfer points",
     ],
-    result:
-      "Guaranteed reliable fuel coal supply to power boilers, eliminating catastrophic feed interruptions.",
   },
   {
     id: "freda-rebecca-tailings-refurb",
@@ -533,8 +527,6 @@ export const caseStudies = [
       "In-situ industrial rubber lining of carbon-in-leach tanks",
       "Mill shell protective relining for severe slurry duty",
     ],
-    result:
-      "Extended service lifespan of key leaching assets and eliminated slurry pipe blowout hazards.",
   },
   {
     id: "arcturus-mine-commissioning",
@@ -550,8 +542,6 @@ export const caseStudies = [
       "Laser alignment of drives, gearboxes, and slurry pumps",
       "Interconnecting slurry and water piping reticulation",
     ],
-    result:
-      "Completed and commissioned into active production on time and within strict quality tolerances.",
   },
 ];
 
@@ -574,10 +564,4 @@ export const newsPosts = [
     excerpt:
       "Through our strategic partnership with Tru-Trac Rollers SA, local processing operations now access world-class belt tracking and cleaning systems with immediate local stock.",
   },
-];
-
-export const testimonials = [
-  { quote: "Orac Systems' fabrication quality and turnaround time on the conveyor structures have been instrumental in keeping our processing plant running without interruption.", client: "Zimplats", role: "Engineering Manager" },
-  { quote: "The TRU-TRAC systems installed by Orac completely eliminated our belt misalignment issues. Their technical support team in Selous is incredibly responsive.", client: "ZPC", role: "Maintenance Superintendent" },
-  { quote: "We rely on Orac for all our heavy structural fabrication. They understand the demanding tolerances required in mining environments.", client: "Mimosa Mining Company", role: "Projects Director" }
 ];

@@ -1,7 +1,6 @@
 import { Link } from "react-router-dom";
-import { company, nav, divisions } from "../data/content";
-import { SOCIAL_LINKS } from "../data/social";
-import { MapPin, Phone, Mail, Clock, Send } from "lucide-react";
+import { company, nav } from "../data/content";
+import { MapPin, Phone, Mail, Clock } from "lucide-react";
 
 export default function Footer() {
   return (
@@ -9,12 +8,12 @@ export default function Footer() {
       {/* ── TOP BRAND GEAR ACCENT STRIPE ─── */}
       <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 3, background: "linear-gradient(90deg, #3A86C0 0%, #60a5fa 50%, #3A86C0 100%)" }} />
 
-      <div className="container" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 36, paddingBottom: 48 }}>
+      <div className="container" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 240px), 1fr))", gap: 36, paddingBottom: 48 }}>
         {/* ── BRAND COLUMN ─────────────────────────────────────── */}
         <div>
           <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 18 }}>
             <img
-              src="https://oracsystems.co.zw/wp-content/uploads/2025/03/Orac-Systems.png"
+              src="/assets/real-images/Orac-Systems.png"
               alt="Orac Systems"
               style={{ height: 44, objectFit: "contain" }}
               loading="lazy"
@@ -23,7 +22,7 @@ export default function Footer() {
             <strong style={{ color: "white", fontSize: 20, fontFamily: "var(--font-heading)" }}>{company.name}</strong>
           </div>
           <p style={{ fontSize: 14, color: "rgba(255,255,255,0.75)", lineHeight: 1.65, margin: "0 0 18px" }}>
-            Heavy Engineering & Industrial Solutions — Est. 2004. Comprehensive SMPP fabrication, TRU-TRAC conveyor systems, 1200mm lathe machining, and civil construction in Zimbabwe.
+            Heavy Engineering & Industrial Solutions — Est. 2003. Comprehensive SMPP fabrication, TRU-TRAC conveyor systems, 1200mm lathe machining, and civil construction in Zimbabwe.
           </p>
           <div style={{ display: "inline-flex", alignItems: "center", gap: 8, fontSize: 13, color: "#c99738", fontWeight: 700, padding: "6px 12px", borderRadius: 100, background: "rgba(201, 151, 56, 0.12)", border: "1px solid rgba(201, 151, 56, 0.25)" }}>
             <span style={{ display: "inline-block", width: 7, height: 7, borderRadius: "50%", background: "#c99738" }} />
@@ -87,37 +86,16 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* ── NEWSLETTER SIGNUP (GEAR BLUE BUTTON) ─────────────── */}
+        {/* ── START A REQUEST ──────────────────────────────────── */}
         <div>
-          <h3 style={{ fontSize: 13, color: "#38bdf8", textTransform: "uppercase", letterSpacing: 1.5, marginBottom: 20, fontWeight: 700 }}>Industry Newsletter</h3>
-          <p style={{ fontSize: 13, color: "rgba(255,255,255,0.75)", margin: "0 0 14px", lineHeight: 1.5 }}>
-            Subscribe for plant shutdown scheduling, engineering updates, and equipment arrivals.
+          <h3 style={{ fontSize: 13, color: "#38bdf8", textTransform: "uppercase", letterSpacing: 1.5, marginBottom: 20, fontWeight: 700 }}>Planning Work?</h3>
+          <p style={{ fontSize: 13, color: "rgba(255,255,255,0.8)", margin: "0 0 14px", lineHeight: 1.5 }}>
+            Send us the scope, or ask for a site survey.
           </p>
-          <form onSubmit={(e) => { e.preventDefault(); alert("Thank you for subscribing to Orac Systems bulletins!"); }} style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-            <input 
-              type="email" 
-              placeholder="Enter corporate email..." 
-              required
-              style={{
-                width: "100%", padding: "12px 14px", borderRadius: 8,
-                background: "white", border: "1px solid #cbd5e1",
-                color: "#1e293b", fontSize: 14, outline: "none", fontWeight: 500
-              }}
-            />
-            <button 
-              type="submit"
-              style={{
-                width: "100%", padding: "12px", borderRadius: 8,
-                background: "#3A86C0", color: "white",
-                border: "none", fontSize: 13, fontWeight: 700, textTransform: "uppercase",
-                cursor: "pointer", transition: "all 0.2s ease", display: "flex", alignItems: "center", justifyContent: "center", gap: 8
-              }}
-              onMouseEnter={(e) => e.currentTarget.style.background = "#2b6fa6"}
-              onMouseLeave={(e) => e.currentTarget.style.background = "#3A86C0"}
-            >
-              <Send size={15} /> Subscribe
-            </button>
-          </form>
+          <div className="footer-actions">
+            <Link to="/quote">Request a quote</Link>
+            <Link to="/survey">Request a site survey</Link>
+          </div>
         </div>
       </div>
 

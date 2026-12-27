@@ -8,6 +8,7 @@ import { services, industries, divisions } from "../data/content";
 import ServiceDetailModal from "../components/ServiceDetailModal";
 import ShareButton from "../components/cms/ShareButton";
 import { Calendar } from "lucide-react";
+import { useHashHighlight } from "../utils/useHashHighlight";
 
 const divisionList = ["All", ...new Set(services.map((s) => s.division))];
 
@@ -39,28 +40,12 @@ export default function Services() {
     });
   }, [division, industry, search]);
 
-  // Smooth scroll to targeted service if URL has #hash.
-  useEffect(() => {
-    if (typeof window !== "undefined" && window.location.hash) {
-      const id = window.location.hash;
-      const el = document.querySelector(id);
-      if (el) {
-        setTimeout(() => {
-          el.scrollIntoView({ behavior: "smooth", block: "center" });
-          el.style.borderColor = "var(--color-primary)";
-          el.style.boxShadow = "0 0 0 2px var(--color-primary)";
-          setTimeout(() => {
-            el.style.boxShadow = "";
-          }, 2000);
-        }, 350);
-      }
-    }
-  }, [shown]);
+  // Links shared from a service card open the page at that card.
+  useHashHighlight();
 
   return (
     <>
       <PageBanner
-        pageId="services"
         title="Our Products & Services"
         subtitle="Turnkey Engineering, Modern Construction & Heavy Logistics Solutions"
         image={PAGE_IMAGES.services}
@@ -68,7 +53,7 @@ export default function Services() {
 
       <section className="section">
         <div className="container">
-          {/* â”€â”€ TOP FILTER BAR â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+          {/* ── TOP FILTER BAR ────────────────────────────────────── */}
           <div
             className="glass"
             style={{
@@ -140,7 +125,7 @@ export default function Services() {
             </div>
           </div>
 
-          {/* â”€â”€ DIVISION OVERVIEW BANNER (IF FILTERED) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+          {/* ── DIVISION OVERVIEW BANNER (IF FILTERED) ─────────────── */}
           {division !== "All" && (
             <div
               className="glass"
@@ -161,7 +146,7 @@ export default function Services() {
             </div>
           )}
 
-          {/* â”€â”€ SERVICES GRID â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+          {/* ── SERVICES GRID ─────────────────────────────────────── */}
           {shown.length === 0 ? (
             <div style={{ textAlign: "center", padding: "60px 20px" }}>
               <h3 style={{ fontWeight: 700 }}>No capabilities match your selected filters.</h3>
@@ -198,7 +183,6 @@ export default function Services() {
                       borderTop: `4px solid ${isEngineering ? "var(--color-primary)" : isConstruction ? "#c99738" : "#2d3748"}`,
                       transition: "all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1)",
                       position: "relative",
-                      overflow: "hidden",
                     }}
                     onMouseEnter={(e) => {
                       e.currentTarget.style.transform = "translateY(-6px)";
@@ -211,7 +195,7 @@ export default function Services() {
                   >
                     {/* Visual Header */}
                     {s.image && (
-                      <div style={{ margin: "-24px -20px 16px", height: 180, overflow: "hidden", position: "relative" }}>
+                      <div style={{ margin: "-24px -20px 16px", height: 180, overflow: "hidden", position: "relative", borderRadius: "12px 12px 0 0" }}>
                         <img
                           src={s.image}
                           alt={s.title}

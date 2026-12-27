@@ -58,7 +58,6 @@ export default function Contact() {
   return (
     <>
       <PageBanner 
-        pageId="contact"
         title="Contact Us" 
         subtitle="Head Office, Regional Branches & Site Support Contacts"
         image={PAGE_IMAGES.contact}
@@ -66,7 +65,7 @@ export default function Contact() {
 
       <section className="section" style={{ padding: "80px 0", background: "var(--color-bg-alt)" }}>
         <div className="container">
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: 60, alignItems: "start" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 320px), 1fr))", gap: 60, alignItems: "start" }}>
             
             {/* ── LEFT COLUMN: INFO ───────────────────────────────── */}
             <div className="glass" style={{ padding: "40px 32px", borderRadius: 16 }}>
@@ -79,19 +78,19 @@ export default function Contact() {
                   <div style={{ width: 40, height: 40, borderRadius: 10, background: "rgba(1, 70, 139, 0.1)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, color: "var(--color-primary)" }}>
                     <Smartphone size={20} />
                   </div>
-                  <span>+263 777 851 134 / +263 789 020 622</span>
+                  <span><a href="tel:+263777851134">+263 777 851 134</a> / <a href="tel:+263789020622">+263 789 020 622</a></span>
                 </li>
                 <li style={{ display: "flex", gap: 16, alignItems: "center", fontSize: 15, color: "var(--color-text)" }}>
                   <div style={{ width: 40, height: 40, borderRadius: 10, background: "rgba(1, 70, 139, 0.1)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, color: "var(--color-primary)" }}>
                     <Phone size={20} />
                   </div>
-                  <span>+263 242 310 086 / 88</span>
+                  <a href="tel:+263242310086">{company.headOffice.tel}</a>
                 </li>
                 <li style={{ display: "flex", gap: 16, alignItems: "center", fontSize: 15, color: "var(--color-text)" }}>
                   <div style={{ width: 40, height: 40, borderRadius: 10, background: "rgba(1, 70, 139, 0.1)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, color: "var(--color-primary)" }}>
                     <Mail size={20} />
                   </div>
-                  <span>sales@oracsystems.co.zw</span>
+                  <a href="mailto:sales@oracsystems.co.zw">sales@oracsystems.co.zw</a>
                 </li>
                 <li style={{ display: "flex", gap: 16, alignItems: "flex-start", fontSize: 15, color: "var(--color-text)", lineHeight: 1.5 }}>
                   <div style={{ width: 40, height: 40, borderRadius: 10, background: "rgba(1, 70, 139, 0.1)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, color: "var(--color-primary)", marginTop: 2 }}>
@@ -122,27 +121,27 @@ export default function Contact() {
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 20 }}>
                   <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                     <label htmlFor="contact-name" style={{ fontSize: 14, color: "var(--color-text-muted)", fontWeight: 600 }}>Your Name *</label>
-                    <input id="contact-name" className="field" name="name" placeholder="Your Name" value={form.name} onChange={set} required style={{ borderRadius: 100, border: "1px solid var(--color-border)", padding: "14px 20px", background: "rgba(255,255,255,0.7)" }} />
+                    <input id="contact-name" className="field" name="name" autoComplete="name" placeholder="Your Name" value={form.name} onChange={set} required style={{ borderRadius: 100, border: "1px solid var(--color-border)", padding: "14px 20px", background: "rgba(255,255,255,0.7)" }} />
                   </div>
                   <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                     <label htmlFor="contact-company" style={{ fontSize: 14, color: "var(--color-text-muted)", fontWeight: 600 }}>Company / Organization *</label>
-                    <input id="contact-company" className="field" name="company" placeholder="Company Name" value={form.company} onChange={set} required style={{ borderRadius: 100, border: "1px solid var(--color-border)", padding: "14px 20px", background: "rgba(255,255,255,0.7)" }} />
+                    <input id="contact-company" className="field" name="company" autoComplete="organization" placeholder="Company Name" value={form.company} onChange={set} required style={{ borderRadius: 100, border: "1px solid var(--color-border)", padding: "14px 20px", background: "rgba(255,255,255,0.7)" }} />
                   </div>
                 </div>
                 
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 20 }}>
                   <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                    <label htmlFor="contact-email" style={{ fontSize: 14, color: "var(--color-text-muted)", fontWeight: 600 }}>Email</label>
-                    <input id="contact-email" className="field" name="email" type="email" placeholder="Your Email" value={form.email} onChange={set} required style={{ borderRadius: 100, border: "1px solid var(--color-border)", padding: "14px 20px", background: "rgba(255,255,255,0.7)" }} />
+                    <label htmlFor="contact-email" style={{ fontSize: 14, color: "var(--color-text-muted)", fontWeight: 600 }}>Email *</label>
+                    <input id="contact-email" className="field" name="email" type="email" autoComplete="email" placeholder="Your Email" value={form.email} onChange={set} required style={{ borderRadius: 100, border: "1px solid var(--color-border)", padding: "14px 20px", background: "rgba(255,255,255,0.7)" }} />
                   </div>
                   <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                     <label htmlFor="contact-phone" style={{ fontSize: 14, color: "var(--color-text-muted)", fontWeight: 600 }}>Phone</label>
-                    <input id="contact-phone" className="field" name="phone" placeholder="Your Phone" value={form.phone} onChange={set} style={{ borderRadius: 100, border: "1px solid var(--color-border)", padding: "14px 20px", background: "rgba(255,255,255,0.7)" }} />
+                    <input id="contact-phone" className="field" name="phone" type="tel" autoComplete="tel" placeholder="Your Phone" value={form.phone} onChange={set} style={{ borderRadius: 100, border: "1px solid var(--color-border)", padding: "14px 20px", background: "rgba(255,255,255,0.7)" }} />
                   </div>
                 </div>
 
                 <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                  <label htmlFor="contact-message" style={{ fontSize: 14, color: "var(--color-text-muted)", fontWeight: 600 }}>Message</label>
+                  <label htmlFor="contact-message" style={{ fontSize: 14, color: "var(--color-text-muted)", fontWeight: 600 }}>Message *</label>
                   <textarea id="contact-message" className="field" name="message" placeholder="How can we help?" rows={5} value={form.message} onChange={set} required style={{ borderRadius: 16, border: "1px solid var(--color-border)", padding: "16px 20px", resize: "vertical", background: "rgba(255,255,255,0.7)" }} />
                 </div>
 
@@ -190,6 +189,27 @@ export default function Contact() {
               </form>
             </div>
             
+          </div>
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="container">
+          <div className="section-intro">
+            <h2>Offices &amp; Branches</h2>
+          </div>
+          <div className="branch-grid">
+            {company.branches.map((b) => (
+              <article key={b.city} className="branch-card">
+                <h3>{b.city}</h3>
+                <p>{b.type}</p>
+                <p>{b.location}</p>
+                {b.phone.split(" / ").map((phone) => (
+                  <a key={phone} href={`tel:${phone.replace(/\s/g, "")}`}>{phone}</a>
+                ))}
+                <a href={`mailto:${b.email}`}>{b.email}</a>
+              </article>
+            ))}
           </div>
         </div>
       </section>

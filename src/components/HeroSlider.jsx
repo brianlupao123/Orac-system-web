@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { IMG } from "../data/content";
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Autoplay, Pagination, Navigation } from 'swiper/modules';
 
@@ -8,13 +9,13 @@ import 'swiper/css/pagination';
 import 'swiper/css/navigation';
 
 export const PAGE_IMAGES = {
-  about: "https://oracsystems.co.zw/wp-content/uploads/2026/06/3ee8c7eb-ca32-43ca-9de6-aa235830e1a7-min.jpg",
-  services: "https://oracsystems.co.zw/wp-content/uploads/2025/03/Conveyor-Systems-Design-Manufacture-Installations-And-Maintenance-Services.jpg",
-  projects: "https://oracsystems.co.zw/wp-content/uploads/2026/06/OSP008.jpg",
-  news: "https://oracsystems.co.zw/wp-content/uploads/2025/03/Manufacturing-Of-Idler-Rollers-And-Frames.jpg",
-  contact: "https://oracsystems.co.zw/wp-content/uploads/2025/03/pavers.jpg",
-  quote: "https://oracsystems.co.zw/wp-content/uploads/2026/06/OSP004.jpg",
-  survey: "https://oracsystems.co.zw/wp-content/uploads/2025/03/Shaft-Laser-Alignment-Services-1.jpg",
+  about: "/assets/real-images/3ee8c7eb-ca32-43ca-9de6-aa235830e1a7-min.jpg",
+  services: "/assets/real-images/Conveyor-Systems-Design-Manufacture-Installations-And-Maintenance-Services.jpg",
+  projects: "/assets/real-images/OSP008.jpg",
+  news: "/assets/real-images/Manufacturing-Of-Idler-Rollers-And-Frames.jpg",
+  contact: IMG.pavers,
+  quote: "/assets/real-images/OSP004.jpg",
+  survey: "/assets/real-images/Shaft-Laser-Alignment-Services-1.jpg",
 };
 
 export const SLIDES = [
@@ -23,16 +24,16 @@ export const SLIDES = [
     badge: "Welcome to Orac Systems",
     title: "Orac Systems Engineering",
     desc: "A globally competitive, heavy mechanical engineering and modern construction solutions provider serving Zimbabwe's mining, construction, and manufacturing sectors.",
-    image: "https://oracsystems.co.zw/wp-content/uploads/2025/03/Plant-Maintenance-Service.jpg",
-    href: "/",
-    ctaLabel: "Discover Orac"
+    image: "/assets/real-images/Plant-Maintenance-Service.jpg",
+    href: "/services",
+    ctaLabel: "See What We Do"
   },
   {
     id: 2,
     badge: "Corporate Heritage",
     title: "Over 20 Years of Industrial Excellence",
     desc: "100% Zimbabwean owned. Founded in May 2003, committed to in-country value addition, safety compliance, and maximum operational uptime.",
-    image: "https://oracsystems.co.zw/wp-content/uploads/2026/06/3ee8c7eb-ca32-43ca-9de6-aa235830e1a7-min.jpg",
+    image: "/assets/real-images/3ee8c7eb-ca32-43ca-9de6-aa235830e1a7-min.jpg",
     href: "/about",
     ctaLabel: "Read Our Story"
   },
@@ -41,7 +42,7 @@ export const SLIDES = [
     badge: "Engineering Division",
     title: "Heavy Engineering & Turnkey SMPP Fabrication",
     desc: "Specialized shutdown teams, precision 1200mm lathe machining, CIL tanks, structural steel erection, and 24/7 plant support.",
-    image: "https://oracsystems.co.zw/wp-content/uploads/2026/06/OSP004.jpg",
+    image: "/assets/real-images/OSP004.jpg",
     href: "/services?div=Engineering%20Division",
     ctaLabel: "View Services"
   },
@@ -50,7 +51,7 @@ export const SLIDES = [
     badge: "Official Distributorship",
     title: "Official TRU-TRAC Conveyor Solutions",
     desc: "Authorized Zimbabwe distributor for world-leading conveyor belt tracking systems, scrapers, and bulk material handling.",
-    image: "https://oracsystems.co.zw/wp-content/uploads/2025/03/Conveyor-Systems-Design-Manufacture-Installations-And-Maintenance-Services.jpg",
+    image: "/assets/real-images/Conveyor-Systems-Design-Manufacture-Installations-And-Maintenance-Services.jpg",
     href: "/services?div=Engineering%20Division",
     ctaLabel: "Explore TRU-TRAC"
   },
@@ -59,7 +60,7 @@ export const SLIDES = [
     badge: "Construction Division",
     title: "Civil Construction, Ready-Mix & 3D Pavers",
     desc: "Over 25 designer 3D paver styles, high-volume automated batching, precast concrete, and heavy-duty industrial surfacing.",
-    image: "https://oracsystems.co.zw/wp-content/uploads/2025/03/pavers.jpg",
+    image: IMG.pavers,
     href: "/services?div=Construction%20Division",
     ctaLabel: "Discover Construction"
   },
@@ -67,8 +68,8 @@ export const SLIDES = [
     id: 6,
     badge: "Projects Portfolio",
     title: "Proven Track Record in Heavy Industry",
-    desc: "Explore our verified contracts with Zimplats, Metallon Gold, Mimosa, Freda Rebecca, ZPC, and major regional mines.",
-    image: "https://oracsystems.co.zw/wp-content/uploads/2026/06/OSP008.jpg",
+    desc: "Explore our contracts with Zimplats, Metallon Gold, Mimosa, Freda Rebecca, ZPC, and major regional mines.",
+    image: "/assets/real-images/OSP008.jpg",
     href: "/projects",
     ctaLabel: "Explore Projects"
   },
@@ -77,7 +78,7 @@ export const SLIDES = [
     badge: "News & Updates",
     title: "Latest Updates & Operational Developments",
     desc: "Stay informed on capital equipment acquisitions, new fleet logistics, and technical milestones across Zimbabwe.",
-    image: "https://oracsystems.co.zw/wp-content/uploads/2025/03/Manufacturing-Of-Idler-Rollers-And-Frames.jpg",
+    image: "/assets/real-images/Manufacturing-Of-Idler-Rollers-And-Frames.jpg",
     href: "/news",
     ctaLabel: "Read News"
   },
@@ -86,7 +87,7 @@ export const SLIDES = [
     badge: "On-Site Technical Audits",
     title: "Book a Site Survey & Plant Audit",
     desc: "Schedule an on-site mechanical inspection, Fixturlaser shaft alignment, or conveyor audit with our field engineers.",
-    image: "https://oracsystems.co.zw/wp-content/uploads/2025/03/Shaft-Laser-Alignment-Services-1.jpg",
+    image: "/assets/real-images/Shaft-Laser-Alignment-Services-1.jpg",
     href: "/survey",
     ctaLabel: "Book Site Survey"
   },
@@ -95,7 +96,7 @@ export const SLIDES = [
     badge: "24/7 Breakdown Response",
     title: "24/7 Support & Technical Assistance",
     desc: "Connect with our engineering teams in Harare, Bulawayo, Zvishavane, Selous, and Ngezi for rapid breakdown dispatch.",
-    image: "https://oracsystems.co.zw/wp-content/uploads/2026/06/10a928f3-d347-44a5-af68-ec53bfee620b-min.jpg",
+    image: "/assets/real-images/10a928f3-d347-44a5-af68-ec53bfee620b-min.jpg",
     href: "/contact",
     ctaLabel: "Contact Our Team"
   },
@@ -104,7 +105,7 @@ export const SLIDES = [
     badge: "Direct Turnkey Pricing",
     title: "Ready to Start Your Next Project?",
     desc: "Submit your technical drawings and scope of work for a fast, comprehensive engineering or construction proposal.",
-    image: "https://oracsystems.co.zw/wp-content/uploads/2026/06/903b1b8f-8144-41c5-83b3-717f21c1c99a-min.jpg",
+    image: "/assets/real-images/903b1b8f-8144-41c5-83b3-717f21c1c99a-min.jpg",
     href: "/quote",
     ctaLabel: "Request a Quote"
   }
@@ -162,8 +163,8 @@ export default function HeroSlider() {
                   <span style={{ 
                     display: "inline-block",
                     padding: "7px 18px",
-                    background: "rgba(201, 151, 56, 0.92)", 
-                    color: "#ffffff",
+                    background: "rgba(218, 168, 74, 0.96)",
+                    color: "#14202e",
                     fontSize: 12,
                     fontWeight: 800,
                     letterSpacing: 1.6, 

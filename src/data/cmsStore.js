@@ -1,319 +1,107 @@
-import { newsPosts as defaultNews, caseStudies as defaultProjects } from "./content.js";
-import { DEFAULT_ORAC_SCHEDULE, calculateAvailability } from "../utils/scheduleEngine.js";
+import { newsPosts, caseStudies } from "./content.js";
+
+// ── STAFF DRAFT STORE ──────────────────────────────────────────────────────
+// Used only by the staff editor in /admin. Everything here is a draft kept in this one browser.
+//
+// The public pages never read this file: they show src/data/content.js, so every visitor sees the
+// same content and a site update reaches everyone. To publish a draft, export it from the editor and
+// have it added to content.js (or to WordPress).
+// ───────────────────────────────────────────────────────────────────────────
 
 const POSTS_KEY = "orac_cms_posts";
 const PROJECTS_KEY = "orac_cms_projects";
-const COMMENTS_KEY = "orac_cms_comments";
-const LIKES_KEY = "orac_cms_likes";
-const ENQUIRIES_KEY = "orac_cms_enquiries";
-const SCHEDULE_KEY = "orac_cms_schedule";
+export const PAGES_KEY = "orac_cms_pages";
+const WP_CONFIG_KEY = "orac_wp_config";
 
-// Initialize sample data from content.js if empty
-function initStore() {
-  if (typeof window === "undefined") return;
+const DEFAULT_POST_IMAGE = "/assets/real-images/ChatGPT-Image-Jun-1-2026-12_53_51-PM-min.jpg";
+const DEFAULT_PROJECT_IMAGE =
+  "/assets/real-images/Conveyor-Systems-Design-Manufacture-Installations-And-Maintenance-Services.jpg";
 
-  if (!localStorage.getItem(POSTS_KEY)) {
-    const seededPosts = defaultNews.map((p, idx) => ({
-      id: `post-${idx + 1}`,
-      title: p.title,
-      date: p.date,
-      excerpt: p.excerpt,
-      content: p.excerpt + " Full technical briefing and project notes prepared by Orac Systems engineering team.",
-      category: "Operational Update",
-      image: "https://oracsystems.co.zw/wp-content/uploads/2026/06/ChatGPT-Image-Jun-1-2026-12_53_51-PM-min.jpg",
-      likes: Math.floor(Math.random() * 18) + 5,
-    }));
-    localStorage.setItem(POSTS_KEY, JSON.stringify(seededPosts));
-  }
+const defaultPosts = () =>
+  newsPosts.map((p, idx) => ({
+    id: `post-${idx + 1}`,
+    title: p.title,
+    date: p.date,
+    excerpt: p.excerpt,
+    category: "Operational Update",
+    image: p.image || DEFAULT_POST_IMAGE,
+  }));
 
-  if (!localStorage.getItem(PROJECTS_KEY)) {
-    const seededProjects = defaultProjects.map((c, idx) => ({
-      id: `proj-${idx + 1}`,
-      client: c.client,
-      sector: c.sector,
-      title: c.title,
-      summary: c.summary,
-      scope: c.scope,
-      outcome: c.outcome,
-      image: c.image || "https://oracsystems.co.zw/wp-content/uploads/2026/06/convyor2-min.jpg",
-      likes: Math.floor(Math.random() * 25) + 12,
-    }));
-    localStorage.setItem(PROJECTS_KEY, JSON.stringify(seededProjects));
-  }
+const defaultProjects = () =>
+  caseStudies.map((c) => ({
+    id: c.id,
+    client: c.client,
+    sector: c.sector,
+    location: c.location,
+    title: c.title,
+    summary: c.summary,
+    scope: c.scope,
+    image: c.image || DEFAULT_PROJECT_IMAGE,
+  }));
 
-  if (!localStorage.getItem(COMMENTS_KEY)) {
-    const seededComments = [
-      {
-        id: "comm-1",
-        targetId: "proj-1",
-        name: "Tendai Moyo (Plant Engineer)",
-        company: "Zimplats",
-        text: "Outstanding turnaround on the conveyor scraper brackets. Operating without vibration.",
-        createdAt: "2026-09-15T10:30:00Z",
-      },
-      {
-        id: "comm-2",
-        targetId: "post-1",
-        name: "Farai Chitepo",
-        company: "Mining Procurement",
-        text: "Are the 1200mm lathe capacities open for abnormal shaft turning this quarter?",
-        createdAt: "2026-10-02T14:15:00Z",
-      },
-    ];
-    localStorage.setItem(COMMENTS_KEY, JSON.stringify(seededComments));
-  }
+// Earlier versions copied the site content into every visitor's browser as a plain array. Such a copy
+// only counts as a draft if somebody actually edited it; otherwise the current site content is used.
+const wasEdited = (item) => Boolean(item?.updatedAt || item?.createdAt || item?.isWpSynced);
 
-  if (!localStorage.getItem(LIKES_KEY)) {
-    localStorage.setItem(LIKES_KEY, JSON.stringify({}));
-  }
-}
-
-// ─── POSTS (NEWS) CRUD ──────────────────────────────────────────
-export function getPosts() {
-  initStore();
+function readDrafts(key, defaults) {
+  if (typeof window === "undefined") return defaults();
   try {
-    return JSON.parse(localStorage.getItem(POSTS_KEY) || "[]");
+    const saved = JSON.parse(localStorage.getItem(key) || "null");
+    if (saved?.version === 2 && Array.isArray(saved.items)) return saved.items;
+    if (Array.isArray(saved) && saved.some(wasEdited)) return saved;
   } catch {
-    return [];
+    // Unreadable draft: show the site content instead.
   }
+  return defaults();
 }
+
+function writeDrafts(key, items) {
+  localStorage.setItem(key, JSON.stringify({ version: 2, items }));
+  return items;
+}
+
+function upsert(items, item, prefix) {
+  const now = new Date().toISOString();
+  const idx = item.id ? items.findIndex((i) => i.id === item.id) : -1;
+  if (idx !== -1) {
+    items[idx] = { ...items[idx], ...item, updatedAt: now };
+    return items;
+  }
+  return [{ ...item, id: `${prefix}-${Date.now()}`, createdAt: now }, ...items];
+}
+
+// ─── NEWS DRAFTS ────────────────────────────────────────────────
+export const getPosts = () => readDrafts(POSTS_KEY, defaultPosts);
 
 export function savePost(post) {
-  const posts = getPosts();
-  if (post.id) {
-    const idx = posts.findIndex((p) => p.id === post.id);
-    if (idx !== -1) {
-      posts[idx] = { ...posts[idx], ...post, updatedAt: new Date().toISOString() };
-    } else {
-      posts.unshift({ ...post, id: `post-${Date.now()}` });
-    }
-  } else {
-    posts.unshift({
-      ...post,
-      id: `post-${Date.now()}`,
-      date: new Date().toLocaleDateString("en-GB", { month: "short", year: "numeric" }),
-      likes: 0,
-      createdAt: new Date().toISOString(),
-    });
-  }
-  localStorage.setItem(POSTS_KEY, JSON.stringify(posts));
-  return posts;
+  const date = post.date || new Date().toLocaleDateString("en-GB", { month: "short", year: "numeric" });
+  return writeDrafts(POSTS_KEY, upsert(getPosts(), post.id ? post : { ...post, date }, "post"));
 }
 
-export function deletePost(id) {
-  const posts = getPosts().filter((p) => p.id !== id);
-  localStorage.setItem(POSTS_KEY, JSON.stringify(posts));
-  return posts;
-}
+export const deletePost = (id) => writeDrafts(POSTS_KEY, getPosts().filter((p) => p.id !== id));
 
-// ─── PROJECTS CRUD ──────────────────────────────────────────────
-export function getProjects() {
-  initStore();
-  try {
-    return JSON.parse(localStorage.getItem(PROJECTS_KEY) || "[]");
-  } catch {
-    return [];
-  }
-}
+// ─── PROJECT DRAFTS ─────────────────────────────────────────────
+export const getProjects = () => readDrafts(PROJECTS_KEY, defaultProjects);
 
-export function saveProject(project) {
-  const projects = getProjects();
-  if (project.id) {
-    const idx = projects.findIndex((p) => p.id === project.id);
-    if (idx !== -1) {
-      projects[idx] = { ...projects[idx], ...project, updatedAt: new Date().toISOString() };
-    } else {
-      projects.unshift({ ...project, id: `proj-${Date.now()}` });
-    }
-  } else {
-    projects.unshift({
-      ...project,
-      id: `proj-${Date.now()}`,
-      likes: 0,
-      createdAt: new Date().toISOString(),
-    });
-  }
-  localStorage.setItem(PROJECTS_KEY, JSON.stringify(projects));
-  return projects;
-}
+export const saveProject = (project) => writeDrafts(PROJECTS_KEY, upsert(getProjects(), project, "proj"));
 
-export function deleteProject(id) {
-  const projects = getProjects().filter((p) => p.id !== id);
-  localStorage.setItem(PROJECTS_KEY, JSON.stringify(projects));
-  return projects;
-}
-
-// ─── COMMENTS CRUD ──────────────────────────────────────────────
-export function getComments(targetId) {
-  initStore();
-  try {
-    const all = JSON.parse(localStorage.getItem(COMMENTS_KEY) || "[]");
-    return targetId ? all.filter((c) => c.targetId === targetId) : all;
-  } catch {
-    return [];
-  }
-}
-
-export function addComment(comment) {
-  initStore();
-  const all = JSON.parse(localStorage.getItem(COMMENTS_KEY) || "[]");
-  const newComm = {
-    ...comment,
-    id: `comm-${Date.now()}`,
-    createdAt: new Date().toISOString(),
-  };
-  all.unshift(newComm);
-  localStorage.setItem(COMMENTS_KEY, JSON.stringify(all));
-  return newComm;
-}
-
-export function deleteComment(id) {
-  initStore();
-  const all = JSON.parse(localStorage.getItem(COMMENTS_KEY) || "[]").filter((c) => c.id !== id);
-  localStorage.setItem(COMMENTS_KEY, JSON.stringify(all));
-  return all;
-}
-
-// ─── ENQUIRIES & RFQs (LOCAL / WORDPRESS INGRESS) ───────────────
-export function getEnquiries() {
-  initStore();
-  try {
-    return JSON.parse(localStorage.getItem(ENQUIRIES_KEY) || "[]");
-  } catch {
-    return [];
-  }
-}
-
-export function saveEnquiry(enquiry) {
-  initStore();
-  const all = getEnquiries();
-  const prefix = enquiry.type === "quote" || enquiry.type === "emergency" ? "OS-RFQ" : "OS-ENQ";
-  const id = enquiry.id || `${prefix}-${new Date().getFullYear()}-${Math.floor(100000 + Math.random() * 900000)}`;
-  const record = {
-    ...enquiry,
-    id,
-    createdAt: enquiry.createdAt || new Date().toISOString(),
-    status: enquiry.status || "new",
-  };
-  all.unshift(record);
-  localStorage.setItem(ENQUIRIES_KEY, JSON.stringify(all));
-
-  if (typeof window !== "undefined") {
-    window.dispatchEvent(new CustomEvent("orac_enquiry_received", { detail: record }));
-  }
-  return record;
-}
-
-export function updateStoredEnquiry(id, patch) {
-  initStore();
-  const all = getEnquiries();
-  const idx = all.findIndex((e) => e.id === id);
-  if (idx !== -1) {
-    all[idx] = { ...all[idx], ...patch, updatedAt: new Date().toISOString() };
-    localStorage.setItem(ENQUIRIES_KEY, JSON.stringify(all));
-    return all[idx];
-  }
-  return null;
-}
-
-export function deleteStoredEnquiry(id) {
-  initStore();
-  const all = getEnquiries().filter((e) => e.id !== id);
-  localStorage.setItem(ENQUIRIES_KEY, JSON.stringify(all));
-  return all;
-}
-
-// ─── SITE SURVEY SCHEDULE & AVAILABILITY STORE ───────────────────
-export function getStoredSchedule() {
-  initStore();
-  try {
-    const raw = localStorage.getItem(SCHEDULE_KEY);
-    return raw ? { ...DEFAULT_ORAC_SCHEDULE, ...JSON.parse(raw) } : { ...DEFAULT_ORAC_SCHEDULE };
-  } catch {
-    return { ...DEFAULT_ORAC_SCHEDULE };
-  }
-}
-
-export function saveStoredSchedule(schedule) {
-  initStore();
-  const merged = { ...DEFAULT_ORAC_SCHEDULE, ...schedule };
-  localStorage.setItem(SCHEDULE_KEY, JSON.stringify(merged));
-  return merged;
-}
-
-export function getClientAvailability(days = 21) {
-  const sched = getStoredSchedule();
-  const bookings = getEnquiries().filter((e) => e.type === "survey" || e.slotDate);
-  const calculatedDays = calculateAvailability(sched, null, days, bookings);
-  return {
-    enabled: sched.enabled,
-    timezone: "Africa/Harare (UTC+2)",
-    days: calculatedDays,
-  };
-}
-
-// ─── LIKES ──────────────────────────────────────────────────────
-export function getLikes(targetId) {
-  initStore();
-  try {
-    const likesMap = JSON.parse(localStorage.getItem(LIKES_KEY) || "{}");
-    return !!likesMap[targetId];
-  } catch {
-    return false;
-  }
-}
-
-export function toggleLike(targetId, type = "post") {
-  initStore();
-  const likesMap = JSON.parse(localStorage.getItem(LIKES_KEY) || "{}");
-  const isLiked = !!likesMap[targetId];
-
-  // Toggle user state
-  if (isLiked) {
-    delete likesMap[targetId];
-  } else {
-    likesMap[targetId] = true;
-  }
-  localStorage.setItem(LIKES_KEY, JSON.stringify(likesMap));
-
-  // Update count on target
-  if (type === "post") {
-    const posts = getPosts();
-    const p = posts.find((item) => item.id === targetId);
-    if (p) {
-      p.likes = Math.max(0, (p.likes || 0) + (isLiked ? -1 : 1));
-      localStorage.setItem(POSTS_KEY, JSON.stringify(posts));
-      return { isLiked: !isLiked, count: p.likes };
-    }
-  } else if (type === "project") {
-    const projects = getProjects();
-    const pr = projects.find((item) => item.id === targetId);
-    if (pr) {
-      pr.likes = Math.max(0, (pr.likes || 0) + (isLiked ? -1 : 1));
-      localStorage.setItem(PROJECTS_KEY, JSON.stringify(projects));
-      return { isLiked: !isLiked, count: pr.likes };
-    }
-  }
-
-  return { isLiked: !isLiked, count: 0 };
-}
+export const deleteProject = (id) => writeDrafts(PROJECTS_KEY, getProjects().filter((p) => p.id !== id));
 
 // ─── COMMON MEDIA PRESETS FOR 1-CLICK ATTACHMENT ─────────────────
 export const COMMON_ORAC_IMAGES = [
-  { label: "Mining Site / OSP004", url: "https://oracsystems.co.zw/wp-content/uploads/2026/06/OSP004.jpg" },
-  { label: "Conveyor System", url: "https://oracsystems.co.zw/wp-content/uploads/2025/03/Conveyor-Systems-Design-Manufacture-Installations-And-Maintenance-Services.jpg" },
-  { label: "Plant Maintenance", url: "https://oracsystems.co.zw/wp-content/uploads/2025/03/Plant-Maintenance-Service.jpg" },
-  { label: "Shaft Alignment", url: "https://oracsystems.co.zw/wp-content/uploads/2025/03/Shaft-Laser-Alignment-Services-1.jpg" },
+  { label: "Mining Site / OSP004", url: "/assets/real-images/OSP004.jpg" },
+  { label: "Conveyor System", url: "/assets/real-images/Conveyor-Systems-Design-Manufacture-Installations-And-Maintenance-Services.jpg" },
+  { label: "Plant Maintenance", url: "/assets/real-images/Plant-Maintenance-Service.jpg" },
+  { label: "Shaft Alignment", url: "/assets/real-images/Shaft-Laser-Alignment-Services-1.jpg" },
   { label: "Bluffhill Pavers", url: "https://oracsystems.co.zw/wp-content/uploads/2025/03/pavers.jpg" },
-  { label: "Idler Rollers", url: "https://oracsystems.co.zw/wp-content/uploads/2025/03/Manufacturing-Of-Idler-Rollers-And-Frames.jpg" },
-  { label: "Heavy Logistics Fleet", url: "https://oracsystems.co.zw/wp-content/uploads/2026/06/903b1b8f-8144-41c5-83b3-717f21c1c99a-min.jpg" },
-  { label: "Harare Workshop", url: "https://oracsystems.co.zw/wp-content/uploads/2026/06/10a928f3-d347-44a5-af68-ec53bfee620b-min.jpg" },
-  { label: "Crushing Renewal / OSP008", url: "https://oracsystems.co.zw/wp-content/uploads/2026/06/OSP008.jpg" },
+  { label: "Idler Rollers", url: "/assets/real-images/Manufacturing-Of-Idler-Rollers-And-Frames.jpg" },
+  { label: "Transport & Lifting", url: "/assets/real-images/ChatGPT-Image-Jun-1-2026-12_53_51-PM-min.jpg" },
+  { label: "Metal Cutting", url: "/assets/real-images/903b1b8f-8144-41c5-83b3-717f21c1c99a-min.jpg" },
+  { label: "Harare Workshop", url: "/assets/real-images/10a928f3-d347-44a5-af68-ec53bfee620b-min.jpg" },
+  { label: "Crushing Renewal / OSP008", url: "/assets/real-images/OSP008.jpg" },
 ];
 
-// ─── PAGES CONTENT CRUD ──────────────────────────────────────────
-export const PAGES_KEY = "orac_cms_pages";
-
+// ─── PAGE BANNER DRAFTS ──────────────────────────────────────────
 export const DEFAULT_PAGES = [
   {
     id: "home",
@@ -322,8 +110,8 @@ export const DEFAULT_PAGES = [
     title: "Orac Systems",
     subtitle: "Turnkey Mining & Heavy Industrial Engineering in Zimbabwe",
     heroBadge: "Zimbabwe's Mining Partner · Fabrication to Handover",
-    leadText: "Turnkey SMPP fabrication, 1200mm lathe machining, certified TRU-TRAC conveyor reliability, and heavy precast construction.",
-    bannerImage: "https://oracsystems.co.zw/wp-content/uploads/2026/06/OSP004.jpg",
+    leadText: "Turnkey SMPP fabrication, 1200mm lathe machining, TRU-TRAC conveyor reliability, and heavy precast construction.",
+    bannerImage: "/assets/real-images/OSP004.jpg",
   },
   {
     id: "about",
@@ -333,7 +121,7 @@ export const DEFAULT_PAGES = [
     subtitle: "Two Decades of Engineering Precision & Modern Construction Leadership in Zimbabwe",
     heroBadge: "Corporate Heritage Since 2003",
     leadText: "Operating from Bluffhill Industrial Park in Harare, we eliminate import delays with aggressive in-country engineering and fabrication.",
-    bannerImage: "https://oracsystems.co.zw/wp-content/uploads/2026/06/3ee8c7eb-ca32-43ca-9de6-aa235830e1a7-min.jpg",
+    bannerImage: "/assets/real-images/3ee8c7eb-ca32-43ca-9de6-aa235830e1a7-min.jpg",
   },
   {
     id: "services",
@@ -343,7 +131,7 @@ export const DEFAULT_PAGES = [
     subtitle: "Turnkey Engineering, Modern Construction & Heavy Logistics Solutions",
     heroBadge: "Integrated Capabilities",
     leadText: "Full range of SMPP project fabrication, machining, TRU-TRAC distribution, automated ready-mix, 3D pavers, and heavy haulage.",
-    bannerImage: "https://oracsystems.co.zw/wp-content/uploads/2025/03/Conveyor-Systems-Design-Manufacture-Installations-And-Maintenance-Services.jpg",
+    bannerImage: "/assets/real-images/Conveyor-Systems-Design-Manufacture-Installations-And-Maintenance-Services.jpg",
   },
   {
     id: "projects",
@@ -351,9 +139,9 @@ export const DEFAULT_PAGES = [
     path: "/projects",
     title: "Engineering & Infrastructure Projects",
     subtitle: "Proven Delivery for Zimbabwe's Tier-One Mining & Heavy Industry Leaders",
-    heroBadge: "Verified Track Record",
-    leadText: "Consistently delivering complex SMPP, pipeline, and structural projects for Zimplats, Metallon Gold, Mimosa, and Freda Rebecca.",
-    bannerImage: "https://oracsystems.co.zw/wp-content/uploads/2026/06/OSP008.jpg",
+    heroBadge: "Project Track Record",
+    leadText: "Complex SMPP, pipeline, and structural projects for Zimplats, Metallon Gold, Mimosa, and Freda Rebecca.",
+    bannerImage: "/assets/real-images/OSP008.jpg",
   },
   {
     id: "news",
@@ -363,7 +151,7 @@ export const DEFAULT_PAGES = [
     subtitle: "Latest operational developments, project milestones, and capability expansions",
     heroBadge: "Operational Briefings",
     leadText: "Stay informed on new plant acquisitions, project handovers, and technical service updates across Zimbabwe.",
-    bannerImage: "https://oracsystems.co.zw/wp-content/uploads/2025/03/Manufacturing-Of-Idler-Rollers-And-Frames.jpg",
+    bannerImage: "/assets/real-images/Manufacturing-Of-Idler-Rollers-And-Frames.jpg",
   },
   {
     id: "contact",
@@ -379,233 +167,120 @@ export const DEFAULT_PAGES = [
     id: "survey",
     name: "Site Survey & Audits",
     path: "/survey",
-    title: "Book a Site Survey",
+    title: "Request a Site Survey",
     subtitle: "On-site mechanical audits, Fixturlaser shaft alignment, and conveyor inspections",
     heroBadge: "Field Technical Team",
-    leadText: "Our certified engineers mobilize to your mine or industrial facility with calibrated diagnostic instrumentation.",
-    bannerImage: "https://oracsystems.co.zw/wp-content/uploads/2025/03/Shaft-Laser-Alignment-Services-1.jpg",
+    leadText: "Our engineers travel to your mine or industrial facility with diagnostic instrumentation.",
+    bannerImage: "/assets/real-images/Shaft-Laser-Alignment-Services-1.jpg",
   },
   {
     id: "quote",
     name: "Request a Quote",
     path: "/quote",
-    title: "Request a Formal Quotation",
+    title: "Technical Scope & Enquiry",
     subtitle: "Share your technical scope and site details for Sales and Engineering review",
-    heroBadge: "Commercial Directorate",
-    leadText: "Submit your specifications or bill of quantities for rapid turnaround from our estimating team.",
-    bannerImage: "https://oracsystems.co.zw/wp-content/uploads/2026/06/OSP004.jpg",
+    heroBadge: "Sales & Engineering",
+    leadText: "Send your specifications or bill of quantities for review by our estimating team.",
+    bannerImage: "/assets/real-images/OSP004.jpg",
   },
 ];
 
-export function getPages() {
-  if (typeof window === "undefined") return DEFAULT_PAGES;
-  try {
-    const raw = localStorage.getItem(PAGES_KEY);
-    if (!raw) {
-      localStorage.setItem(PAGES_KEY, JSON.stringify(DEFAULT_PAGES));
-      return DEFAULT_PAGES;
-    }
-    return JSON.parse(raw);
-  } catch {
-    return DEFAULT_PAGES;
-  }
-}
-
-export function getPage(id) {
-  const pages = getPages();
-  return pages.find((p) => p.id === id) || DEFAULT_PAGES.find((p) => p.id === id) || null;
-}
+export const getPages = () => readDrafts(PAGES_KEY, () => DEFAULT_PAGES.map((p) => ({ ...p })));
 
 export function savePage(pageData) {
   const pages = getPages();
+  const updated = { ...pageData, updatedAt: new Date().toISOString() };
   const idx = pages.findIndex((p) => p.id === pageData.id);
-  if (idx !== -1) {
-    pages[idx] = { ...pages[idx], ...pageData, updatedAt: new Date().toISOString() };
-  } else {
-    pages.push({ ...pageData, updatedAt: new Date().toISOString() });
-  }
-  localStorage.setItem(PAGES_KEY, JSON.stringify(pages));
-  return pages;
+  if (idx !== -1) pages[idx] = { ...pages[idx], ...updated };
+  else pages.push(updated);
+  return writeDrafts(PAGES_KEY, pages);
 }
 
 export function resetPage(id) {
-  const defaultP = DEFAULT_PAGES.find((p) => p.id === id);
-  if (!defaultP) return getPages();
-  return savePage(defaultP);
+  const original = DEFAULT_PAGES.find((p) => p.id === id);
+  if (!original) return getPages();
+  return writeDrafts(PAGES_KEY, getPages().map((p) => (p.id === id ? { ...original } : p)));
 }
 
-// ─── WORDPRESS REST API INTEGRATION ────────────────────────────
-const WP_CONFIG_KEY = "orac_wp_config";
-
+// ─── WORDPRESS (READ-ONLY IMPORT INTO DRAFTS) ───────────────────
+// No WordPress username or password is kept here: browser storage is not a safe place for one.
 export const DEFAULT_WP_CONFIG = {
   apiUrl: "https://oracsystems.co.zw/wp-json/wp/v2",
-  username: "",
-  appPassword: "",
-  autoSync: false,
   lastSync: null,
 };
 
 export function getWpConfig() {
-  if (typeof window === "undefined") return DEFAULT_WP_CONFIG;
+  if (typeof window === "undefined") return { ...DEFAULT_WP_CONFIG };
   try {
-    const raw = localStorage.getItem(WP_CONFIG_KEY);
-    return raw ? { ...DEFAULT_WP_CONFIG, ...JSON.parse(raw) } : DEFAULT_WP_CONFIG;
+    const saved = JSON.parse(localStorage.getItem(WP_CONFIG_KEY) || "null") || {};
+    // An earlier version could store WordPress sign-in details here. Remove them if they are present.
+    if ("appPassword" in saved || "username" in saved) {
+      const { appPassword, username, ...safe } = saved;
+      localStorage.setItem(WP_CONFIG_KEY, JSON.stringify(safe));
+      return { ...DEFAULT_WP_CONFIG, ...safe };
+    }
+    return { ...DEFAULT_WP_CONFIG, ...saved };
   } catch {
-    return DEFAULT_WP_CONFIG;
+    return { ...DEFAULT_WP_CONFIG };
   }
 }
 
 export function saveWpConfig(cfg) {
-  const updated = { ...getWpConfig(), ...cfg };
+  const { apiUrl, lastSync } = { ...getWpConfig(), ...cfg };
+  const updated = { apiUrl, lastSync };
   localStorage.setItem(WP_CONFIG_KEY, JSON.stringify(updated));
   return updated;
 }
 
-/**
- * Tests reachability of the WordPress REST API endpoint
- */
+/** Tests reachability of the WordPress REST API endpoint. */
 export async function testWpConnection(customUrl = null) {
-  const cfg = getWpConfig();
-  const url = (customUrl || cfg.apiUrl || "").replace(/\/+$/, "");
-
-  if (!url) {
-    return { ok: false, message: "Please provide a valid WordPress REST API URL." };
-  }
+  const url = (customUrl || getWpConfig().apiUrl || "").replace(/\/+$/, "");
+  if (!url) return { ok: false, message: "Please provide a valid WordPress REST API URL." };
 
   try {
-    const res = await fetch(`${url}/posts?per_page=1`, {
-      method: "GET",
-      headers: { "Accept": "application/json" },
-    });
-
-    if (res.ok) {
-      const data = await res.json();
-      return {
-        ok: true,
-        status: res.status,
-        message: `Successfully connected to WordPress REST API (${Array.isArray(data) ? data.length : 0} sample post reachable).`,
-        postCount: Array.isArray(data) ? data.length : 0,
-      };
-    } else {
-      return {
-        ok: false,
-        status: res.status,
-        message: `WordPress responded with HTTP status ${res.status} (${res.statusText}). Check endpoint URL or server permissions.`,
-      };
+    const res = await fetch(`${url}/posts?per_page=1`, { headers: { Accept: "application/json" } });
+    if (!res.ok) {
+      return { ok: false, status: res.status, message: `WordPress answered with an error (HTTP ${res.status}). Check the address or the server's permissions.` };
     }
+    return { ok: true, status: res.status, message: "Connected to WordPress." };
   } catch (err) {
-    // Usually CORS or network failure
-    return {
-      ok: false,
-      message: `Could not connect to ${url}. Reason: ${err.message}. If running in browser across different domains, enable CORS on WordPress or use local proxy.`,
-    };
+    // Usually CORS or a network failure.
+    return { ok: false, message: `Could not connect to ${url}. ${err.message}. WordPress may be blocking requests from this site (CORS).` };
   }
 }
 
-/**
- * Fetches recent published posts from WordPress REST API
- */
+const stripTags = (html) => String(html || "").replace(/<[^>]*>?/gm, "").trim();
+
+/** Fetches recent published posts from the WordPress REST API, as plain text. */
 export async function fetchWpPosts() {
-  const cfg = getWpConfig();
-  const url = cfg.apiUrl.replace(/\/+$/, "");
+  const url = getWpConfig().apiUrl.replace(/\/+$/, "");
+  const res = await fetch(`${url}/posts?_embed&per_page=20`, { headers: { Accept: "application/json" } });
+  if (!res.ok) throw new Error(`HTTP ${res.status}: ${res.statusText}`);
 
-  try {
-    const res = await fetch(`${url}/posts?_embed&per_page=20`, {
-      method: "GET",
-      headers: { "Accept": "application/json" },
-    });
+  const rawPosts = await res.json();
+  if (!Array.isArray(rawPosts)) return [];
 
-    if (!res.ok) throw new Error(`HTTP ${res.status}: ${res.statusText}`);
-
-    const rawPosts = await res.json();
-    if (!Array.isArray(rawPosts)) return [];
-
-    return rawPosts.map((wp) => {
-      // Extract featured media if available
-      const media = wp._embedded?.["wp:featuredmedia"]?.[0]?.source_url;
-      // Clean HTML tags from excerpt
-      const cleanExcerpt = wp.excerpt?.rendered
-        ? wp.excerpt.rendered.replace(/<[^>]*>?/gm, "").trim()
-        : "";
-
-      return {
-        id: `wp-${wp.id}`,
-        title: wp.title?.rendered ? wp.title.rendered.replace(/<[^>]*>?/gm, "") : "Untitled Post",
-        date: new Date(wp.date).toLocaleDateString("en-GB", { month: "short", year: "numeric" }),
-        excerpt: cleanExcerpt.slice(0, 240) + (cleanExcerpt.length > 240 ? "..." : ""),
-        content: wp.content?.rendered || cleanExcerpt,
-        category: "WordPress News",
-        image: media || COMMON_ORAC_IMAGES[0].url,
-        likes: Math.floor(Math.random() * 20) + 10,
-        isWpSynced: true,
-      };
-    });
-  } catch (err) {
-    console.warn("fetchWpPosts error:", err.message);
-    throw err;
-  }
+  return rawPosts.map((wp) => {
+    const excerpt = stripTags(wp.excerpt?.rendered);
+    return {
+      id: `wp-${wp.id}`,
+      title: stripTags(wp.title?.rendered) || "Untitled Post",
+      date: new Date(wp.date).toLocaleDateString("en-GB", { month: "short", year: "numeric" }),
+      excerpt: excerpt.slice(0, 240) + (excerpt.length > 240 ? "..." : ""),
+      category: "WordPress News",
+      image: wp._embedded?.["wp:featuredmedia"]?.[0]?.source_url || COMMON_ORAC_IMAGES[0].url,
+      isWpSynced: true,
+    };
+  });
 }
 
-/**
- * Synchronizes live WordPress posts into local storage
- */
+/** Copies live WordPress posts into this browser's drafts. */
 export async function syncWpPostsToLocal() {
   const wpPosts = await fetchWpPosts();
   if (!wpPosts.length) return { ok: false, count: 0, message: "No posts returned from WordPress." };
 
-  const localPosts = getPosts();
-  // Merge: Keep local posts that aren't WP synced, prepend WP posts
-  const existingNonWp = localPosts.filter((p) => !p.id.startsWith("wp-"));
-  const merged = [...wpPosts, ...existingNonWp];
-
-  localStorage.setItem(POSTS_KEY, JSON.stringify(merged));
+  const merged = [...wpPosts, ...getPosts().filter((p) => !p.id.startsWith("wp-"))];
+  writeDrafts(POSTS_KEY, merged);
   saveWpConfig({ lastSync: new Date().toISOString() });
-
   return { ok: true, count: wpPosts.length, total: merged.length };
 }
-
-/**
- * Pushes a post to WordPress REST API using Application Passwords (if credentials present)
- */
-export async function pushPostToWp(post) {
-  const cfg = getWpConfig();
-  const url = cfg.apiUrl.replace(/\/+$/, "");
-
-  if (!cfg.username || !cfg.appPassword) {
-    return {
-      ok: false,
-      requiresAuth: true,
-      message: "WordPress Application Password is required to publish directly. You can configure it in WordPress Settings or use the 'Export WordPress JSON' tool.",
-    };
-  }
-
-  const authHeader = "Basic " + btoa(`${cfg.username}:${cfg.appPassword}`);
-
-  try {
-    const res = await fetch(`${url}/posts`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": authHeader,
-      },
-      body: JSON.stringify({
-        title: post.title,
-        content: post.content || post.excerpt,
-        excerpt: post.excerpt,
-        status: "publish",
-      }),
-    });
-
-    if (res.ok) {
-      const created = await res.json();
-      return { ok: true, id: created.id, link: created.link, message: "Published successfully to WordPress!" };
-    } else {
-      const errData = await res.json().catch(() => ({}));
-      return { ok: false, status: res.status, message: errData.message || `WordPress rejected publish with status ${res.status}.` };
-    }
-  } catch (err) {
-    return { ok: false, message: `Failed to push to WordPress: ${err.message}` };
-  }
-}
-
-

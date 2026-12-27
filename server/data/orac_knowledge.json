@@ -36,7 +36,7 @@
     "question": "Do you offer hot and cold conveyor belt vulcanizing?",
     "keywords": ["vulcanizing", "vulcanising", "splicing", "hot vulcanizing", "cold vulcanizing", "belt joint", "splice", "conveyor repair"],
     "category": "services",
-    "answer": "Yes, we specialize in both Hot Vulcanizing (using heavy-duty portable vulcanizing presses for high-tension textile and steel-cord belts) and Cold Chemical Vulcanizing for fast on-site splices and longitudinal rip repairs. All splices conform to DIN / SABS industrial tensile standards.",
+    "answer": "Yes, we specialize in both Hot Vulcanizing (using heavy-duty portable vulcanizing presses for high-tension textile and steel-cord belts) and Cold Chemical Vulcanizing for fast on-site splices and longitudinal rip repairs.",
     "cta": { "label": "Request Vulcanizing Quote", "action": "quote", "serviceId": "vulcanizing" }
   },
   {
@@ -84,7 +84,7 @@
     "question": "Can you perform dynamic fan and rotor balancing on site?",
     "keywords": ["fan balancing", "dynamic balancing", "vibration", "impeller", "blower", "rotor", "in-situ balancing"],
     "category": "services",
-    "answer": "Yes. We provide both in-situ (on-site) and workshop dynamic balancing for industrial fans, blowers, crushers, and rotating shafts using advanced FFT spectrum vibration analyzers to achieve ISO 1940 balance quality grades.",
+    "answer": "Yes. We provide both in-situ (on-site) and workshop dynamic balancing for industrial fans, blowers, crushers, and rotating shafts using advanced FFT spectrum vibration analyzers.",
     "cta": { "label": "Book Balancing Service", "action": "quote", "serviceId": "dynamic-fan-balancing" }
   },
   {

@@ -6,8 +6,6 @@ import {
   getProjects,
   saveProject,
   deleteProject,
-  getComments,
-  deleteComment,
   getPages,
   savePage,
   resetPage,
@@ -20,7 +18,6 @@ import {
 import {
   FileText,
   Briefcase,
-  MessageSquare,
   Layout,
   Plus,
   Trash2,
@@ -37,10 +34,9 @@ import {
 } from "lucide-react";
 
 export default function DashCMS() {
-  const [tab, setTab] = useState("posts"); // 'posts' | 'projects' | 'pages' | 'comments'
+  const [tab, setTab] = useState("posts"); // 'posts' | 'projects' | 'pages'
   const [posts, setPosts] = useState([]);
   const [projects, setProjects] = useState([]);
-  const [comments, setComments] = useState([]);
   const [pages, setPages] = useState([]);
 
   // WordPress live sync state
@@ -74,7 +70,6 @@ export default function DashCMS() {
   const refreshAll = () => {
     setPosts(getPosts());
     setProjects(getProjects());
-    setComments(getComments());
     const allPages = getPages();
     setPages(allPages);
     const curr = allPages.find((p) => p.id === selectedPageId) || allPages[0];
@@ -121,7 +116,7 @@ export default function DashCMS() {
   };
 
   const handleDeletePost = (id) => {
-    if (confirm("Delete this post? It will be removed from the public website feed.")) {
+    if (confirm("Delete this post from your drafts? The public website does not change.")) {
       deletePost(id);
       refreshAll();
     }
@@ -163,7 +158,7 @@ export default function DashCMS() {
   };
 
   const handleDeleteProject = (id) => {
-    if (confirm("Delete this project from public portfolio?")) {
+    if (confirm("Delete this project from your drafts? The public website does not change.")) {
       deleteProject(id);
       refreshAll();
     }
@@ -174,7 +169,7 @@ export default function DashCMS() {
     e.preventDefault();
     if (!pageForm) return;
     savePage(pageForm);
-    setPageSavedMessage("✓ Page details updated and published to live website!");
+    setPageSavedMessage("Draft saved in this browser. The public website has not changed.");
     refreshAll();
     setTimeout(() => setPageSavedMessage(""), 4000);
   };
@@ -185,14 +180,6 @@ export default function DashCMS() {
       refreshAll();
       setPageSavedMessage("Page reset to defaults.");
       setTimeout(() => setPageSavedMessage(""), 3000);
-    }
-  };
-
-  // ── Comment Handlers ───────────────────────────────────────────
-  const handleDeleteComment = (id) => {
-    if (confirm("Remove this comment permanently?")) {
-      deleteComment(id);
-      refreshAll();
     }
   };
 
@@ -214,7 +201,7 @@ export default function DashCMS() {
       setWpStatusMsg({
         ok: res.ok,
         message: res.ok
-          ? `✓ Successfully synced ${res.count} articles from live WordPress REST API!`
+          ? `Copied ${res.count} WordPress articles into your drafts.`
           : res.message,
       });
       refreshAll();
@@ -230,7 +217,7 @@ export default function DashCMS() {
   const handleSaveWpConfig = (e) => {
     e.preventDefault();
     saveWpConfig(wpConfig);
-    setWpStatusMsg({ ok: true, message: "WordPress REST API configuration saved." });
+    setWpStatusMsg({ ok: true, message: "WordPress address saved." });
     setTimeout(() => setShowWpSettings(false), 2000);
   };
 
@@ -268,7 +255,7 @@ export default function DashCMS() {
           <div>
             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
               <Globe size={18} color="var(--color-primary)" />
-              <strong style={{ fontSize: 14 }}>Orac Systems Enterprise CMS Engine</strong>
+              <strong style={{ fontSize: 14 }}>Website content drafts</strong>
               <span
                 style={{
                   fontSize: 11,
@@ -279,11 +266,14 @@ export default function DashCMS() {
                   fontWeight: 700,
                 }}
               >
-                WordPress REST API Ready
+                Saved in this browser only
               </span>
             </div>
+            <p style={{ margin: "4px 0 0", fontSize: 13, color: "var(--color-text)", maxWidth: 680 }}>
+              Changes here are drafts on this computer. Visitors keep seeing the published site. To publish, use Export JSON and send the file to whoever maintains the website.
+            </p>
             <p style={{ margin: "4px 0 0", fontSize: 12.5, color: "var(--color-text-muted)" }}>
-              Endpoint: <code style={{ fontSize: 12, background: "rgba(0,0,0,0.05)", padding: "1px 6px", borderRadius: 4 }}>{wpConfig.apiUrl}</code>
+              WordPress address: <code style={{ fontSize: 12, background: "rgba(0,0,0,0.05)", padding: "1px 6px", borderRadius: 4 }}>{wpConfig.apiUrl}</code>
               {wpConfig.lastSync && (
                 <span> · Last Sync: {new Date(wpConfig.lastSync).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
               )}
@@ -299,7 +289,7 @@ export default function DashCMS() {
               style={{ padding: "8px 16px", fontSize: 12, borderRadius: 100, display: "inline-flex", alignItems: "center", gap: 6 }}
             >
               <CloudDownload size={13} />
-              {wpSyncing ? "Syncing..." : "Sync from WordPress"}
+              {wpSyncing ? "Copying..." : "Copy posts from WordPress"}
             </button>
 
             <button
@@ -318,7 +308,7 @@ export default function DashCMS() {
               onClick={() => setShowWpSettings(!showWpSettings)}
               className="btn-outline"
               style={{ padding: "8px 12px", fontSize: 12, borderRadius: 100, display: "inline-flex", alignItems: "center", gap: 6 }}
-              title="Configure WordPress Endpoint & Credentials"
+              title="Set the WordPress address"
             >
               <Settings size={13} />
               Settings
@@ -385,33 +375,6 @@ export default function DashCMS() {
                 />
               </div>
 
-              <div>
-                <label style={{ display: "block", fontSize: 12, fontWeight: 700, marginBottom: 4 }}>
-                  WP Username (Optional for Publishing):
-                </label>
-                <input
-                  type="text"
-                  className="field"
-                  value={wpConfig.username}
-                  onChange={(e) => setWpConfig({ ...wpConfig, username: e.target.value })}
-                  placeholder="admin or editor username"
-                  style={{ width: "100%", padding: "8px 12px", fontSize: 13, borderRadius: 6 }}
-                />
-              </div>
-
-              <div>
-                <label style={{ display: "block", fontSize: 12, fontWeight: 700, marginBottom: 4 }}>
-                  Application Password (Optional):
-                </label>
-                <input
-                  type="password"
-                  className="field"
-                  value={wpConfig.appPassword}
-                  onChange={(e) => setWpConfig({ ...wpConfig, appPassword: e.target.value })}
-                  placeholder="xxxx xxxx xxxx xxxx"
-                  style={{ width: "100%", padding: "8px 12px", fontSize: 13, borderRadius: 6 }}
-                />
-              </div>
             </div>
 
             <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
@@ -466,14 +429,6 @@ export default function DashCMS() {
         >
           <Layout size={15} /> Page Banners &amp; Copy ({pages.length})
         </button>
-        <button
-          type="button"
-          onClick={() => setTab("comments")}
-          className={tab === "comments" ? "btn" : "btn-outline"}
-          style={{ padding: "9px 20px", fontSize: 13, borderRadius: 100, display: "inline-flex", alignItems: "center", gap: 7 }}
-        >
-          <MessageSquare size={15} /> Moderate Comments ({comments.length})
-        </button>
       </div>
 
       {/* ─── TAB 1: POSTS (NEWS & UPDATES) ────────────────────── */}
@@ -500,7 +455,7 @@ export default function DashCMS() {
               </div>
               <div>
                 <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>
-                  {editingPost ? "Edit News Article" : "Create Facebook-Style Post"}
+                  {editingPost ? "Edit News Article" : "Draft a News Post"}
                 </h3>
                 <span style={{ fontSize: 12, color: "var(--color-text-muted)" }}>
                   Broadcast equipment updates, project completions, or company announcements
@@ -560,9 +515,9 @@ export default function DashCMS() {
                   ))}
                 </div>
                 <input
-                  type="url"
+                  type="text"
                   className="field"
-                  placeholder="Or enter custom Image URL..."
+                  placeholder="Or enter an image address"
                   value={postImage}
                   onChange={(e) => setPostImage(e.target.value)}
                 />
@@ -579,7 +534,7 @@ export default function DashCMS() {
 
               <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
                 <button type="submit" className="btn" style={{ padding: "10px 24px", fontSize: 13, borderRadius: 100 }}>
-                  {editingPost ? "Save Changes" : "Publish to News Feed"}
+                  {editingPost ? "Save Changes" : "Save draft post"}
                 </button>
                 {editingPost && (
                   <button
@@ -602,7 +557,7 @@ export default function DashCMS() {
 
           {/* Posts Table */}
           <div className="glass" style={{ padding: 24, borderRadius: 16, overflowX: "auto" }}>
-            <h3 style={{ margin: "0 0 16px", fontSize: 18, fontWeight: 700 }}>Published Articles ({posts.length})</h3>
+            <h3 style={{ margin: "0 0 16px", fontSize: 18, fontWeight: 700 }}>News posts ({posts.length})</h3>
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
               <thead>
                 <tr style={{ borderBottom: "2px solid var(--color-border)", textAlign: "left" }}>
@@ -610,7 +565,6 @@ export default function DashCMS() {
                   <th style={{ padding: "10px 8px" }}>Headline</th>
                   <th style={{ padding: "10px 8px" }}>Category</th>
                   <th style={{ padding: "10px 8px" }}>Date</th>
-                  <th style={{ padding: "10px 8px" }}>Likes</th>
                   <th style={{ padding: "10px 8px", textAlign: "right" }}>Actions</th>
                 </tr>
               </thead>
@@ -625,7 +579,6 @@ export default function DashCMS() {
                       <span className="tag" style={{ fontSize: 10 }}>{p.category}</span>
                     </td>
                     <td style={{ padding: "12px 8px", color: "var(--color-text-muted)" }}>{p.date}</td>
-                    <td style={{ padding: "12px 8px", fontWeight: 700, color: "var(--color-primary)" }}>❤️ {p.likes || 0}</td>
                     <td style={{ padding: "12px 8px", textAlign: "right", whiteSpace: "nowrap" }}>
                       <button
                         type="button"
@@ -715,9 +668,9 @@ export default function DashCMS() {
                   ))}
                 </div>
                 <input
-                  type="url"
+                  type="text"
                   className="field"
-                  placeholder="Image URL..."
+                  placeholder="Image address"
                   value={projImage}
                   onChange={(e) => setProjImage(e.target.value)}
                 />
@@ -735,14 +688,14 @@ export default function DashCMS() {
               <input
                 type="text"
                 className="field"
-                placeholder="Verified Outcome (e.g. Commissioned on time with zero downtime during shutdown)"
+                placeholder="Outcome (only what the client has confirmed)"
                 value={projResult}
                 onChange={(e) => setProjResult(e.target.value)}
               />
 
               <div style={{ display: "flex", gap: 10 }}>
                 <button type="submit" className="btn" style={{ padding: "10px 24px", fontSize: 13, borderRadius: 100 }}>
-                  {editingProject ? "Update Project" : "Publish Project to Portfolio"}
+                  {editingProject ? "Update Project" : "Save draft project"}
                 </button>
                 {editingProject && (
                   <button
@@ -767,7 +720,7 @@ export default function DashCMS() {
 
           {/* Projects Table */}
           <div className="glass" style={{ padding: 24, borderRadius: 16, overflowX: "auto" }}>
-            <h3 style={{ margin: "0 0 16px", fontSize: 18, fontWeight: 700 }}>Published Project Portfolio ({projects.length})</h3>
+            <h3 style={{ margin: "0 0 16px", fontSize: 18, fontWeight: 700 }}>Projects ({projects.length})</h3>
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
               <thead>
                 <tr style={{ borderBottom: "2px solid var(--color-border)", textAlign: "left" }}>
@@ -814,7 +767,7 @@ export default function DashCMS() {
 
       {/* ─── TAB 3: PAGES & BANNERS MANAGER (NEW) ─────────────── */}
       {tab === "pages" && (
-        <div style={{ display: "grid", gridTemplateColumns: "280px 1fr", gap: 24, alignItems: "start" }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))", gap: 24, alignItems: "start" }}>
           {/* Page Picker Sidebar */}
           <div className="glass" style={{ padding: 20, borderRadius: 16 }}>
             <h4 style={{ margin: "0 0 14px", fontSize: 15, fontWeight: 700 }}>Select Page to Edit</h4>
@@ -942,7 +895,7 @@ export default function DashCMS() {
                     ))}
                   </div>
                   <input
-                    type="url"
+                    type="text"
                     className="field"
                     value={pageForm.bannerImage || ""}
                     onChange={(e) => setPageForm({ ...pageForm, bannerImage: e.target.value })}
@@ -964,7 +917,7 @@ export default function DashCMS() {
                 {/* Banner Live Preview */}
                 <div style={{ marginTop: 8 }}>
                   <label style={{ fontSize: 12, fontWeight: 700, color: "var(--color-text-muted)", display: "block", marginBottom: 6 }}>
-                    Live Banner Preview
+                    Banner preview
                   </label>
                   <div
                     style={{
@@ -999,71 +952,6 @@ export default function DashCMS() {
                   Save Page Settings
                 </button>
               </form>
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* ─── TAB 4: MODERATE COMMENTS ─────────────────────────── */}
-      {tab === "comments" && (
-        <div className="glass" style={{ padding: 24, borderRadius: 16 }}>
-          <h3 style={{ margin: "0 0 16px", fontSize: 18, fontWeight: 700 }}>
-            Visitor Technical Discussion &amp; Inquiries ({comments.length})
-          </h3>
-          {comments.length === 0 ? (
-            <p style={{ color: "var(--color-text-muted)" }}>No visitor comments have been posted yet.</p>
-          ) : (
-            <div style={{ display: "grid", gap: 14 }}>
-              {comments.map((c) => (
-                <div
-                  key={c.id}
-                  style={{
-                    padding: "16px 20px",
-                    background: "var(--color-bg)",
-                    borderRadius: 12,
-                    border: "1px solid var(--color-border)",
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "flex-start",
-                    gap: 16,
-                  }}
-                >
-                  <div style={{ flex: 1 }}>
-                    <div style={{ display: "flex", gap: 10, alignItems: "center", marginBottom: 6 }}>
-                      <strong style={{ fontSize: 14 }}>{c.name}</strong>
-                      {c.company && (
-                        <span style={{ fontSize: 12, color: "var(--color-primary)", fontWeight: 600 }}>
-                          ({c.company})
-                        </span>
-                      )}
-                      <span style={{ fontSize: 11, color: "var(--color-text-muted)" }}>
-                        · {new Date(c.createdAt).toLocaleDateString()}
-                      </span>
-                      <span className="tag" style={{ fontSize: 10 }}>Target: {c.targetId}</span>
-                    </div>
-                    <p style={{ margin: 0, fontSize: 13.5, color: "var(--color-text-muted)", lineHeight: 1.5 }}>
-                      "{c.text}"
-                    </p>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => handleDeleteComment(c.id)}
-                    style={{
-                      background: "rgba(239, 68, 68, 0.1)",
-                      color: "#b00020",
-                      border: "1px solid rgba(239, 68, 68, 0.3)",
-                      padding: "6px 12px",
-                      borderRadius: 6,
-                      fontSize: 12,
-                      cursor: "pointer",
-                      fontWeight: 600,
-                    }}
-                  >
-                    Delete
-                  </button>
-                </div>
-              ))}
             </div>
           )}
         </div>

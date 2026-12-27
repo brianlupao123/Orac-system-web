@@ -1,9 +1,8 @@
-import { getClientAvailability } from "./data/cmsStore.js";
 import { forgetRetryKey } from "./utils/enquiryRetryKey.js";
 
 // ── INTEGRATED API ────────────────────────────────────────────────────────
 // Connects to either:
-// 1. Standalone Demo Server / WordPress Ingress (/api/enquiries, local CMS fallback) by default.
+// 1. Standalone Demo Server / WordPress Ingress (/api/enquiries) by default.
 // 2. ORAC-IOS Backend (/api/leads) when VITE_ENABLE_ORAC_IOS_SYNC="true" is set.
 // ────────────────────────────────────────────────────────────────────────
 
@@ -313,7 +312,8 @@ export async function submitEnquiry(form = {}, { timeoutMs = ENQUIRY_TIMEOUT_MS 
   }
 }
 
-// Survey time slots that can be booked online (served by demo server with CMS store fallback).
+// Survey time slots that can be booked online. Only a real booking service may offer times: with none
+// reachable, the survey page asks for a preferred date instead of showing times nobody has confirmed.
 export async function fetchSlots(days = 21) {
   if (isBackendSyncEnabled()) {
     const response = await fetch(`${integratedBookingUrl("slots")}?days=${encodeURIComponent(days)}`);
@@ -333,11 +333,6 @@ export async function fetchSlots(days = 21) {
   if (res && res.ok) {
     const data = await res.json().catch(() => null);
     if (data && data.days) return data;
-  }
-
-  // Graceful fallback to client CMS schedule store when running on Vercel Edge or WordPress static!
-  if (typeof window !== "undefined") {
-    return getClientAvailability(days);
   }
 
   return { enabled: false, days: [] };

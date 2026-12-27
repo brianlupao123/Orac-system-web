@@ -36,7 +36,7 @@ export default function CookieConsent() {
       }}
     >
       <p style={{ margin: 0, fontSize: 14, opacity: 0.9, maxWidth: 720, lineHeight: 1.5 }}>
-        This site saves your preferences and may keep an enquiry copy in this browser if delivery is unavailable.
+        This site saves your display preference, your quote list and the reference of an unfinished enquiry in this browser.
       </p>
       <div style={{ display: "flex", gap: 10 }}>
         <button

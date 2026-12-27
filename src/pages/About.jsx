@@ -7,7 +7,6 @@ export default function About() {
   return (
     <>
       <PageBanner
-        pageId="about"
         title="About Orac Systems"
         subtitle="Two Decades of Engineering Precision & Modern Construction Leadership in Zimbabwe"
         image={PAGE_IMAGES.about}
@@ -15,7 +14,7 @@ export default function About() {
 
       {/* ── COMPANY OVERVIEW ────────────────────────────────────── */}
       <section className="section">
-        <div className="container" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: 40, alignItems: "center" }}>
+        <div className="container" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 320px), 1fr))", gap: 40, alignItems: "center" }}>
           <div>
             <span style={{ color: "var(--color-primary)", fontWeight: 700, fontSize: 13, textTransform: "uppercase" }}>
               Corporate Heritage
@@ -80,7 +79,7 @@ export default function About() {
             </p>
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 28 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 300px), 1fr))", gap: 28 }}>
             {divisions.map((d, idx) => (
               <div key={d.id} className="glass" style={{ padding: "32px 28px", borderRadius: 16, borderTop: `4px solid ${idx === 0 ? "var(--color-primary)" : idx === 1 ? "#c99738" : "#2d3748"}`, transition: "all 0.3s ease" }}
                 onMouseEnter={(e) => { e.currentTarget.style.transform = "translateY(-6px)"; e.currentTarget.style.boxShadow = "0 16px 32px rgba(0,0,0,0.06)"; }}
@@ -159,13 +158,13 @@ export default function About() {
       {/* ── VISION & MISSION ───────────────────────────────────── */}
       <section className="section" style={{ background: "linear-gradient(135deg, #0a1628 0%, #1c2b42 100%)", color: "white", position: "relative", overflow: "hidden" }}>
         <div style={{ position: "absolute", top: "50%", left: "50%", width: "100%", height: "100%", transform: "translate(-50%, -50%)", background: "radial-gradient(circle, rgba(58,134,192,0.15) 0%, transparent 60%)", pointerEvents: "none" }}></div>
-        <div className="container" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 32, position: "relative", zIndex: 10 }}>
+        <div className="container" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 300px), 1fr))", gap: 32, position: "relative", zIndex: 10 }}>
           <div style={{ background: "rgba(255,255,255,0.05)", padding: "40px 32px", borderRadius: 24, border: "1px solid rgba(255,255,255,0.1)", backdropFilter: "blur(10px)" }}>
-            <h3 style={{ fontSize: 24, color: "var(--color-primary)", margin: "0 0 16px", fontWeight: 700 }}>Our Vision</h3>
+            <h3 style={{ fontSize: 24, color: "white", margin: "0 0 16px", fontWeight: 700 }}>Our Vision</h3>
             <p style={{ color: "rgba(255,255,255,0.85)", fontSize: 15, lineHeight: 1.7, margin: 0 }}>{vision}</p>
           </div>
           <div style={{ background: "rgba(255,255,255,0.05)", padding: "40px 32px", borderRadius: 24, border: "1px solid rgba(255,255,255,0.1)", backdropFilter: "blur(10px)" }}>
-            <h3 style={{ fontSize: 24, color: "var(--color-primary)", margin: "0 0 16px", fontWeight: 700 }}>Our Mission</h3>
+            <h3 style={{ fontSize: 24, color: "white", margin: "0 0 16px", fontWeight: 700 }}>Our Mission</h3>
             <p style={{ color: "rgba(255,255,255,0.85)", fontSize: 15, lineHeight: 1.7, margin: 0 }}>{mission}</p>
           </div>
         </div>

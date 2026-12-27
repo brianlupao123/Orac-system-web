@@ -207,7 +207,7 @@ export default function Quote() {
               </div>
 
               <div style={{ borderTop: "1px solid var(--color-border)", paddingTop: 18, marginTop: 18, display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10, fontSize: 12.5, color: "var(--color-text-muted)" }}>
-                <span>Bluffhill Industrial Park, Harare · ISO 9001 Aligned Protocols</span>
+                <span>Bluffhill Industrial Park, Harare</span>
                 <span>Direct Hotline: +263 777 851 134</span>
               </div>
             </div>
@@ -220,7 +220,6 @@ export default function Quote() {
   return (
     <>
       <PageBanner 
-        pageId="quote"
         title={urgent ? "Emergency Call-out" : "Technical Scope & Enquiry"} 
         image={PAGE_IMAGES.quote}
       />

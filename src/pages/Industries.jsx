@@ -1,34 +1,33 @@
 import { Link } from "react-router-dom";
 import PageBanner from "../components/PageBanner";
-import { industries, services, divisions } from "../data/content";
+import { IMG, industries, services, divisions } from "../data/content";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 
 const INDUSTRY_IMAGES = {
-  "Mining & Minerals Processing": "https://oracsystems.co.zw/wp-content/uploads/2026/06/OSP008.jpg",
-  "Power Generation & Utilities": "https://oracsystems.co.zw/wp-content/uploads/2026/06/OSP004.jpg",
-  "Manufacturing & Industrial": "https://oracsystems.co.zw/wp-content/uploads/2025/03/Manufacturing-Of-Idler-Rollers-And-Frames.jpg",
-  "Construction & Infrastructure": "https://oracsystems.co.zw/wp-content/uploads/2025/03/pavers.jpg",
-  "Agriculture & Agro-processing": "https://oracsystems.co.zw/wp-content/uploads/2025/03/Conveyor-Systems-Design-Manufacture-Installations-And-Maintenance-Services.jpg",
-  "Commercial & Residential Property": "https://oracsystems.co.zw/wp-content/uploads/2025/03/Plant-Maintenance-Service.jpg",
+  "Mining & Mineral Processing": IMG.projectOSP008,
+  "Heavy Manufacturing": IMG.idlerRollers,
+  "Power Generation": IMG.projectOSP004,
+  "Agriculture & Agro-processing": IMG.conveyorSystems,
+  "Civil & Public Infrastructure": IMG.pavers,
+  "Commercial & Residential Construction": IMG.constructionA,
 };
 
 const INDUSTRY_DESCS = {
-  "Mining & Minerals Processing": "Conveyor systems, TRU-TRAC trackers, laser alignment, wear lining, and heavy haulage for Zimbabwe's platinum, gold, and chrome mines.",
-  "Power Generation & Utilities": "Conveyor belt overhaul, coal handling systems, fan balancing, structural steelwork, and heavy fabrication for power stations.",
-  "Manufacturing & Industrial": "Precision 1200mm lathe turning, CNC plasma cutting, plate rolling, sandblasting, and SMPP fabrication for heavy processing plants.",
-  "Construction & Infrastructure": "3D geometric pavers, Ready-Mix concrete (15–50+ MPa), steel reinforcement, civil earthworks, and precast modular housing.",
+  "Mining & Mineral Processing": "Conveyor systems, TRU-TRAC trackers, laser alignment, wear lining, and heavy haulage for Zimbabwe's platinum, gold, and chrome mines.",
+  "Power Generation": "Conveyor belt overhaul, coal handling systems, fan balancing, structural steelwork, and heavy fabrication for power stations.",
+  "Heavy Manufacturing": "Precision 1200mm lathe turning, CNC plasma cutting, plate rolling, sandblasting, and SMPP fabrication for heavy processing plants.",
+  "Civil & Public Infrastructure": "3D geometric pavers, Ready-Mix concrete (15–50+ MPa), steel reinforcement, civil earthworks, and precast modular housing.",
   "Agriculture & Agro-processing": "Heavy steel structures, irrigation pipework, storage silos, conveyor distribution systems, and bulk earthworks for commercial farms.",
-  "Commercial & Residential Property": "Designer 3D pavers for driveways and corporate parks, Hwesa Homes precast modular units, and decorative precast boundary walling.",
+  "Commercial & Residential Construction": "Designer 3D pavers for driveways and corporate parks, Hwesa Homes precast modular units, and decorative precast boundary walling.",
 };
 
 export default function Industries() {
   return (
     <>
       <PageBanner
-        pageId="industries"
         title="Industries We Serve"
         subtitle="End-to-End Engineering, Modern Construction & Logistics for Zimbabwe's Productive Sectors"
-        image="https://oracsystems.co.zw/wp-content/uploads/2026/06/OSP008.jpg"
+        image={IMG.projectOSP008}
       />
 
       {/* ── DIVISION OVERVIEW STRIP ─────────────────────────────── */}
@@ -47,10 +46,10 @@ export default function Industries() {
                 gap: 6,
                 padding: "8px 18px",
                 borderRadius: 100,
-                border: `1.5px solid ${i === 0 ? "var(--color-primary)" : i === 1 ? "#c99738" : "#2d3748"}`,
+                border: `1.5px solid ${i === 0 ? "var(--color-primary)" : i === 1 ? "#c99738" : "var(--color-text)"}`,
                 fontSize: 13,
                 fontWeight: 700,
-                color: i === 0 ? "var(--color-primary)" : i === 1 ? "#c99738" : "#2d3748",
+                color: i === 0 ? "var(--color-primary)" : "var(--color-text)",
                 background: "var(--color-bg)",
                 transition: "all 0.2s ease",
               }}
@@ -73,7 +72,7 @@ export default function Industries() {
               Comprehensive engineering, structural fabrication, wear protection, and modern construction services adapted to Zimbabwe's demanding operational environments.
             </p>
           </div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(340px, 1fr))", gap: 28 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 340px), 1fr))", gap: 28 }}>
           {industries.map((ind, idx) => {
             const list = services.filter((s) => s.industries.includes(ind));
             const img = INDUSTRY_IMAGES[ind];

@@ -9,3 +9,9 @@ test/chrome-profile/
 test/fixtures/isolated-test-db.json
 test/fixtures/browser-test-db.json
 .vercel/
+
+# Runtime data written by the Node server (personal data: never commit)
+server/data/enquiries.json*
+server/data/chat-gaps.json
+server/data/schedule.json*
+

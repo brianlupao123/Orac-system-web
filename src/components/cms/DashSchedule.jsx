@@ -140,7 +140,7 @@ export default function DashSchedule() {
 
     const footer = `\n===================================================\n` +
       `Total Deployments: ${matchingForDate.length}\n` +
-      `PPE & SHEQ Clearance: 100% Verified\n` +
+      `PPE & SHEQ clearance: confirm with the site before travelling\n` +
       `24/7 Dispatch Control: +263 777 851 134`;
 
     return header + items + footer;
@@ -213,7 +213,7 @@ export default function DashSchedule() {
       {errorMsg && <p className="alert">{errorMsg}</p>}
       {loading && <p style={{ color: "var(--color-text-muted)" }}>Loading schedule &amp; surveys from server...</p>}
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(360px, 1fr))", gap: 28 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 360px), 1fr))", gap: 28 }}>
         {/* Left Column: Schedule Settings */}
         <div className="glass" style={{ padding: "28px 24px", borderRadius: 16 }}>
           <h3 style={{ fontSize: 18, margin: "0 0 16px", fontWeight: 700, display: "flex", alignItems: "center", gap: 8 }}>
