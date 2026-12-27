@@ -17,8 +17,7 @@ export const IMG = {
   conveyorSystems: `${LOCAL}/Conveyor-Systems-Design-Manufacture-Installations-And-Maintenance-Services.jpg`,
   plantMaint:      `${LOCAL}/Plant-Maintenance-Service.jpg`,
   hotSplice:       `${LOCAL}/hot-splce-min-768x654.jpg`,
-  // Still on the WordPress server: no copy of this photo is in the repository yet.
-  pavers:          "https://oracsystems.co.zw/wp-content/uploads/2025/03/pavers.jpg",
+  pavers:          `${LOCAL}/pavers.jpg`,
   // Project site photos
   projectOSP004:   `${LOCAL}/OSP004.jpg`,
   projectOSP008:   `${LOCAL}/OSP008.jpg`,

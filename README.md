@@ -54,7 +54,7 @@ date instead of offering times.
 ## Changing content
 
 - Company facts, services, projects and news are in `src/data/content.js`. All visitors see exactly that.
-- Images are in `public/assets/real-images`. The pavers photo is the only one still loaded from WordPress.
+- Images are in `public/assets/real-images`. None are loaded from WordPress.
 - The chat answers come from `src/api.js`, and from `server/faqs.json` when the Node server is used.
 - The content editor in `/admin` saves drafts in one browser. It does not publish. Export the draft and add it to
   `content.js`.

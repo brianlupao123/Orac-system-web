@@ -93,7 +93,7 @@ export const COMMON_ORAC_IMAGES = [
   { label: "Conveyor System", url: "/assets/real-images/Conveyor-Systems-Design-Manufacture-Installations-And-Maintenance-Services.jpg" },
   { label: "Plant Maintenance", url: "/assets/real-images/Plant-Maintenance-Service.jpg" },
   { label: "Shaft Alignment", url: "/assets/real-images/Shaft-Laser-Alignment-Services-1.jpg" },
-  { label: "Bluffhill Pavers", url: "https://oracsystems.co.zw/wp-content/uploads/2025/03/pavers.jpg" },
+  { label: "Bluffhill Pavers", url: "/assets/real-images/pavers.jpg" },
   { label: "Idler Rollers", url: "/assets/real-images/Manufacturing-Of-Idler-Rollers-And-Frames.jpg" },
   { label: "Transport & Lifting", url: "/assets/real-images/ChatGPT-Image-Jun-1-2026-12_53_51-PM-min.jpg" },
   { label: "Metal Cutting", url: "/assets/real-images/903b1b8f-8144-41c5-83b3-717f21c1c99a-min.jpg" },
@@ -161,7 +161,7 @@ export const DEFAULT_PAGES = [
     subtitle: "Head Office, Regional Branches & Site Support Contacts",
     heroBadge: "National Operations Footprint",
     leadText: "Direct contact with our engineering and project teams in Harare, Bulawayo, Zvishavane, Selous, and Ngezi.",
-    bannerImage: "https://oracsystems.co.zw/wp-content/uploads/2025/03/pavers.jpg",
+    bannerImage: "/assets/real-images/pavers.jpg",
   },
   {
     id: "survey",

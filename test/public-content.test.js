@@ -79,8 +79,7 @@ test("every image the site uses exists in the repository", () => {
   for (const url of Object.values(content.IMG)) {
     if (url.startsWith("/")) assert.ok(existsSync(join(root, "public", url)), url);
   }
-  // The one photo not copied yet. Remove this line when it is.
-  assert.deepEqual([...stillRemote], ["https://oracsystems.co.zw/wp-content/uploads/2025/03/pavers.jpg"]);
+  assert.deepEqual([...stillRemote], [], "images must not depend on the WordPress server");
 });
 
 test("every industry has a picture and a description", () => {
