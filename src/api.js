@@ -62,12 +62,20 @@ export function isBackendSyncEnabled() {
   return false;
 }
 
+// The one place that works out where enquiries go. The hosting setting should end in /api/leads. The live setting
+// was once saved without the last part, so every enquiry was refused: an address ending in /api gets it added.
+// Any other address is refused, so a visitor's details are never sent to an address ORAC does not use.
+function leadsUrl() {
+  const configured = (import.meta.env?.VITE_ORAC_IOS_API_URL ||
+    (typeof process !== "undefined" && process.env?.VITE_ORAC_IOS_API_URL) || "/api/leads").trim().replace(/\/+$/, "");
+  const url = configured.endsWith("/api") ? `${configured}/leads` : configured;
+  if (!url.endsWith("/leads")) throw new Error("The ORAC website booking connection is unavailable.");
+  return url;
+}
+
 // Single helper used by public website forms (quote, emergency call-out, contact, survey).
 function integratedBookingUrl(resource) {
-  const leadUrl = import.meta.env?.VITE_ORAC_IOS_API_URL ||
-    (typeof process !== "undefined" && process.env?.VITE_ORAC_IOS_API_URL) || "/api/leads";
-  if (!/\/leads\/?$/.test(leadUrl)) throw new Error("The ORAC website booking connection is unavailable.");
-  return leadUrl.replace(/\/leads\/?$/, "/public/" + resource);
+  return leadsUrl().replace(/\/leads$/, "/public/" + resource);
 }
 
 export async function fetchPublicGoogleProfile(credential, signal) {
@@ -215,10 +223,6 @@ export async function submitEnquiry(form = {}, { timeoutMs = ENQUIRY_TIMEOUT_MS 
         urgency,
       };
 
-      const apiBase = (typeof import.meta !== "undefined" && import.meta.env && import.meta.env.VITE_ORAC_IOS_API_URL)
-        || (typeof process !== "undefined" && process.env && process.env.VITE_ORAC_IOS_API_URL)
-        || "/api/leads";
-
       // F01 Public Lead Retry Safety:
       // Reuse caller-supplied idempotency key for intentional retries, or generate fresh RFC 4122 UUID v4.
       const idempotencyKey = form.idempotencyKey
@@ -229,7 +233,7 @@ export async function submitEnquiry(form = {}, { timeoutMs = ENQUIRY_TIMEOUT_MS 
         headers["Idempotency-Key"] = idempotencyKey;
       }
 
-      const { res, data } = await postJsonWithTimeout(apiBase, { headers, body: JSON.stringify(payload) }, timeoutMs);
+      const { res, data } = await postJsonWithTimeout(leadsUrl(), { headers, body: JSON.stringify(payload) }, timeoutMs);
 
       // Explicit HTTP 409 conflict detection for changed payload submitted under an active key
       if (res.status === 409) {
