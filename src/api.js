@@ -221,6 +221,7 @@ export async function submitEnquiry(form = {}, { timeoutMs = ENQUIRY_TIMEOUT_MS 
         phone,
         mine_site: mineSite,
         urgency,
+        ...(form.requested_items?.length ? { requested_items: form.requested_items } : {}),
       };
 
       // F01 Public Lead Retry Safety:
