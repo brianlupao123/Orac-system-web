@@ -34,6 +34,14 @@ export function QuoteProvider({ children }) {
     []
   );
   
+  // Something the visitor needs that is not on the site.
+  const addTyped = useCallback((title) => {
+    setItems((prev) => [...prev, { id: `typed-${Date.now()}-${prev.length}`, title }]);
+  }, []);
+
+  // How many, and in what unit.
+  const update = useCallback((id, change) => setItems((prev) => prev.map((i) => (i.id === id ? { ...i, ...change } : i))), []);
+
   const remove = useCallback((id) => setItems((prev) => prev.filter((i) => i.id !== id)), []);
   const clear = useCallback(() => setItems([]), []);
 
@@ -47,6 +55,8 @@ export function QuoteProvider({ children }) {
         items,
         has,
         add,
+        addTyped,
+        update,
         remove,
         clear,
         isDrawerOpen,

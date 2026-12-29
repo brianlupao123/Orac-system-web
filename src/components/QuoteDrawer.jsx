@@ -4,6 +4,7 @@ import { useQuote } from "../context/QuoteContext";
 import QuoteIcon from "./QuoteIcon";
 import { generateQuotePdf } from "../utils/generateQuotePdf";
 import { submitEnquiry } from "../api";
+import { itemText, toRequestedItems } from "../utils/requestedItems";
 import { formatRfqWhatsApp, whatsappLink } from "../utils/whatsapp";
 import { company } from "../data/content";
 import { X, Trash2, FileDown, ArrowRight, CheckCircle, AlertTriangle, Send } from "lucide-react";
@@ -41,7 +42,8 @@ export default function QuoteDrawer() {
         mine_site: quickForm.location.trim(),
         type: urgent ? "emergency" : "quote",
         message: quickForm.message.trim(),
-        items: items.map((i) => i.title),
+        items: items.map(itemText),
+        requested_items: toRequestedItems(items),
       });
 
       setSubmitStatus({ state: "done", id: res.id, deliveryStatus: res.deliveryStatus, savedForm: { ...quickForm }, savedItems: [...items] });

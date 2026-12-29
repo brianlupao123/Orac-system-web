@@ -806,3 +806,15 @@ p { margin-top: 0; }
 [data-theme='dark'] .branch-card a { color: #7cc4f5; }
 [data-theme='dark'] .page-banner h1, [data-theme='dark'] .cta-panel h2, [data-theme='dark'] .brief-header h2 { color: #fff; }
 [data-theme='dark'] .card-action-btn { color: #7cc4f5; border-color: #7cc4f5; }
+
+/* Items on the quote page */
+.quote-items { display: grid; gap: 12px; }
+.quote-items-help { color: var(--color-text-muted); font-size: 14px; line-height: 1.6; margin: 0; }
+.quote-items-help a { color: var(--color-primary); font-weight: 700; }
+.quote-item { display: grid; gap: 10px; padding: 12px 14px; background: var(--color-bg); border: 1px solid var(--color-border); border-radius: 8px; }
+.quote-item-name { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.quote-item-name button { min-height: 44px; padding: 0 8px; background: none; border: none; color: #b00020; cursor: pointer; font-size: 13px; font-weight: 700; }
+[data-theme="dark"] .quote-item-name button { color: #ff8a9a; }
+.quote-item-amount { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+.quote-item-amount .field { min-height: 44px; width: 100%; }
+.quote-item-add { justify-self: start; min-height: 44px; padding: 10px 20px; border-radius: 100px; }

@@ -4,6 +4,8 @@ import PageBanner from "../components/PageBanner";
 import PublicGoogleSignIn from "../components/PublicGoogleSignIn";
 import { PAGE_IMAGES } from "../components/HeroSlider";
 import { useQuote } from "../context/QuoteContext";
+import QuoteItems from "../components/QuoteItems";
+import { itemText, toRequestedItems } from "../utils/requestedItems";
 import { submitEnquiry } from "../api";
 import { nextRetryKey } from "../utils/enquiryRetryKey";
 import { generateQuotePdf } from "../utils/generateQuotePdf";
@@ -34,7 +36,7 @@ const CATEGORIES = [
 
 export default function Quote() {
   const [params] = useSearchParams();
-  const { items, remove, clear } = useQuote();
+  const { items, clear } = useQuote();
   const [urgent, setUrgent] = useState(params.get("urgent") === "1");
   const [form, setForm] = useState(EMPTY);
   const [status, setStatus] = useState({ state: "idle" }); // idle | sending | done | error
@@ -65,7 +67,8 @@ export default function Quote() {
       const parts = [];
       if (urgent) parts.push("URGENT: Active Breakdown");
       if (form.serviceCategory) parts.push(`Category: ${form.serviceCategory}`);
-      if (items.length > 0) parts.push(`Items: ${items.map((i) => i.title || i.name || i).join(", ")}`);
+      if (items.length > 0) parts.push(`Items: ${items.map(itemText).join("; ")}`);
+      const requestedItems = toRequestedItems(items);
       if (form.message?.trim()) parts.push(form.message.trim());
 
       const serviceNeed = parts.filter(Boolean).join(" | ") || "General Technical Enquiry";
@@ -80,12 +83,13 @@ export default function Quote() {
         mine_site: form.siteLocation?.trim() || "",
         urgency: urgent ? "urgent" : "standard",
         type: urgent ? "emergency" : "quote",
+        ...(requestedItems.length ? { requested_items: requestedItems } : {}),
       };
       retry.current = nextRetryKey(retry.current, enquiry);
       const res = await submitEnquiry({ ...enquiry, idempotencyKey: retry.current.key });
       retry.current = null;
       const submittedForm = { ...form };
-      const submittedItems = [...items];
+      const submittedItems = items.map((i) => ({ ...i, title: itemText(i) }));
       clear();
       setForm(EMPTY);
       setStatus({
@@ -226,25 +230,9 @@ export default function Quote() {
       <section className="section" style={{ background: "var(--color-bg-alt)" }}>
         <div className="container" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 320px), 1fr))", gap: 36, alignItems: "start" }}>
           <div className="glass" style={{ padding: "36px 30px", borderRadius: 16 }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16, flexWrap: "wrap", gap: 10 }}>
-              <h2 style={{ fontSize: 24, margin: 0, fontWeight: 700 }}>Your Selected Items</h2>
-            </div>
-            {items.length === 0 ? (
-              <p style={{ color: "var(--color-text-muted)", fontSize: 14, lineHeight: 1.6 }}>
-                Nothing added yet. <Link to="/services" style={{ color: "var(--color-primary)", fontWeight: 700 }}>Browse our services</Link> to add specific capabilities or items, or simply describe what you need in the form.
-              </p>
-            ) : (
-              <div style={{ display: "grid", gap: 10 }}>
-                {items.map((i) => (
-                  <div key={i.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px 14px", background: "var(--color-bg)", borderRadius: 8, border: "1px solid var(--color-border)" }}>
-                    <span style={{ fontSize: 14, fontWeight: 600 }}>{i.title}</span>
-                    <button type="button" onClick={() => remove(i.id)} style={{ background: "none", border: "none", color: "#b00020", cursor: "pointer", fontSize: 12, fontWeight: 700 }}>
-                      Remove ×
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
+            <h2 style={{ fontSize: 24, margin: "0 0 6px", fontWeight: 700 }}>Items to quote</h2>
+            <p className="quote-items-help" style={{ marginBottom: 16 }}>Say how many you need of each. It helps us quote you faster.</p>
+            <QuoteItems />
           </div>
 
           <div className="glass" style={{ padding: "36px 30px", borderRadius: 16 }}>
